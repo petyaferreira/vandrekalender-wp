@@ -6,6 +6,8 @@ Walking events calendar for Denmark (walking tours in Denmark only). Aggregates 
 
 Never push to `main`, never force push. Every PR goes through the [review loop](docs/contributing/pull-requests.md#review-loop) before you report it done. Merge only low-risk PRs, only with `./merge-low-risk.sh`; Petya merges the rest ([risk categories](docs/contributing/pull-requests.md#risk-categories)).
 
+Before Petya tests or merges a PR, including one you only check out or explain, do its "not done" steps that need no input from her on the PR branch ([leftover steps](docs/contributing/pull-requests.md#review-loop)).
+
 This file is a map, not the docs. Open the page the task needs:
 
 - Work starts from a GitHub issue; the board decides what is next: [docs/contributing/tasks-and-issues.md](docs/contributing/tasks-and-issues.md)
