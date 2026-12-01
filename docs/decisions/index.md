@@ -22,6 +22,7 @@ Decisions already taken, so nobody proposes the opposite again without knowing w
 | [0016](0016-dependabot-pr-summary-read-only.md) | Dependabot PRs get a two-line summary from a read-only Claude; the workflow posts it | 3 Nov 2026 |
 | [0017](0017-interactivity-api-for-frontend.md) | Frontend behaviour uses the Interactivity API; plain JS only for self-contained widgets | 2 Nov 2026 |
 | [0018](0018-past-walks-archived-then-purged.md) | Old walks are archived after 12 months (410, unless "Behold") and deleted 3 years later with files nothing else uses | 10 Nov 2026 |
+| [0019](0019-translation-tools-from-composer.md) | WP-CLI's translation commands come from Composer (`vendor/bin/wp i18n`), not the Docker container, so the cloud can run them | 1 Dec 2026 |
 
 ## Format
 
