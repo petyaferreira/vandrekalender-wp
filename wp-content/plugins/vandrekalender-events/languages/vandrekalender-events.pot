@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-23T11:41:37+00:00\n"
+"POT-Creation-Date: 2026-12-01T11:19:45+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: vandrekalender-events\n"
@@ -445,6 +445,13 @@ msgstr ""
 #: build/blocks/event-route-map/render.php:107
 #, php-format
 msgid "Download GPX (%s km)"
+msgstr ""
+
+#: blocks/month-quick-filter/render.php:33
+#: build/blocks/month-quick-filter/render.php:33
+#: blocks/month-quick-filter/edit.js:49
+#: build/blocks/month-quick-filter/index.js:1
+msgid "Jump to month"
 msgstr ""
 
 #: blocks/organiser-badge/render.php:19
@@ -1437,7 +1444,9 @@ msgid "Event Cards — events load as a card grid on the published page."
 msgstr ""
 
 #: blocks/event-filters/edit.js:17
+#: blocks/month-quick-filter/edit.js:33
 #: build/blocks/event-filters/index.js:1
+#: build/blocks/month-quick-filter/index.js:1
 msgid "Settings"
 msgstr ""
 
@@ -1457,7 +1466,9 @@ msgid "Upcoming"
 msgstr ""
 
 #: blocks/event-filters/edit.js:32
+#: blocks/month-quick-filter/edit.js:40
 #: build/blocks/event-filters/index.js:1
+#: build/blocks/month-quick-filter/index.js:1
 msgid "Past"
 msgstr ""
 
@@ -1504,6 +1515,16 @@ msgstr ""
 #: blocks/link-box/edit.js:97
 #: build/blocks/link-box/index.js:1
 msgid "Hover background"
+msgstr ""
+
+#: blocks/month-quick-filter/edit.js:37
+#: build/blocks/month-quick-filter/index.js:1
+msgid "Months"
+msgstr ""
+
+#: blocks/month-quick-filter/edit.js:41
+#: build/blocks/month-quick-filter/index.js:1
+msgid "Future"
 msgstr ""
 
 #: blocks/organiser-badge/edit.js:22
@@ -1946,6 +1967,18 @@ msgctxt "block description"
 msgid "A container that turns all of its content into a single link. Don't place other links or buttons inside it."
 msgstr ""
 
+#: blocks/month-quick-filter/block.json
+#: build/blocks/month-quick-filter/block.json
+msgctxt "block title"
+msgid "Month Quick Filter"
+msgstr ""
+
+#: blocks/month-quick-filter/block.json
+#: build/blocks/month-quick-filter/block.json
+msgctxt "block description"
+msgid "A row of month chips (\"Jump to month\") that filter the calendar, cards, map or past walks list to one month."
+msgstr ""
+
 #: blocks/organiser-badge/block.json
 #: build/blocks/organiser-badge/block.json
 msgctxt "block title"
@@ -2076,26 +2109,4 @@ msgstr ""
 #: build/blocks/tabs/block.json
 msgctxt "block description"
 msgid "A tabbed container. Add Tab blocks inside and place any content in each tab."
-msgstr ""
-
-#: blocks/month-quick-filter/block.json build/blocks/month-quick-filter/block.json
-msgctxt "block title"
-msgid "Month Quick Filter"
-msgstr ""
-
-#: blocks/month-quick-filter/block.json build/blocks/month-quick-filter/block.json
-msgctxt "block description"
-msgid "A row of month chips (\"Jump to month\") that filter the calendar, cards, map or past walks list to one month."
-msgstr ""
-
-#: blocks/month-quick-filter/edit.js:31 build/blocks/month-quick-filter/index.js:1
-msgid "Months"
-msgstr ""
-
-#: blocks/month-quick-filter/edit.js:33 build/blocks/month-quick-filter/index.js:1
-msgid "Future"
-msgstr ""
-
-#: blocks/month-quick-filter/edit.js:44 blocks/month-quick-filter/render.php:28 build/blocks/month-quick-filter/index.js:1
-msgid "Jump to month"
 msgstr ""

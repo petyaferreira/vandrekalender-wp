@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vandrekalender Events 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/vandrekalender-events\n"
-"POT-Creation-Date: 2026-11-23T11:41:37+00:00\n"
+"POT-Creation-Date: 2026-12-01T11:19:45+00:00\n"
 "PO-Revision-Date: 2026-10-08 15:00+0200\n"
 "Last-Translator: Petya Ferreira\n"
 "Language-Team: Danish\n"
@@ -409,6 +409,13 @@ msgstr "Kort over rutens spor"
 #, php-format
 msgid "Download GPX (%s km)"
 msgstr "Download GPX (%s km)"
+
+#: blocks/month-quick-filter/render.php:33
+#: build/blocks/month-quick-filter/render.php:33
+#: blocks/month-quick-filter/edit.js:49
+#: build/blocks/month-quick-filter/index.js:1
+msgid "Jump to month"
+msgstr "Spring til måned"
 
 #: blocks/organiser-badge/render.php:19
 #: build/blocks/organiser-badge/render.php:19 blocks/organiser-badge/edit.js:29
@@ -1381,7 +1388,9 @@ msgstr "Begivenhedskalender — et månedsgitter med prikker vises på den publi
 msgid "Event Cards — events load as a card grid on the published page."
 msgstr "Begivenhedskort — begivenheder indlæses som et kortgitter på den publicerede side."
 
-#: blocks/event-filters/edit.js:17 build/blocks/event-filters/index.js:1
+#: blocks/event-filters/edit.js:17 blocks/month-quick-filter/edit.js:33
+#: build/blocks/event-filters/index.js:1
+#: build/blocks/month-quick-filter/index.js:1
 msgid "Settings"
 msgstr "Indstillinger"
 
@@ -1397,7 +1406,9 @@ msgstr "Kommende: til kalenderen, kortene og kortet. Tidligere: til blokken Tidl
 msgid "Upcoming"
 msgstr "Kommende"
 
-#: blocks/event-filters/edit.js:32 build/blocks/event-filters/index.js:1
+#: blocks/event-filters/edit.js:32 blocks/month-quick-filter/edit.js:40
+#: build/blocks/event-filters/index.js:1
+#: build/blocks/month-quick-filter/index.js:1
 msgid "Past"
 msgstr "Tidligere"
 
@@ -1436,6 +1447,16 @@ msgstr "Hover-tekst"
 #: blocks/link-box/edit.js:97 build/blocks/link-box/index.js:1
 msgid "Hover background"
 msgstr "Hover-baggrund"
+
+#: blocks/month-quick-filter/edit.js:37
+#: build/blocks/month-quick-filter/index.js:1
+msgid "Months"
+msgstr "Måneder"
+
+#: blocks/month-quick-filter/edit.js:41
+#: build/blocks/month-quick-filter/index.js:1
+msgid "Future"
+msgstr "Kommende"
 
 #: blocks/organiser-badge/edit.js:22 build/blocks/organiser-badge/index.js:1
 msgid "Hidden on the page: the organiser is not marked as official (Organiser panel)."
@@ -1843,6 +1864,18 @@ msgctxt "block description"
 msgid "A container that turns all of its content into a single link. Don't place other links or buttons inside it."
 msgstr "En container, der gør hele sit indhold til ét link. Placér ikke andre links eller knapper i den."
 
+#: blocks/month-quick-filter/block.json
+#: build/blocks/month-quick-filter/block.json
+msgctxt "block title"
+msgid "Month Quick Filter"
+msgstr "Hurtigvalg af måned"
+
+#: blocks/month-quick-filter/block.json
+#: build/blocks/month-quick-filter/block.json
+msgctxt "block description"
+msgid "A row of month chips (\"Jump to month\") that filter the calendar, cards, map or past walks list to one month."
+msgstr "En række månedsknapper (\"Spring til måned\"), der filtrerer kalenderen, kortene, kortet eller listen over afholdte ture til én måned."
+
 #: blocks/organiser-badge/block.json build/blocks/organiser-badge/block.json
 msgctxt "block title"
 msgid "Official Organiser Badge"
@@ -1956,25 +1989,3 @@ msgstr "Faneblade"
 msgctxt "block description"
 msgid "A tabbed container. Add Tab blocks inside and place any content in each tab."
 msgstr "En container med faneblade. Tilføj Faneblad-blokke, og placér indhold i hvert faneblad."
-
-#: blocks/month-quick-filter/block.json build/blocks/month-quick-filter/block.json
-msgctxt "block title"
-msgid "Month Quick Filter"
-msgstr "Hurtigvalg af måned"
-
-#: blocks/month-quick-filter/block.json build/blocks/month-quick-filter/block.json
-msgctxt "block description"
-msgid "A row of month chips (\"Jump to month\") that filter the calendar, cards, map or past walks list to one month."
-msgstr "En række månedsknapper (\"Spring til måned\"), der filtrerer kalenderen, kortene, kortet eller listen over afholdte ture til én måned."
-
-#: blocks/month-quick-filter/edit.js:31 build/blocks/month-quick-filter/index.js:1
-msgid "Months"
-msgstr "Måneder"
-
-#: blocks/month-quick-filter/edit.js:33 build/blocks/month-quick-filter/index.js:1
-msgid "Future"
-msgstr "Kommende"
-
-#: blocks/month-quick-filter/edit.js:44 blocks/month-quick-filter/render.php:28 build/blocks/month-quick-filter/index.js:1
-msgid "Jump to month"
-msgstr "Spring til måned"
