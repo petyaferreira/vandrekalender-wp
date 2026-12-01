@@ -59,6 +59,14 @@ jobs:
             deploying) without adding a decision record, and name the decision
             to record. Also flag a PR that goes against an existing record
             without updating it.
+            Read the PR description too (`gh pr view ${{ github.event.pull_request.number }}`).
+            When it lists steps that were not done, flag each one an agent
+            could do (translation steps, checks on the local Docker stack,
+            docs to update): it is a finding, never "not a merge blocker",
+            because the PR must not be merged before it is done (CLAUDE.md,
+            decision 0020). Steps only Petya can do (clicking in the
+            browser, a yes for production) and steps the description gives
+            to a later planned PR are not findings; name them in the summary.
             Leave inline feedback on specific lines with the create_inline_comment tool.
             Always finish by posting one summary comment with
             `gh pr comment ${{ github.event.pull_request.number }} --body "..."`,
