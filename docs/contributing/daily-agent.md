@@ -20,7 +20,7 @@ A Claude Code scheduled cloud agent runs every day at 22:00 (Europe/Copenhagen).
 6. **Merge or hand over.** Low risk (`./pr-risk.sh <PR>`): run `./merge-low-risk.sh <PR>`. Medium or high: leave the PR for Petya.
 7. **Closing comment.** Every run ends with a PR comment, also after a merge, so Petya can tell that the run finished on purpose. The comment states the review verdict, the risk from `./pr-risk.sh`, whether the PR was merged and, if not, why (for example: "high risk, left for Petya"), and each optional point, saying whether it was fixed or why not.
 
-One issue per run, even when it finished early. In the cloud there is no Docker stack: say in the PR that the change was not tested on the local stack.
+One issue per run, even when it finished early. In the cloud there is no Docker stack, so `./wp.sh` does not work: say in the PR that the change was not tested on the local stack. The translation steps do work there ([i18n.md](../i18n.md#generating-translation-files), with `vendor/bin/wp`), so run them all: new or changed strings are never a leftover.
 
 ## Setup in the cloud
 
