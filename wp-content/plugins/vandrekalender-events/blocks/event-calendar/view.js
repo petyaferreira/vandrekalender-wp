@@ -16,6 +16,52 @@
 
 import { store, getElement } from '@wordpress/interactivity';
 
+// The filter params the `vk:filters-change` event carries, as in the Event
+// Filters and Month Quick Filter blocks.
+const FILTER_KEYS = [
+  'region',
+  'organiser',
+  'length',
+  'date_from',
+  'date_to',
+  'is_free',
+];
+
+/**
+ * Whether a date range covers exactly one calendar month.
+ *
+ * @param {string|null} from Range start, YYYY-MM-DD.
+ * @param {string|null} to   Range end, YYYY-MM-DD.
+ * @return {boolean} True for e.g. 2027-02-01 to 2027-02-28.
+ */
+function isWholeMonth(from, to) {
+  const match = /^(\d{4})-(\d{2})-01$/.exec(from || '');
+  if (!match) {
+    return false;
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  // Day 0 of the next month is the last day of this one.
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return to === `${match[1]}-${match[2]}-${String(lastDay).padStart(2, '0')}`;
+}
+
+/**
+ * The filters in a query string, keyed by REST param name.
+ *
+ * @param {URLSearchParams} params The URL's params.
+ * @return {Object} Filter values.
+ */
+function filtersFrom(params) {
+  const filters = {};
+  FILTER_KEYS.forEach(key => {
+    if (params.get(key)) {
+      filters[key] = params.get(key);
+    }
+  });
+  return filters;
+}
+
 /**
  * Fetch and morph a URL's router region into the page.
  *
@@ -53,6 +99,31 @@ const { state, actions } = store('vandrekalender/event-calendar', {
       const url = new URL(window.location);
       url.searchParams.set('maaned', month);
       url.searchParams.delete('dag');
+
+      // A date range of exactly one month is a month picked with the Month
+      // Quick Filter (or typed as such). Keeping it would leave every other
+      // month empty, so leaving the month drops the range, and the other
+      // blocks (cards, filter inputs, month chips) follow through the usual
+      // event. `refresh()` then navigates to this URL, so no second
+      // navigation here.
+      if (
+        isWholeMonth(
+          url.searchParams.get('date_from'),
+          url.searchParams.get('date_to')
+        )
+      ) {
+        url.searchParams.delete('date_from');
+        url.searchParams.delete('date_to');
+        url.searchParams.delete('side');
+        window.history.replaceState({}, '', `${url.pathname}${url.search}`);
+        document.dispatchEvent(
+          new CustomEvent('vk:filters-change', {
+            detail: filtersFrom(url.searchParams),
+          })
+        );
+        return;
+      }
+
       yield* navigate(`${url.pathname}${url.search}`);
     },
     *selectDay() {
