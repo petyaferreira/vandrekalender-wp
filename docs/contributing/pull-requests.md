@@ -22,6 +22,7 @@ Every PR starts from an issue ([tasks-and-issues.md](tasks-and-issues.md)), goes
 - Push the fixes to the same branch, then check the review again.
 - Stop after 3 review rounds per PR and ask Petya what to do.
 - If an earlier PR in the stack changes after later PRs exist, tell Petya and rebase the later branches on top of it.
+- A PR is not ready while its description lists steps that were not done (a cloud run without Docker, i18n steps, local tests, docs to update). When you pick up such a PR, for example to check it out for Petya to test, do every step that needs no input from Petya on the PR branch, push it, update the description, and only then report the PR ready. If a step does need Petya, ask her plainly before she merges, not in a side note. Never move these steps to a follow-up issue just because the review called them "not a merge blocker". After #300 was merged without its i18n step 4 and a line in the past walks page setup, they took a follow-up issue (#307) and two more PRs.
 
 ## Risk categories
 
