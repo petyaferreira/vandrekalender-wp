@@ -24,6 +24,7 @@ Decisions already taken, so nobody proposes the opposite again without knowing w
 | [0018](0018-past-walks-archived-then-purged.md) | Old walks are archived after 12 months (410, unless "Behold") and deleted 3 years later with files nothing else uses | 10 Nov 2026 |
 | [0019](0019-translation-tools-from-composer.md) | WP-CLI's translation commands come from Composer (`vendor/bin/wp i18n`), not the Docker container, so the cloud can run them | 1 Dec 2026 |
 | [0020](0020-finish-pr-leftovers-before-merge.md) | A PR's "not done" steps that an agent can do are done on the PR branch before Petya tests or merges it, never moved to a follow-up issue | 1 Dec 2026 |
+| [0021](0021-nightly-local-cleanup-with-launchd.md) | Merged worktrees, their branches and preview containers are removed by `./cleanup-merged.sh`, run nightly by launchd on Petya's Mac (not a SessionStart hook) | 2 Dec 2026 |
 
 ## Format
 
