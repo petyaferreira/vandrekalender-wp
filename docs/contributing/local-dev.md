@@ -75,6 +75,8 @@ Do not use `git branch -d` as the check. For a pushed branch it compares with th
 
 If the agent that created a worktree is gone (Petya merges the next day), the nightly cleanup below removes the worktree once its PR is merged. The daily agent cannot do it: it runs in the cloud and cannot see this machine.
 
+Why: in #176 a preview container (`vk-worktree`) kept serving the merged `past-tours` worktree against the main database for days after PR #190 merged. Four merged worktrees were left behind as well (#194).
+
 ### Nightly cleanup
 
 `./cleanup-merged.sh` applies the rules above to every worktree and preview container on this machine. It removes a worktree and its local branch only when GitHub has a merged PR from the branch, the worktree has no commits after that PR, and `git status` shows nothing but `node_modules/` and `vendor/`. It keeps everything else and logs why. It removes a `vk-preview-*` container when a folder it mounts is gone. `--dry-run` only logs what it would do. `validate.sh` runs its `--self-test`.
@@ -105,8 +107,6 @@ To run it now: `launchctl kickstart gui/$(id -u)/dk.vandrekalender.cleanup-merge
 The job runs whatever `cleanup-merged.sh` the main checkout has. If the main checkout is on a branch older than the script, the log shows the error, and the next run works once the checkout is back on `main`.
 
 Why a nightly job and not a session hook: [decision 0021](../decisions/0021-nightly-local-cleanup-with-launchd.md).
-
-Why: in #176 a preview container (`vk-worktree`) kept serving the merged `past-tours` worktree against the main database for days after PR #190 merged. Four merged worktrees were left behind as well (#194).
 
 ## Reference projects
 
