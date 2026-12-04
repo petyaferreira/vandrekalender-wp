@@ -105,9 +105,9 @@ body {
 // Photo Credit block style (styles/blocks/01-photo-credit.json): the credit
 // sits on the photo, in its bottom right corner, and looks the same wherever
 // it is used (#331). On a Cover it is a paragraph inside the cover; on an
-// Image it is the image's caption. White text with a soft dark shadow stays
-// readable on light and dark patches of any photo; fading the whole element
-// with opacity would fade the shadow too, so only the colour is translucent.
+// Image it is the image's caption. White text on a faint dark pill stays
+// readable on light and dark patches of any photo; a text shadow alone
+// disappeared on a light sky, so it is only kept to soften the letters.
 .wp-block-cover p.is-style-photo-credit,
 .wp-block-image.is-style-photo-credit figcaption {
   position: absolute;
@@ -115,11 +115,13 @@ body {
   right: 0.75rem;
   width: auto;
   margin: 0;
-  color: rgb(255 255 255 / 0.9);
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
   font-size: var(--wp--preset--font-size--small);
-  text-shadow:
-    0 0 2px rgb(0 0 0 / 0.6),
-    0 1px 8px rgb(0 0 0 / 0.5);
+  line-height: 1.4;
+  text-shadow: 0 0 2px rgb(0 0 0 / 0.4);
 }
 
 .wp-block-image.is-style-photo-credit {
