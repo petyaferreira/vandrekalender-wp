@@ -9,6 +9,7 @@
 #   ./gh-rest.sh pr-checks <PR>               name, status and conclusion of each check run on the PR's head
 #   ./gh-rest.sh pr-review <PR>               last claude[bot] summary, then the inline comments
 #   ./gh-rest.sh pr-create <title> <body-file>  open a PR from the current branch to main
+#   ./gh-rest.sh comment <issue-or-PR> <body-file>  post a comment from a file
 #
 # A failed API call stops the script with a non-zero exit. No call here uses
 # the word "merge": .claude/settings.json denies `gh api *merge*`.
@@ -18,7 +19,7 @@ set -euo pipefail
 REPO=petyaferreira/vandrekalender-wp
 
 usage() {
-    echo "usage: ./gh-rest.sh agent-ready | pr-checks <PR> | pr-review <PR> | pr-create <title> <body-file>" >&2
+    echo "usage: ./gh-rest.sh agent-ready | pr-checks <PR> | pr-review <PR> | pr-create <title> <body-file> | comment <issue-or-PR> <body-file>" >&2
     exit 2
 }
 
@@ -69,10 +70,18 @@ pr_create() {
         --jq '"#\(.number) \(.html_url)"'
 }
 
+comment() {
+    local body_file="${2:-}"
+    pr_number "${1:-}"
+    [ -f "$body_file" ] || usage
+    gh api -X POST "repos/$REPO/issues/$1/comments" -F body=@"$body_file" --jq '.html_url'
+}
+
 case "${1:-}" in
     agent-ready) agent_ready ;;
     pr-checks) pr_number "${2:-}" && pr_checks "$2" ;;
     pr-review) pr_number "${2:-}" && pr_review "$2" ;;
     pr-create) pr_create "${2:-}" "${3:-}" ;;
+    comment) comment "${2:-}" "${3:-}" ;;
     *) usage ;;
 esac
