@@ -32,12 +32,12 @@ class Organiser {
 	public const META_TERM     = 'organiser_term';
 	public const META_OFFICIAL = 'organiser_official';
 
-	// The theme's section patterns a new organiser page starts from, top to
-	// bottom (docs/history/organisers-plan.md, step 5).
 	// Words the hero's Post Excerpt may show: more than any hand-written
 	// excerpt has, so it is never cut (#329). Core's own limit is 55.
 	public const EXCERPT_WORDS = 10000;
 
+	// The theme's section patterns a new organiser page starts from, top to
+	// bottom (docs/history/organisers-plan.md, step 5).
 	public const PATTERNS = [
 		'vandrekalender-theme/organiser-hero',
 		'vandrekalender-theme/organiser-walks',
