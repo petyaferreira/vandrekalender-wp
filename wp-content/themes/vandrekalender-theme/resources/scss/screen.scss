@@ -128,6 +128,23 @@ body {
   position: relative;
 }
 
+// A linked photographer name keeps the credit's white, not the site's link
+// colour, which is unreadable on the dark pill (#336). The thin underline
+// still shows it is a link.
+.wp-block-cover p.is-style-photo-credit a,
+.wp-block-image.is-style-photo-credit figcaption a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+
+  &:hover,
+  &:focus {
+    color: inherit;
+    text-decoration-thickness: 2px;
+  }
+}
+
 // Card author line ("From: …") pinned to the bottom of the card body, so it
 // sits on the same baseline however short the description is. The body group
 // is matched by the author it contains, so only the author needs the class.
