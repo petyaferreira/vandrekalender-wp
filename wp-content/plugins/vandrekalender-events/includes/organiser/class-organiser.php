@@ -34,6 +34,10 @@ class Organiser {
 
 	// The theme's section patterns a new organiser page starts from, top to
 	// bottom (docs/history/organisers-plan.md, step 5).
+	// Words the hero's Post Excerpt may show: more than any hand-written
+	// excerpt has, so it is never cut (#329). Core's own limit is 55.
+	public const EXCERPT_WORDS = 10000;
+
 	public const PATTERNS = [
 		'vandrekalender-theme/organiser-hero',
 		'vandrekalender-theme/organiser-walks',
@@ -79,6 +83,7 @@ class Organiser {
 		add_action( 'template_redirect', [ $this, 'maybe_redirect_to_calendar' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_editor_assets' ] );
 		add_filter( 'post_type_archive_title', [ $this, 'filter_archive_title' ], 10, 2 );
+		add_filter( 'render_block_data', [ $this, 'filter_excerpt_block' ] );
 	}
 
 	/**
@@ -381,6 +386,45 @@ class Organiser {
 		$object = get_post_type_object( self::CUSTOMPOSTTYPE );
 
 		return $object ? (string) $object->labels->archives : $title;
+	}
+
+	/**
+	 * The Post Excerpt in the organiser hero: a hand-written excerpt is shown
+	 * whole, and the "read more" link is never added (#329). Core cuts every
+	 * excerpt to 55 words and points the link at the post itself, so on the
+	 * organiser page it only reloads the page.
+	 *
+	 * @param array<string,mixed> $parsed_block The parsed block.
+	 * @return array<string,mixed>
+	 */
+	public function filter_excerpt_block( array $parsed_block ): array {
+		if ( 'core/post-excerpt' !== ( $parsed_block['blockName'] ?? '' ) || ! is_singular( self::CUSTOMPOSTTYPE ) ) {
+			return $parsed_block;
+		}
+
+		$parsed_block['attrs'] = self::excerpt_attrs(
+			(array) ( $parsed_block['attrs'] ?? [] ),
+			has_excerpt( get_queried_object_id() )
+		);
+
+		return $parsed_block;
+	}
+
+	/**
+	 * Post Excerpt attributes on an organiser page: no "read more" text, and
+	 * with a hand-written excerpt no word limit. Without one, WordPress's own
+	 * cut from the page text stays.
+	 *
+	 * @param array<string,mixed> $attrs       The block's attributes.
+	 * @param bool                $has_excerpt Whether the page has a hand-written excerpt.
+	 * @return array<string,mixed>
+	 */
+	public static function excerpt_attrs( array $attrs, bool $has_excerpt ): array {
+		unset( $attrs['moreText'] );
+		if ( $has_excerpt ) {
+			$attrs['excerptLength'] = self::EXCERPT_WORDS;
+		}
+		return $attrs;
 	}
 
 	/**
