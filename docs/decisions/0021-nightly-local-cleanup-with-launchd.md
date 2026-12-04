@@ -1,10 +1,12 @@
 # 0021: Merged worktrees are removed by a nightly launchd job
 
+**Replaced** by [0022](0022-daily-cleanup-from-session-start-hook.md) on 4 December 2026: macOS does not let a launchd job read the repo in `~/Documents` ([#322](https://github.com/petyaferreira/vandrekalender-wp/issues/322)).
+
 Decided 2 December 2026 ([#197](https://github.com/petyaferreira/vandrekalender-wp/issues/197)).
 
 ## Decision
 
-`./cleanup-merged.sh` removes worktrees whose PR is merged, with their local branches, and the `vk-preview-*` containers that served them. A launchd agent on Petya's Mac runs it every night at 23:00. The script lives in the repo and `validate.sh` runs its self-test. The plist lives outside the repo, and its setup is in [local-dev.md → Nightly cleanup](../contributing/local-dev.md#nightly-cleanup). No tokens and no Claude are involved.
+`./cleanup-merged.sh` removes worktrees whose PR is merged, with their local branches, and the `vk-preview-*` containers that served them. A launchd agent on Petya's Mac runs it every night at 23:00. The script lives in the repo and `validate.sh` runs its self-test. The plist lives outside the repo, and its setup is in local-dev.md (setup since removed). No tokens and no Claude are involved.
 
 ## Why
 

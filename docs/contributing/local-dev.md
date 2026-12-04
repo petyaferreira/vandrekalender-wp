@@ -73,40 +73,24 @@ Do not use `git branch -d` as the check. For a pushed branch it compares with th
 
 `node_modules/` and `vendor/` are the only untracked files a worktree should have. If `git -C <path> status` shows anything else, ask Petya before removing it.
 
-If the agent that created a worktree is gone (Petya merges the next day), the nightly cleanup below removes the worktree once its PR is merged. The daily agent cannot do it: it runs in the cloud and cannot see this machine.
+If the agent that created a worktree is gone (Petya merges the next day), the daily cleanup below removes the worktree once its PR is merged. The daily agent cannot do it: it runs in the cloud and cannot see this machine.
 
 Why: in #176 a preview container (`vk-worktree`) kept serving the merged `past-tours` worktree against the main database for days after PR #190 merged. Four merged worktrees were left behind as well (#194).
 
-### Nightly cleanup
+### Daily cleanup
 
 `./cleanup-merged.sh` applies the rules above to every worktree and preview container on this machine. It removes a worktree and its local branch only when GitHub has a merged PR from the branch, the worktree has no commits after that PR, and `git status` shows nothing but `node_modules/` and `vendor/`. It keeps everything else and logs why. It removes a `vk-preview-*` container when a folder it mounts is gone. `--dry-run` only logs what it would do. `validate.sh` runs its `--self-test`.
 
-launchd runs it every night at 23:00 from the main checkout. If the Mac is asleep at 23:00, it runs when the Mac wakes. The job is set up once per machine, outside the repo (Petya's step). Run this from the main checkout, because `$PWD` goes into the plist:
+The first Claude Code session of the day runs it, from the `SessionStart` hook in `.claude/settings.json` (`--session-start`). Nothing to set up. The hook:
 
-```bash
-cat >~/Library/LaunchAgents/dk.vandrekalender.cleanup-merged.plist <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key><string>dk.vandrekalender.cleanup-merged</string>
-    <key>ProgramArguments</key><array><string>$PWD/cleanup-merged.sh</string></array>
-    <key>WorkingDirectory</key><string>$PWD</string>
-    <key>EnvironmentVariables</key><dict><key>PATH</key><string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string></dict>
-    <key>StartCalendarInterval</key><dict><key>Hour</key><integer>23</integer><key>Minute</key><integer>0</integer></dict>
-    <key>StandardOutPath</key><string>$HOME/Library/Logs/vandrekalender-cleanup.log</string>
-    <key>StandardErrorPath</key><string>$HOME/Library/Logs/vandrekalender-cleanup.log</string>
-</dict>
-</plist>
-PLIST
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/dk.vandrekalender.cleanup-merged.plist
-```
+- runs only for a new session (not on resume, `/clear` or compacting), and only once a day: the date of the last run is in `.git/cleanup-merged-last-run`, shared by all worktrees. Sessions that start at the same moment take turns through a lock folder `.git/cleanup-merged.lock`, so only one runs it.
+- runs it in the background and writes everything to `~/Library/Logs/vandrekalender-cleanup.log`. The session does not wait, and nothing goes into its context, so it costs no tokens.
+- keeps the worktree the new session started in, even when its PR is merged.
+- does nothing in cloud sessions (the daily agent), which have no worktrees of this Mac.
 
-To run it now: `launchctl kickstart gui/$(id -u)/dk.vandrekalender.cleanup-merged`, then read `~/Library/Logs/vandrekalender-cleanup.log`. To turn it off: `launchctl bootout gui/$(id -u)/dk.vandrekalender.cleanup-merged`.
+To run it again today: delete `.git/cleanup-merged-last-run` and start a new session, or run `./cleanup-merged.sh` by hand. If a session starts on a branch older than the hook, nothing runs; the next session on `main` or a newer branch runs it.
 
-The job runs whatever `cleanup-merged.sh` the main checkout has. If the main checkout is on a branch older than the script, the log shows the error, and the next run works once the checkout is back on `main`.
-
-Why a nightly job and not a session hook: [decision 0021](../decisions/0021-nightly-local-cleanup-with-launchd.md).
+Why a session hook and not launchd: [decision 0022](../decisions/0022-daily-cleanup-from-session-start-hook.md).
 
 ## Reference projects
 

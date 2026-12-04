@@ -4,7 +4,7 @@ Decided 14 October 2026 with Petya ([#48](https://github.com/petyaferreira/vandr
 
 ## Decision
 
-No hooks in `.claude/settings.json`. The first build plan wanted a `PostToolUse(Edit)` hook that runs PHPCS after every edit; it was dropped.
+No checking hooks in `.claude/settings.json`. The first build plan wanted a `PostToolUse(Edit)` hook that runs PHPCS after every edit; it was dropped.
 
 ## Why
 
@@ -13,6 +13,8 @@ Recorded in #48: the pre-commit hook already covers PHPCS. Since then `./validat
 ## Do not propose
 
 Claude Code hooks that run PHPCS, Prettier or builds. Add a check to `./validate.sh` instead ([harness-engineering.md](../contributing/harness-engineering.md)).
+
+The one hook is not a check: the `SessionStart` hook that runs the daily cleanup ([0022](0022-daily-cleanup-from-session-start-hook.md)), because launchd cannot read the repo.
 
 ## Revisit when
 

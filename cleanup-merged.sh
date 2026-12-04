@@ -1,18 +1,21 @@
 #!/bin/bash
 # Removes what agents leave behind on this machine once their work is merged:
-# worktrees and their local branches, and vk-preview-* containers. Runs nightly
-# from launchd (setup: docs/contributing/local-dev.md → Nightly cleanup), or by hand.
+# worktrees and their local branches, and vk-preview-* containers. The first
+# Claude Code session of the day runs it from a SessionStart hook
+# (docs/contributing/local-dev.md → Daily cleanup), or run it by hand.
 #
-#   ./cleanup-merged.sh             remove what is safe to remove, log the rest
-#   ./cleanup-merged.sh --dry-run   only log what it would do
-#   ./cleanup-merged.sh --self-test check the rules on a throwaway repo (run by validate.sh)
+#   ./cleanup-merged.sh                 remove what is safe to remove, log the rest
+#   ./cleanup-merged.sh --dry-run       only log what it would do
+#   ./cleanup-merged.sh --session-start the hook: once a day, in the background, into the log
+#   ./cleanup-merged.sh --self-test     check the rules on a throwaway repo (run by validate.sh)
 #
 # A worktree is removed only when all of these hold:
 #   - GitHub has a merged PR from its branch (the PR is the only check: git branch -d
 #     compares a pushed branch with its own upstream, not main; found in #195)
 #   - its HEAD is in that PR (no commits made after the merge)
 #   - git status shows nothing but untracked node_modules/ and vendor/
-# The main checkout, detached and locked worktrees are always kept.
+# The main checkout, detached and locked worktrees are always kept, and so is
+# $KEEP_WORKTREE (the hook sets it to the worktree the new session works in).
 #
 # A vk-preview-* container is removed when a folder it mounts is gone, i.e. the
 # worktree it served was removed (by this script or by hand).
@@ -28,6 +31,7 @@ OWNER=${REPO%%/*}
 
 DRY_RUN=0
 ERRORS=0
+LOG=${CLEANUP_LOG:-$HOME/Library/Logs/vandrekalender-cleanup.log}
 
 log() {
     echo "$(date '+%Y-%m-%d %H:%M') $*"
@@ -130,6 +134,8 @@ check_worktrees() {
                     main=$path
                 elif [ "$locked" -eq 1 ]; then
                     log "kept $(basename "$path") (locked)"
+                elif [ "$path" = "${KEEP_WORKTREE:-}" ]; then
+                    log "kept $(basename "$path") (the session that started this run works in it)"
                 elif [ -z "$branch" ]; then
                     log "kept $(basename "$path") (detached HEAD, no branch to check)"
                 elif [ ! -d "$path" ]; then
@@ -181,7 +187,7 @@ run() {
     local top
     top=$(git rev-parse --show-toplevel) || exit 1
     cd "$top" || exit 1
-    command -v gh >/dev/null 2>&1 || { error "gh not found on PATH (launchd: set PATH in the plist)"; exit 1; }
+    command -v gh >/dev/null 2>&1 || { error "gh not found on PATH"; exit 1; }
     command -v jq >/dev/null 2>&1 || { error "jq not found on PATH"; exit 1; }
 
     log "cleanup-merged: start in $top$([ "$DRY_RUN" -eq 1 ] && echo ' (dry run)')"
@@ -189,6 +195,38 @@ run() {
     check_previews
     log "cleanup-merged: done"
     exit "$ERRORS"
+}
+
+# The SessionStart hook. Only the first session of the day runs the cleanup:
+# the day is claimed in a stamp file next to the shared .git, under a mkdir lock,
+# so sessions starting together run it once. The run goes to the background with
+# all output in $LOG, so the session does not wait and its context gets nothing.
+session_start() {
+    local common today stamp lock
+    # Cloud sessions (daily agent) have no worktrees of this Mac to clean up.
+    [ -n "${CLAUDE_CODE_REMOTE:-}" ] && return 0
+    common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
+    KEEP_WORKTREE=$(git rev-parse --show-toplevel) || return 1
+    export KEEP_WORKTREE
+    today=$(date +%F)
+    stamp=$common/cleanup-merged-last-run
+    lock=$common/cleanup-merged.lock
+
+    mkdir "$lock" 2>/dev/null || return 0 # another session is claiming the day right now
+    if [ "$(cat "$stamp" 2>/dev/null)" = "$today" ]; then
+        rmdir "$lock"
+        return 0
+    fi
+    echo "$today" >"$stamp"
+    rmdir "$lock"
+
+    mkdir -p "$(dirname "$LOG")"
+    if [ -n "${CLEANUP_FOREGROUND:-}" ]; then # self-test: wait for the run
+        "$0" >>"$LOG" 2>&1
+    else
+        nohup "$0" >>"$LOG" 2>&1 </dev/null &
+    fi
+    return 0
 }
 
 # Builds a throwaway repo with worktrees in every state, fakes gh and docker,
@@ -275,12 +313,16 @@ EOF
     sha_after=$(git -C "$tmp/wt-behind" -c user.name=test -c user.email=test@example.com commit-tree -p HEAD -m later "$(g rev-parse 'HEAD^{tree}')")
     pr fix/9-behind 9 closed '"2026-01-01"' "$sha_after"
 
+    # Merged and clean, but a session works in it.
+    wt fix/10-session wt-session
+    pr fix/10-session 10 closed '"2026-01-01"' "$(g rev-parse fix/10-session)"
+
     printf 'vk-preview-1\nvk-preview-4\n' >"$fake/containers"
     printf '%s\n' "$tmp/wt-clean/wp-content/plugins" >"$fake/mounts/vk-preview-1"
     printf '%s\n' "$tmp/wt-open/wp-content" >"$fake/mounts/vk-preview-4"
     mkdir -p "$tmp/wt-clean/wp-content/plugins" "$tmp/wt-open/wp-content"
 
-    out=$(cd "$repo" && FAKE=$fake PATH="$fake/bin:$PATH" "$script" 2>&1)
+    out=$(cd "$repo" && FAKE=$fake KEEP_WORKTREE=$tmp/wt-session PATH="$fake/bin:$PATH" "$script" 2>&1)
     local status=$?
 
     check() {
@@ -301,6 +343,7 @@ EOF
     check "worktree should stay when GitHub cannot be asked" '[ -d "$tmp/wt-ghfails" ]'
     check "detached worktree should stay" '[ -d "$tmp/wt-detached" ]'
     check "locked worktree should stay" '[ -d "$tmp/wt-locked" ]'
+    check "the worktree of the session that started the run should stay" '[ -d "$tmp/wt-session" ]'
     check "main checkout should stay" '[ -d "$repo/.git" ] && g rev-parse -q --verify main >/dev/null'
     check "preview of a removed worktree should be removed, the other kept" \
         '[ "$(cat "$fake/docker-rm.log" 2>/dev/null)" = vk-preview-1 ]'
@@ -309,8 +352,22 @@ EOF
     # Second run: nothing left to remove, and the dry run changes nothing.
     rm -f "$fake/docker-rm.log"
     echo vk-preview-4 >"$fake/containers"
-    out=$(cd "$repo" && FAKE=$fake PATH="$fake/bin:$PATH" "$script" --dry-run 2>&1)
+    out=$(cd "$repo" && FAKE=$fake KEEP_WORKTREE=$tmp/wt-session PATH="$fake/bin:$PATH" "$script" --dry-run 2>&1)
     check "dry run should remove nothing" '! grep -q "would remove" <<<"$out" && [ ! -f "$fake/docker-rm.log" ]'
+
+    # --session-start: runs once a day, into the log, and prints nothing.
+    local log=$tmp/logs/cleanup.log hook_out
+    hook_out=$(cd "$tmp/wt-session" && FAKE=$fake PATH="$fake/bin:$PATH" CLEANUP_LOG=$log CLEANUP_FOREGROUND=1 \
+        "$script" --session-start 2>&1 && cd "$tmp/wt-open" && FAKE=$fake PATH="$fake/bin:$PATH" \
+        CLEANUP_LOG=$log CLEANUP_FOREGROUND=1 "$script" --session-start 2>&1)
+    check "--session-start should print nothing (it would go into the session)" '[ -z "$hook_out" ]'
+    check "--session-start should run once a day, got $(grep -c 'cleanup-merged: start' "$log" 2>/dev/null) runs" \
+        '[ "$(grep -c "cleanup-merged: start" "$log")" -eq 1 ]'
+    check "--session-start should keep the worktree the session starts in" '[ -d "$tmp/wt-session" ]'
+    check "--session-start should stamp today" '[ "$(cat "$repo/.git/cleanup-merged-last-run")" = "$(date +%F)" ]'
+    rm -f "$repo/.git/cleanup-merged-last-run" "$log"
+    (cd "$repo" && CLAUDE_CODE_REMOTE=true CLEANUP_LOG=$log CLEANUP_FOREGROUND=1 "$script" --session-start)
+    check "--session-start should do nothing in a cloud session" '[ ! -e "$log" ]'
 
     if [ "$failed" -ne 0 ]; then
         echo "--- output of the run:"
@@ -326,9 +383,13 @@ case "${1:-}" in
         exit $?
         ;;
     --dry-run) DRY_RUN=1 run ;;
+    --session-start)
+        session_start
+        exit $?
+        ;;
     '') run ;;
     *)
-        echo "usage: ./cleanup-merged.sh [--dry-run | --self-test]" >&2
+        echo "usage: ./cleanup-merged.sh [--dry-run | --session-start | --self-test]" >&2
         exit 2
         ;;
 esac
