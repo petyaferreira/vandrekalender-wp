@@ -4,7 +4,7 @@
  * Slug: vandrekalender-theme/organiser-walks
  * Categories: allevandreture
  * Post Types: organiser
- * Description: Kommende ture: the front page's filter bar, list, calendar and map, limited to the organiser.
+ * Description: Kommende ture: the front page's filter bar, month chips, list, calendar and map, limited to the organiser.
  *
  * @package vandrekalender-theme
  */
@@ -22,6 +22,8 @@
 <!-- /wp:group -->
 
 <!-- wp:vandrekalender/event-filters {"align":"wide","className":"is-style-rbc-sm-align--full"} /-->
+
+<!-- wp:vandrekalender/month-quick-filter {"align":"wide"} /-->
 
 <!-- wp:vandrekalender/tabs {"activeTabId":"liste","align":"wide"} -->
 <!-- wp:vandrekalender/tab {"id":"liste","label":"Liste"} -->
