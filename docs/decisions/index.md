@@ -6,7 +6,7 @@ Decisions already taken, so nobody proposes the opposite again without knowing w
 |---|---|---|
 | [0001](0001-no-branch-protection.md) | No branch protection on `main` | 14 Oct 2026 |
 | [0002](0002-no-frontend-event-form.md) | No frontend event form; organisers use the WordPress editor | 14 Oct 2026 |
-| [0003](0003-no-claude-code-hooks.md) | No Claude Code hooks; the pre-commit hook and `./validate.sh` do the checking | 14 Oct 2026 |
+| [0003](0003-no-claude-code-hooks.md) | No Claude Code hooks for checking; the pre-commit hook and `./validate.sh` do the checking (the one hook is the daily cleanup, 0022) | 14 Oct 2026 |
 | [0004](0004-own-event-json-ld.md) | Our own JSON-LD (events and organiser pages) is the only structured data; Rank Math's schema stays off | 13 Aug 2026 |
 | [0005](0005-unit-tests-without-wordpress.md) | Tests run with plain PHPUnit and stand-ins, not the WordPress test suite | 19 Oct 2026 |
 | [0006](0006-agents-merge-low-risk-prs.md) | Agents merge low-risk PRs, only through `./merge-low-risk.sh` | 19 Oct 2026 |
@@ -24,7 +24,8 @@ Decisions already taken, so nobody proposes the opposite again without knowing w
 | [0018](0018-past-walks-archived-then-purged.md) | Old walks are archived after 12 months (410, unless "Behold") and deleted 3 years later with files nothing else uses | 10 Nov 2026 |
 | [0019](0019-translation-tools-from-composer.md) | WP-CLI's translation commands come from Composer (`vendor/bin/wp i18n`), not the Docker container, so the cloud can run them | 1 Dec 2026 |
 | [0020](0020-finish-pr-leftovers-before-merge.md) | A PR's "not done" steps that an agent can do are done on the PR branch before Petya tests or merges it, never moved to a follow-up issue | 1 Dec 2026 |
-| [0021](0021-nightly-local-cleanup-with-launchd.md) | Merged worktrees, their branches and preview containers are removed by `./cleanup-merged.sh`, run nightly by launchd on Petya's Mac (not a SessionStart hook) | 2 Dec 2026 |
+| [0021](0021-nightly-local-cleanup-with-launchd.md) | Replaced by 0022. Merged worktrees were to be removed nightly by launchd on Petya's Mac | 2 Dec 2026 |
+| [0022](0022-daily-cleanup-from-session-start-hook.md) | The first Claude Code session of the day runs `./cleanup-merged.sh` from a `SessionStart` hook, in the background (launchd cannot read `~/Documents`) | 4 Dec 2026 |
 
 ## Format
 

@@ -1,4 +1,17 @@
 {
+    "hooks": {
+        "SessionStart": [
+            {
+                "matcher": "startup",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "cd \"$CLAUDE_PROJECT_DIR\" && ./cleanup-merged.sh --session-start"
+                    }
+                ]
+            }
+        ]
+    },
     "permissions": {
         "allow": ["Bash(./pr-risk.sh *)", "Bash(./merge-low-risk.sh *)", "Bash(./gh-rest.sh *)"],
         "deny": [
