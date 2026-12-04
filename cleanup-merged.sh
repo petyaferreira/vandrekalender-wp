@@ -212,6 +212,13 @@ session_start() {
     stamp=$common/cleanup-merged-last-run
     lock=$common/cleanup-merged.lock
 
+    # The lock is held for milliseconds. One older than 10 minutes was left by a
+    # killed session: without this, no session would ever run the cleanup again.
+    if [ -n "$(find "$lock" -maxdepth 0 -mmin +10 2>/dev/null)" ]; then
+        mkdir -p "$(dirname "$LOG")"
+        log "cleanup-merged: removed a stale lock $lock" >>"$LOG"
+        rmdir "$lock"
+    fi
     mkdir "$lock" 2>/dev/null || return 0 # another session is claiming the day right now
     if [ "$(cat "$stamp" 2>/dev/null)" = "$today" ]; then
         rmdir "$lock"
@@ -365,6 +372,11 @@ EOF
         '[ "$(grep -c "cleanup-merged: start" "$log")" -eq 1 ]'
     check "--session-start should keep the worktree the session starts in" '[ -d "$tmp/wt-session" ]'
     check "--session-start should stamp today" '[ "$(cat "$repo/.git/cleanup-merged-last-run")" = "$(date +%F)" ]'
+    rm -f "$repo/.git/cleanup-merged-last-run" "$log"
+    mkdir "$repo/.git/cleanup-merged.lock" && touch -t 202601010000 "$repo/.git/cleanup-merged.lock"
+    (cd "$repo" && FAKE=$fake PATH="$fake/bin:$PATH" CLEANUP_LOG=$log CLEANUP_FOREGROUND=1 "$script" --session-start)
+    check "--session-start should clear a stale lock and run" \
+        'grep -q "stale lock" "$log" && grep -q "cleanup-merged: start" "$log" && [ ! -d "$repo/.git/cleanup-merged.lock" ]'
     rm -f "$repo/.git/cleanup-merged-last-run" "$log"
     (cd "$repo" && CLAUDE_CODE_REMOTE=true CLEANUP_LOG=$log CLEANUP_FOREGROUND=1 "$script" --session-start)
     check "--session-start should do nothing in a cloud session" '[ ! -e "$log" ]'

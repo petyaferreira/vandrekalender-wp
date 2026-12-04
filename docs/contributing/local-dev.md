@@ -83,7 +83,7 @@ Why: in #176 a preview container (`vk-worktree`) kept serving the merged `past-t
 
 The first Claude Code session of the day runs it, from the `SessionStart` hook in `.claude/settings.json` (`--session-start`). Nothing to set up. The hook:
 
-- runs only for a new session (not on resume, `/clear` or compacting), and only once a day: the date of the last run is in `.git/cleanup-merged-last-run`, shared by all worktrees. Sessions that start at the same moment take turns through a lock folder `.git/cleanup-merged.lock`, so only one runs it.
+- runs only for a new session (not on resume, `/clear` or compacting), and only once a day: the date of the last run is in `.git/cleanup-merged-last-run`, shared by all worktrees. Sessions that start at the same moment take turns through a lock folder `.git/cleanup-merged.lock`, so only one runs it. A lock older than 10 minutes (left by a killed session) is removed, with a line in the log.
 - runs it in the background and writes everything to `~/Library/Logs/vandrekalender-cleanup.log`. The session does not wait, and nothing goes into its context, so it costs no tokens.
 - keeps the worktree the new session started in, even when its PR is merged.
 - does nothing in cloud sessions (the daily agent), which have no worktrees of this Mac.
