@@ -2,7 +2,7 @@
     "version": 3,
     "title": "Photo Credit",
     "slug": "photo-credit",
-    "blockTypes": ["core/paragraph"],
+    "blockTypes": ["core/paragraph", "core/image"],
     "styles": {
         "css": ""
     }
