@@ -39,6 +39,16 @@ msgstr ""
 msgid "Mon"
 msgstr "Man"
 
+#: blocks/event-calendar/render.php:239
+#: build/blocks/event-calendar/render.php:239
+msgid "Many walks"
+msgstr "Mange ture"
+
+#: blocks/event-calendar/render.php:235
+#: build/blocks/event-calendar/render.php:235
+msgid "Few"
+msgstr "Få"
+
 #: blocks/event-calendar/render.php:124
 #: build/blocks/event-calendar/render.php:124
 msgid "Tue"
