@@ -9,28 +9,28 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T11:19:45+00:00\n"
+"POT-Creation-Date: 2026-12-05T08:39:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: vandrekalender-events\n"
 
 #. Plugin Name of the plugin
-#: vandrekalender-events.php
+#: vandrekalender-events.php:3
 msgid "Vandrekalender Events"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: vandrekalender-events.php
+#: vandrekalender-events.php:4
 msgid "https://allevandreture.dk"
 msgstr ""
 
 #. Description of the plugin
-#: vandrekalender-events.php
+#: vandrekalender-events.php:5
 msgid "Custom post type, blocks, REST API, and scraping pipeline for Vandrekalender."
 msgstr ""
 
 #. Author of the plugin
-#: vandrekalender-events.php
+#: vandrekalender-events.php:7
 msgid "Petya Ferreira"
 msgstr ""
 
@@ -79,31 +79,41 @@ msgstr ""
 msgid "Next month"
 msgstr ""
 
+#: blocks/event-calendar/render.php:235
+#: build/blocks/event-calendar/render.php:235
+msgid "Few"
+msgstr ""
+
+#: blocks/event-calendar/render.php:239
+#: build/blocks/event-calendar/render.php:239
+msgid "Many walks"
+msgstr ""
+
 #. translators: 1: long date, 2: number of events.
-#: blocks/event-calendar/render.php:233
-#: build/blocks/event-calendar/render.php:233
+#: blocks/event-calendar/render.php:249
+#: build/blocks/event-calendar/render.php:249
 #, php-format
 msgid "%1$s — %2$d walk"
 msgid_plural "%1$s — %2$d walks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: blocks/event-calendar/render.php:253
+#: blocks/event-calendar/render.php:269
 #: blocks/event-cards/render.php:110
 #: blocks/event-info-card/render.php:73
 #: blocks/event-map/render.php:44
-#: build/blocks/event-calendar/render.php:253
+#: build/blocks/event-calendar/render.php:269
 #: build/blocks/event-cards/render.php:110
 #: build/blocks/event-info-card/render.php:73
 #: build/blocks/event-map/render.php:44
 msgid "Price not listed"
 msgstr ""
 
-#: blocks/event-calendar/render.php:255
+#: blocks/event-calendar/render.php:271
 #: blocks/event-cards/render.php:112
 #: blocks/event-info-card/render.php:77
 #: blocks/event-map/render.php:43
-#: build/blocks/event-calendar/render.php:255
+#: build/blocks/event-calendar/render.php:271
 #: build/blocks/event-cards/render.php:112
 #: build/blocks/event-info-card/render.php:77
 #: build/blocks/event-map/render.php:43
@@ -112,10 +122,10 @@ msgstr ""
 
 #. translators: %d: lowest route price in kroner.
 #. translators: %d: lowest price in kroner.
-#: blocks/event-calendar/render.php:258
+#: blocks/event-calendar/render.php:274
 #: blocks/event-cards/render.php:115
 #: blocks/event-map/render.php:46
-#: build/blocks/event-calendar/render.php:258
+#: build/blocks/event-calendar/render.php:274
 #: build/blocks/event-cards/render.php:115
 #: build/blocks/event-map/render.php:46
 #, php-format
@@ -1317,7 +1327,7 @@ msgstr ""
 #: includes/event/class-event.php:792
 #: includes/event/class-event.php:800
 #: includes/organiser/class-organiser-schema.php:77
-#: includes/organiser/class-organiser.php:108
+#: includes/organiser/class-organiser.php:113
 msgid "Organisers"
 msgstr ""
 
@@ -1354,57 +1364,57 @@ msgstr ""
 msgid "Alle Vandreture"
 msgstr ""
 
-#: includes/organiser/class-organiser.php:96
-#: includes/organiser/class-organiser.php:98
+#: includes/organiser/class-organiser.php:101
+#: includes/organiser/class-organiser.php:103
 msgid "Organiser pages"
 msgstr ""
 
-#: includes/organiser/class-organiser.php:97
+#: includes/organiser/class-organiser.php:102
 msgid "Organiser page"
 msgstr ""
 
-#: includes/organiser/class-organiser.php:99
+#: includes/organiser/class-organiser.php:104
 msgid "Add New Organiser page"
 msgstr ""
 
-#: includes/organiser/class-organiser.php:100
+#: includes/organiser/class-organiser.php:105
 msgid "Edit Organiser page"
 msgstr ""
 
-#: includes/organiser/class-organiser.php:101
+#: includes/organiser/class-organiser.php:106
 msgid "View Organiser page"
 msgstr ""
 
-#: includes/organiser/class-organiser.php:102
+#: includes/organiser/class-organiser.php:107
 msgid "View Organiser pages"
 msgstr ""
 
-#: includes/organiser/class-organiser.php:103
+#: includes/organiser/class-organiser.php:108
 msgid "All Organiser pages"
 msgstr ""
 
-#: includes/organiser/class-organiser.php:104
+#: includes/organiser/class-organiser.php:109
 msgid "Search Organiser pages"
 msgstr ""
 
-#: includes/organiser/class-organiser.php:105
+#: includes/organiser/class-organiser.php:110
 msgid "No organiser pages found."
 msgstr ""
 
-#: includes/organiser/class-organiser.php:106
+#: includes/organiser/class-organiser.php:111
 msgid "No organiser pages found in trash."
 msgstr ""
 
-#: includes/organiser/class-organiser.php:199
+#: includes/organiser/class-organiser.php:204
 msgid "Choose the organisation in the Organiser panel before publishing."
 msgstr ""
 
-#: includes/organiser/class-organiser.php:209
+#: includes/organiser/class-organiser.php:214
 msgid "This organiser does not exist."
 msgstr ""
 
 #. translators: %s: title of the organiser page that already has the organiser
-#: includes/organiser/class-organiser.php:220
+#: includes/organiser/class-organiser.php:225
 #, php-format
 msgid "This organiser already has a page: \"%s\"."
 msgstr ""

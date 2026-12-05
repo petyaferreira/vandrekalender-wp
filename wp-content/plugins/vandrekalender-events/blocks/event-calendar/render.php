@@ -196,6 +196,14 @@ $vk_wrapper_attributes = [
 				}
 				if ( $vk_count ) {
 					$vk_day_classes[] = 'has-events';
+					// How busy the day is. Small screens shade the day by this instead of showing the dot.
+					if ( $vk_count >= 10 ) {
+						$vk_day_classes[] = 'vk-calendar__day--high';
+					} elseif ( $vk_count >= 5 ) {
+						$vk_day_classes[] = 'vk-calendar__day--medium';
+					} else {
+						$vk_day_classes[] = 'vk-calendar__day--low';
+					}
 				}
 
 				$vk_dot_class = 'vk-calendar__dot';
@@ -222,6 +230,14 @@ $vk_wrapper_attributes = [
 				</button>
 			<?php endfor; ?>
 		</div>
+
+		<p class="vk-calendar__legend">
+			<span><?php esc_html_e( 'Few', 'vandrekalender-events' ); ?></span>
+			<span class="vk-calendar__swatch vk-calendar__day--low" aria-hidden="true"></span>
+			<span class="vk-calendar__swatch vk-calendar__day--medium" aria-hidden="true"></span>
+			<span class="vk-calendar__swatch vk-calendar__day--high" aria-hidden="true"></span>
+			<span><?php esc_html_e( 'Many walks', 'vandrekalender-events' ); ?></span>
+		</p>
 
 		<div class="vk-calendar__day-events">
 			<?php if ( $vk_selected ) : ?>
