@@ -35,7 +35,7 @@ Role management via the Members plugin (as defined in the Sitemap document).
 
 ## Email Verification — Required for All Users
 
-**Decision:** every user must have a confirmed email address before they are allowed into the system. WordPress core and Google already give us this; there is no verification code of our own ([#40](https://github.com/petyaferreira/vandrekalender-wp/issues/40), closed as not needed).
+**Decision:** every user must have a confirmed email address before they are allowed into the system. WordPress core and Google already give us this; there is no verification code of our own ([decision 0023](decisions/0023-email-verification-from-wordpress-core.md)).
 
 - **Google OAuth users:** verified implicitly. Google guarantees the user owns the email, so they are active immediately after the OAuth callback.
 - **Email/password users:** native WordPress registration asks only for a username and an email address. The account gets a random password nobody knows, and WordPress emails a single-use, expiring link to set one. Until that link is opened, the user cannot log in, so they cannot create events, join walks, or be attached to an organization.

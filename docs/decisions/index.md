@@ -26,6 +26,7 @@ Decisions already taken, so nobody proposes the opposite again without knowing w
 | [0020](0020-finish-pr-leftovers-before-merge.md) | A PR's "not done" steps that an agent can do are done on the PR branch before Petya tests or merges it, never moved to a follow-up issue | 1 Dec 2026 |
 | [0021](0021-nightly-local-cleanup-with-launchd.md) | Replaced by 0022. Merged worktrees were to be removed nightly by launchd on Petya's Mac | 2 Dec 2026 |
 | [0022](0022-daily-cleanup-from-session-start-hook.md) | The first Claude Code session of the day runs `./cleanup-merged.sh` from a `SessionStart` hook, in the background (launchd cannot read `~/Documents`) | 4 Dec 2026 |
+| [0023](0023-email-verification-from-wordpress-core.md) | Email verification comes from WordPress core (emailed set-password link) and Google; no verification code of our own | 7 Dec 2026 |
 
 ## Format
 
