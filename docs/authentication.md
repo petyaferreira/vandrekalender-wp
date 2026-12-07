@@ -65,7 +65,7 @@ Each user optionally carries a user meta field `organizer_id` containing the ter
 
 ### Automatic: email domain match
 
-1. User completes email verification (OAuth or confirmation link).
+1. User completes email verification (Google OAuth, or the set-password link WordPress emails).
 2. The system extracts the domain from the email address (the part after `@`).
 3. If an organizer term exists with matching `email_domain` term meta, `organizer_id` is saved to the user's meta.
 4. From then on they see the shared organization event list.
@@ -104,7 +104,7 @@ Tracked in [#41](https://github.com/petyaferreira/vandrekalender-wp/issues/41).
 A verified organization member can invite a colleague by email, regardless of the colleague's email domain:
 
 1. Member enters the invitee's email in their dashboard.
-2. System emails a single-use, expiring invitation token (same token pattern as claim flow and email verification).
+2. System emails a single-use, expiring invitation token (same token pattern as the claim flow).
 3. Invitee clicks the link, registers or logs in, confirms their email if not already verified.
 4. On success, `organizer_id` is set to the inviter's organization.
 
