@@ -19,7 +19,7 @@
     "dependencies": {
         "leaflet": "1.9.4",
         "leaflet-gpx": "2.2.0",
-        "leaflet.markercluster": "1.5.3"
+        "leaflet.markercluster": "2.0.0"
     },
     "overrides": {
         "serialize-javascript": "^7.1.3",

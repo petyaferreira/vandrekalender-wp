@@ -30,25 +30,23 @@ import { store, getContext, getElement } from '@wordpress/interactivity';
 const instances = new WeakMap();
 
 /**
- * Ensure Leaflet (and, best effort, the cluster plugin) are available.
+ * Ensure Leaflet and the cluster plugin are loaded.
  *
- * The cluster plugin reads the global `L` while it loads, so the global is
- * set before it is imported.
+ * Leaflet stays on the global `L`, which the route map block shares. The
+ * cluster plugin (2.x) is an ES module that imports Leaflet itself and no
+ * longer adds itself to `L`, so its class is returned instead. A failed
+ * import rejects, and the caller shows the init error: the map has no silent
+ * unclustered fallback.
  *
- * @return {Promise} Resolves once Leaflet is ready.
+ * @return {Promise<Function>} Resolves to the MarkerClusterGroup class.
  */
 async function ensureLeaflet() {
   if (!window.L) {
     const leaflet = await import('leaflet');
     window.L = leaflet.default || leaflet;
   }
-  if (!window.L.markerClusterGroup) {
-    try {
-      await import('leaflet.markercluster');
-    } catch (e) {
-      // Clustering is optional; fall back to a plain layer group.
-    }
-  }
+  const { MarkerClusterGroup } = await import('leaflet.markercluster');
+  return MarkerClusterGroup;
 }
 
 /**
@@ -264,8 +262,9 @@ store('vandrekalender/event-map', {
         });
 
       (async () => {
+        let MarkerClusterGroup;
         try {
-          await ensureLeaflet();
+          MarkerClusterGroup = await ensureLeaflet();
         } catch (e) {
           setStatus(ctx.i18n.initError);
           return;
@@ -294,9 +293,7 @@ store('vandrekalender/event-map', {
           popupAnchor: [0, -20],
         });
 
-        const layer = L.markerClusterGroup
-          ? L.markerClusterGroup()
-          : L.layerGroup();
+        const layer = new MarkerClusterGroup();
         map.addLayer(layer);
 
         instance = { map, layer, pinIcon };
