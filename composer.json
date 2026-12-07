@@ -59,7 +59,7 @@
         "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
         "squizlabs/php_codesniffer": "^3.11",
         "phpunit/phpunit": "^13.4",
-        "wp-cli/i18n-command": "^2.7"
+        "wp-cli/i18n-command": "^3.1"
     },
     "extra": {
         "installer-paths": {
