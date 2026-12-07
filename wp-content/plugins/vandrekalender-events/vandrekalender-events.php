@@ -500,7 +500,10 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					continue;
 				}
 
-				$organiser = \Vandrekalender\Event::organiser_term_for_source( (string) get_post_meta( $post_id, \Vandrekalender\Event::META_SOURCE_NAME, true ) );
+				$organiser = \Vandrekalender\Event::organiser_term_for_source(
+					(string) get_post_meta( $post_id, \Vandrekalender\Event::META_SOURCE_NAME, true ),
+					(string) get_post_meta( $post_id, \Vandrekalender\Event::META_ORGANISER_NAME, true )
+				);
 				if ( '' === $organiser ) {
 					++$skipped;
 					continue;

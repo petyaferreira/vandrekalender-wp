@@ -329,8 +329,12 @@ abstract class Vandrekalender_Scraper_Base {
 			}
 		}
 
-		// One organiser term per organisation, from the source (#32).
-		$organiser = \Vandrekalender\Event::organiser_term_for_source( (string) ( $event[ \Vandrekalender\Event::META_SOURCE_NAME ] ?? '' ) );
+		// One organiser term per organisation: from the source, or for a
+		// platform source from the event's own organiser name (#32, #88).
+		$organiser = \Vandrekalender\Event::organiser_term_for_source(
+			(string) ( $event[ \Vandrekalender\Event::META_SOURCE_NAME ] ?? '' ),
+			(string) ( $event[ \Vandrekalender\Event::META_ORGANISER_NAME ] ?? '' )
+		);
 		wp_set_object_terms( $post_id, '' === $organiser ? [] : [ $organiser ], \Vandrekalender\Event::TAX_ORGANISER );
 
 		// Source-tracking fields, set by the pipeline rather than each scraper.

@@ -126,8 +126,14 @@ class Vandrekalender_Scraper_Sportstiming extends Vandrekalender_Scraper_Base {
 		$routes      = [];
 		$place       = '';
 		$address     = '';
+		$organiser   = [
+			'name' => '',
+			'url'  => '',
+		];
 
 		if ( '' !== $html ) {
+			$organiser = $this->extract_organiser( $html );
+
 			$og_title = $this->og( $html, 'title' );
 			if ( '' !== $og_title ) {
 				$title = $og_title;
@@ -163,8 +169,8 @@ class Vandrekalender_Scraper_Sportstiming extends Vandrekalender_Scraper_Base {
 			\Vandrekalender\Event::META_ROUTES         => $routes,
 			\Vandrekalender\Event::META_PLACE_NAME     => $place,
 			\Vandrekalender\Event::META_ADDRESS        => $address,
-			\Vandrekalender\Event::META_ORGANISER_NAME => self::SOURCE_NAME,
-			\Vandrekalender\Event::META_ORGANISER_URL  => $page_url,
+			\Vandrekalender\Event::META_ORGANISER_NAME => $organiser['name'],
+			\Vandrekalender\Event::META_ORGANISER_URL  => $organiser['url'],
 			\Vandrekalender\Event::META_SOURCE_URL     => $source_url,
 			\Vandrekalender\Event::META_SOURCE_NAME    => self::SOURCE_NAME,
 		];
@@ -186,6 +192,110 @@ class Vandrekalender_Scraper_Sportstiming extends Vandrekalender_Scraper_Base {
 		}
 
 		return $event;
+	}
+
+	/**
+	 * Read the real organiser from the detail page.
+	 *
+	 * Sportstiming is the sign-up platform, not the organiser. The "Arrangør"
+	 * panel comes first, the schema.org Event JSON-LD `organizer` second. A
+	 * page with neither gets no organiser: the organiser is never guessed from
+	 * the description or contact emails, and never set to the platform (#88).
+	 *
+	 * @param string $html Page HTML.
+	 * @return array{name: string, url: string} Empty strings when not found.
+	 */
+	private function extract_organiser( string $html ): array {
+		$name = '';
+		$url  = '';
+
+		if ( preg_match( '#Arrang&\#248;r\s*</div>\s*<div class="panel-body">(.*?)</div>#is', $html, $panel ) ) {
+			$body = $panel[1];
+			if ( preg_match( '#<b>(.*?)</b>#is', $body, $bold ) ) {
+				$name = $this->clean_text( $bold[1] );
+			}
+			if ( '' !== $name && preg_match( '#fa fa-globe.*?<a[^>]+href=["\']([^"\']+)["\']#is', $body, $link ) ) {
+				$url = $this->clean_url( $link[1] );
+			}
+		}
+
+		if ( '' === $name ) {
+			$node = $this->organizer_from_jsonld( $html );
+			$name = $node['name'];
+			$url  = $node['url'];
+		}
+
+		return [
+			'name' => $name,
+			'url'  => $url,
+		];
+	}
+
+	/**
+	 * Read the `organizer` of the page's schema.org Event JSON-LD.
+	 *
+	 * @param string $html Page HTML.
+	 * @return array{name: string, url: string}
+	 */
+	private function organizer_from_jsonld( string $html ): array {
+		$none = [
+			'name' => '',
+			'url'  => '',
+		];
+
+		if ( ! preg_match_all( '#<script[^>]*type=["\']application/ld\+json["\'][^>]*>(.*?)</script>#is', $html, $blocks ) ) {
+			return $none;
+		}
+
+		foreach ( $blocks[1] as $raw ) {
+			$data = json_decode( trim( $raw ), true );
+			if ( ! is_array( $data ) || ! isset( $data['organizer'] ) ) {
+				continue;
+			}
+
+			$node = $data['organizer'];
+			// schema.org allows a list of organisers; take the first.
+			if ( is_array( $node ) && isset( $node[0] ) ) {
+				$node = $node[0];
+			}
+			if ( ! is_array( $node ) ) {
+				continue;
+			}
+
+			$name = $this->clean_text( (string) ( $node['name'] ?? '' ) );
+			if ( '' === $name ) {
+				continue;
+			}
+
+			return [
+				'name' => $name,
+				'url'  => $this->clean_url( (string) ( $node['url'] ?? '' ) ),
+			];
+		}
+
+		return $none;
+	}
+
+	/**
+	 * Strip tags, decode HTML entities and trim.
+	 *
+	 * @param string $text Raw text.
+	 * @return string
+	 */
+	private function clean_text( string $text ): string {
+		return trim( html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+	}
+
+	/**
+	 * A web address from the page, '' unless it is http(s).
+	 *
+	 * @param string $url Raw URL.
+	 * @return string
+	 */
+	private function clean_url( string $url ): string {
+		$url = trim( html_entity_decode( $url, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+
+		return 1 === preg_match( '#^https?://#i', $url ) ? $url : '';
 	}
 
 	/**

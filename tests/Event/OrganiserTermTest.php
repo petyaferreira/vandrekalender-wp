@@ -25,10 +25,38 @@ class OrganiserTermTest extends TestCase {
 	}
 
 	/**
-	 * Sportstiming is a sign-up platform, not an organiser (#88).
+	 * Sportstiming is a sign-up platform, not an organiser (#88): its events
+	 * get a term named after the event's own organiser, trimmed.
 	 */
-	public function test_sportstiming_events_get_no_term(): void {
-		$this->assertSame( '', Event::organiser_term_for_source( Vandrekalender_Scraper_Sportstiming::SOURCE_NAME ) );
+	public function test_platform_events_get_a_term_from_the_organiser_name(): void {
+		$source = Vandrekalender_Scraper_Sportstiming::SOURCE_NAME;
+
+		$this->assertSame( 'Eventyrsport', Event::organiser_term_for_source( $source, 'Eventyrsport' ) );
+		$this->assertSame( 'Eventyrsport Events', Event::organiser_term_for_source( $source, 'Eventyrsport Events ' ) );
+	}
+
+	/**
+	 * A platform event with no organiser name gets no term, and never one
+	 * named after the platform.
+	 */
+	public function test_platform_event_without_organiser_gets_no_term(): void {
+		$this->assertSame( '', Event::organiser_term_for_source( Vandrekalender_Scraper_Sportstiming::SOURCE_NAME, '' ) );
+		$this->assertSame( '', Event::organiser_term_for_source( Vandrekalender_Scraper_Sportstiming::SOURCE_NAME, '  ' ) );
+	}
+
+	/**
+	 * An organisation's scraper keeps its source name, whatever the event's
+	 * organiser name says (a DVL chapter belongs to Dansk Vandrelaug).
+	 */
+	public function test_organisation_source_ignores_the_organiser_name(): void {
+		$this->assertSame( 'Dansk Vandrelaug', Event::organiser_term_for_source( Vandrekalender_Scraper_DVL::SOURCE_NAME, 'DVL Herning Ikast' ) );
+	}
+
+	/**
+	 * Any other source gets no term, also with an organiser name.
+	 */
+	public function test_other_sources_get_no_term(): void {
+		$this->assertSame( '', Event::organiser_term_for_source( 'Facebook', 'Someone' ) );
 	}
 
 	/**
