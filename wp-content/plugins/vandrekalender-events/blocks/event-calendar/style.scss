@@ -124,6 +124,7 @@
     }
 
     @media (max-width: 480px) {
+      position: relative;
       gap: 0.1rem;
       padding: 0.15rem;
     }
@@ -133,7 +134,7 @@
     font-size: var(--wp--preset--font-size--small, 0.875rem);
 
     @media (max-width: 480px) {
-      font-size: 0.7rem;
+      font-size: 0.95rem;
     }
   }
 
@@ -161,20 +162,55 @@
       font-size: 12px;
     }
 
+    // Small screens shade the day instead (see the end of this file). The
+    // count is hidden from sight only, so screen readers still read it.
     @media (max-width: 480px) {
-      width: 15px;
-      height: 15px;
-      font-size: 8px;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
 
-      &--sm {
-        width: 13px;
-        height: 13px;
-      }
+  // Only shown on small screens, where the shades replace the dots.
+  &__legend {
+    display: none;
+  }
 
-      &--lg {
-        width: 17px;
-        height: 17px;
-      }
+  @media (max-width: 480px) {
+    // :not() so a selected day keeps its own blue background.
+    &__day--low:not(.is-selected),
+    &__swatch.vk-calendar__day--low {
+      background: #e1ecd8;
+    }
+
+    &__day--medium:not(.is-selected),
+    &__swatch.vk-calendar__day--medium {
+      background: var(--wp--preset--color--meadow, #c2d9b0);
+    }
+
+    &__day--high:not(.is-selected),
+    &__swatch.vk-calendar__day--high {
+      background: var(--wp--preset--color--forest, #2d5f3f);
+      color: var(--wp--preset--color--white, #fff);
+    }
+
+    &__legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      margin: 0.75rem 0 0;
+      font-size: var(--wp--preset--font-size--x-small, 0.75rem);
+      color: var(--wp--preset--color--pebble, #7a7268);
+    }
+
+    &__swatch {
+      width: 0.9rem;
+      height: 0.9rem;
+      border-radius: 3px;
     }
   }
 
