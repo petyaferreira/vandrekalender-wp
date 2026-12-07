@@ -2,7 +2,7 @@
 
 Defines the authentication flow, user roles, email verification policy, the organizer entity, and how multiple users share ownership of an organization's events.
 
-> **What is built:** the Event Author role with a restricted wp-admin where authors see only their own events, login with Google or a WordPress account, and the [Join Gate](#the-join-gate--logging-in-mid-action). Email verification is not enforced ([#40](https://github.com/petyaferreira/vandrekalender-wp/issues/40)). Everything about organisation members (domain match, shared list, "Post as", claiming) is design, not built: [#86](https://github.com/petyaferreira/vandrekalender-wp/issues/86). [Status](#status) lists each piece.
+> **What is built:** the Event Author role with a restricted wp-admin where authors see only their own events, login with Google or a WordPress account, and the [Join Gate](#the-join-gate--logging-in-mid-action). Every user who can log in has proved they own their email address: Google checks it, and native WordPress registration emails a set-password link ([Email verification](#email-verification--required-for-all-users)). Everything about organisation members (domain match, shared list, "Post as", claiming) is design, not built: [#86](https://github.com/petyaferreira/vandrekalender-wp/issues/86). [Status](#status) lists each piece.
 
 ---
 
@@ -31,14 +31,17 @@ Role management via the Members plugin (as defined in the Sitemap document).
 | Method | Flow | Email verified? |
 |---|---|---|
 | Google OAuth | `/login` → Google consent → `/auth/callback` → user created or logged in → redirect to wp-admin Events | Yes — Google has already verified ownership of the email |
-| Email + password | `/registrer` → account created in **pending** state → confirmation email sent → user clicks link → account activated | Only after the confirmation link is clicked |
+| Email + password | `/wp-login.php?action=register` (native WordPress) → user enters username and email, no password → WordPress emails a set-password link → user clicks it and sets a password → can log in | Yes — no password exists until the emailed link is opened |
 
 ## Email Verification — Required for All Users
 
-**Decision (new):** every user must have a confirmed email address before they are allowed into the system.
+**Decision:** every user must have a confirmed email address before they are allowed into the system. WordPress core and Google already give us this; there is no verification code of our own ([decision 0023](decisions/0023-email-verification-from-wordpress-core.md)).
 
 - **Google OAuth users:** verified implicitly. Google guarantees the user owns the email, so they are active immediately after the OAuth callback.
-- **Email/password users:** the account is created in a *pending* state. A single-use confirmation token is emailed (same token pattern as the event claim flow: stored with an expiry, cleared after use). Until the link is clicked, the user cannot log in, cannot create events, and is **not** attached to any organization.
+- **Email/password users:** native WordPress registration asks only for a username and an email address. The account gets a random password nobody knows, and WordPress emails a single-use, expiring link to set one. Until that link is opened, the user cannot log in, so they cannot create events, join walks, or be attached to an organization.
+- **Changing the email later:** WordPress sends a confirmation to the new address and only switches once it is clicked.
+
+**Keep it that way.** Anything that lets a user choose a password at registration (a custom `/registrer` page, a Fluent Forms user-registration form, a membership plugin) or log in before confirming the address reopens the gap. Such a change must add its own verification step, and must complete a pending "Jeg kommer" join only after it.
 
 Why this matters for security: without verification, anyone could register as `formand@dvl.dk` without owning that inbox and the domain-match logic below would hand them edit access to every DVL event. Verification first, attachment second — always in that order.
 
@@ -62,7 +65,7 @@ Each user optionally carries a user meta field `organizer_id` containing the ter
 
 ### Automatic: email domain match
 
-1. User completes email verification (OAuth or confirmation link).
+1. User completes email verification (Google OAuth, or the set-password link WordPress emails).
 2. The system extracts the domain from the email address (the part after `@`).
 3. If an organizer term exists with matching `email_domain` term meta, `organizer_id` is saved to the user's meta.
 4. From then on they see the shared organization event list.
@@ -101,7 +104,7 @@ Tracked in [#41](https://github.com/petyaferreira/vandrekalender-wp/issues/41).
 A verified organization member can invite a colleague by email, regardless of the colleague's email domain:
 
 1. Member enters the invitee's email in their dashboard.
-2. System emails a single-use, expiring invitation token (same token pattern as claim flow and email verification).
+2. System emails a single-use, expiring invitation token (same token pattern as the claim flow).
 3. Invitee clicks the link, registers or logs in, confirms their email if not already verified.
 4. On success, `organizer_id` is set to the inviter's organization.
 
@@ -217,7 +220,7 @@ The logged-out branch deliberately skips the nonce check: it changes nothing but
 
 The organiser address is `event_organiser_email`, falling back to the event's author (on a manually created event, that is the person running the walk). From defaults to the site admin address rather than WordPress's `wordpress@<domain>`, which rarely passes SPF; Reply-To is crossed over so the two can simply reply to each other. Transport per environment is in `docs/deployment.md` → Email.
 
-Because email verification is not yet enforced (see above; [#40](https://github.com/petyaferreira/vandrekalender-wp/issues/40)), a join today only proves control of the account, not of the address. When verification lands, the pending-join cookie should be consumed *after* the verification step, not before.
+A join proves control of the email address, not just the account, because nobody can log in before verifying it ([Email verification](#email-verification--required-for-all-users)). That holds only while registration stays as it is: a registration flow that logs people in before they confirm their address must consume the pending-join cookie *after* its verification step, not before.
 
 ## Interaction with the Claim Flow
 
@@ -229,7 +232,7 @@ When a scraped event is claimed (domain-matched token email, see [data-model.md]
 |---|---|
 | Event Author role + restricted wp-admin | Built (`Vandrekalender_Roles`) |
 | Google OAuth login | Built (Login with Google plugin) |
-| Email/password registration | Built (native WordPress). Mandatory email verification: [#40](https://github.com/petyaferreira/vandrekalender-wp/issues/40) |
+| Email/password registration with mandatory email verification | Built (native WordPress: emailed set-password link) |
 | Organiser taxonomy, terms set by the scrapers | Built as `event_organiser`. Term meta `email_domain`: [#86](https://github.com/petyaferreira/vandrekalender-wp/issues/86) |
 | Automatic attachment via email domain match, public email provider blocklist, admin manual assignment | [#86](https://github.com/petyaferreira/vandrekalender-wp/issues/86) |
 | Shared event list (`post__in` merge + `map_meta_cap`), "Post as" toggle, "Posted as" column + filter tabs, `event_last_edited_by` | [#86](https://github.com/petyaferreira/vandrekalender-wp/issues/86) |

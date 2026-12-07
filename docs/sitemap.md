@@ -34,7 +34,7 @@ See `docs/authentication.md` for full details.
 | URL | Purpose | Auth method |
 |---|---|---|
 | `/wp-login.php` | WordPress native login | Google OAuth or email/password |
-| `/wp-login.php?action=register` | WordPress native registration | Email/password (with email verification required) |
+| `/wp-login.php?action=register` | WordPress native registration | Email/password (WordPress emails a set-password link, so the address is verified before first login) |
 | `/auth/callback` | OAuth redirect handler (technical, not user-facing) | Google OAuth callback |
 | `/wp-login.php?action=lostpassword` | Password reset | Native WordPress |
 
