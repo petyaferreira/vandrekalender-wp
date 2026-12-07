@@ -965,7 +965,8 @@ class Event {
 	 *
 	 * An organisation's source (ORGANISER_SOURCES) gives a term named after
 	 * the source. A platform source (PLATFORM_SOURCES) gives a term named
-	 * after the event's own organiser name, and none when that is empty.
+	 * after the event's own organiser name, and none when that is empty or the
+	 * platform's own name (old data).
 	 *
 	 * @param string $source_name    event_source_name of a scraped event.
 	 * @param string $organiser_name event_organiser_name of the event.
@@ -976,7 +977,10 @@ class Event {
 			return $source_name;
 		}
 		if ( in_array( $source_name, self::PLATFORM_SOURCES, true ) ) {
-			return trim( $organiser_name );
+			$organiser_name = trim( $organiser_name );
+			// Events scraped before #88 still carry the platform's name as
+			// their organiser; that is not an organiser.
+			return 0 === strcasecmp( $organiser_name, $source_name ) ? '' : $organiser_name;
 		}
 		return '';
 	}

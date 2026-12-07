@@ -45,6 +45,17 @@ class OrganiserTermTest extends TestCase {
 	}
 
 	/**
+	 * Events scraped before #88 still have "Sportstiming" as organiser name:
+	 * the backfill must not create a term from it.
+	 */
+	public function test_platform_name_is_not_an_organiser(): void {
+		$source = Vandrekalender_Scraper_Sportstiming::SOURCE_NAME;
+
+		$this->assertSame( '', Event::organiser_term_for_source( $source, 'Sportstiming' ) );
+		$this->assertSame( '', Event::organiser_term_for_source( $source, ' sportstiming ' ) );
+	}
+
+	/**
 	 * An organisation's scraper keeps its source name, whatever the event's
 	 * organiser name says (a DVL chapter belongs to Dansk Vandrelaug).
 	 */
