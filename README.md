@@ -2,6 +2,14 @@
 
 Walking events calendar for Denmark — [allevandreture.dk](https://allevandreture.dk)
 
+## After every `git pull`
+
+Including after merging Dependabot PRs:
+
+```bash
+./update.sh    # install from the lockfiles, build theme and plugin
+```
+
 ## Quick Start
 
 ```bash
