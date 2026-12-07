@@ -240,6 +240,9 @@ session_start() {
 # runs the script on it and compares what is left.
 self_test() {
     local script tmp fake repo out failed=0 sha_merged sha_after
+    # Cloud sessions set CLAUDE_CODE_REMOTE for every command, and --session-start
+    # then does nothing. The cases below expect a run; the cloud case sets it again.
+    unset CLAUDE_CODE_REMOTE
     script="$(cd "$(dirname "$0")" && pwd -P)/$(basename "$0")"
     tmp=$(mktemp -d) || return 1
     tmp=$(cd "$tmp" && pwd -P)
