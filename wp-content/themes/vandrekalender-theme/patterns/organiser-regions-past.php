@@ -13,15 +13,19 @@
 <!-- wp:group {"metadata":{"name":"Organiser regions and past walks"},"align":"wide","templateLock":"contentOnly","layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignwide"><!-- wp:columns {"align":"wide","style":{"spacing":{"blockGap":{"left":"var:preset|spacing|extra-large"}}}} -->
 <div class="wp-block-columns alignwide"><!-- wp:column -->
-<div class="wp-block-column"><!-- wp:heading -->
+<div class="wp-block-column"><!-- wp:group {"metadata":{"name":"Regions intro"},"layout":{"type":"default"}} -->
+<div class="wp-block-group"><!-- wp:heading -->
 <h2 class="wp-block-heading">Ture i hele landet</h2>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph {"placeholder":"Fx: Arrangøren har kommende ture i fire regioner. Vælg en region for at se turene i kalenderen."} -->
-<p></p>
-<!-- /wp:paragraph -->
+<p>Vælg en region for at se turene i kalenderen.</p>
+<!-- /wp:paragraph --></div>
+<!-- /wp:group -->
 
-<!-- wp:vandrekalender/organiser-regions /--></div>
+<!-- wp:group {"metadata":{"name":"Regions list"},"layout":{"type":"default"}} -->
+<div class="wp-block-group"><!-- wp:vandrekalender/organiser-regions /--></div>
+<!-- /wp:group --></div>
 <!-- /wp:column -->
 
 <!-- wp:column -->
