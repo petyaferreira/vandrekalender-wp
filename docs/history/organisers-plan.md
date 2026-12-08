@@ -10,14 +10,14 @@ Out of scope: members of an organisation, shared editing, "Post as" and claiming
 
 ## Background
 
-Today the organiser is the post meta `event_organiser_name` (plus `event_organiser_url`), a free string. Scrapers set it: DVL to `DVL <chapter>` (e.g. "DVL Herning Ikast"), Mammut, Opdag Verden and Sportstiming to their `SOURCE_NAME`. `docs/authentication.md` designs an `organizer` taxonomy for shared ownership; this plan builds only the taxonomy and what visitors see.
+Today the organiser is the post meta `event_organiser_name` (plus `event_organiser_url`), a free string. Scrapers set it: DVL to `DVL <chapter>` (e.g. "DVL Herning Ikast"), Mammut, Opdag Verden and (until #88) Sportstiming to their `SOURCE_NAME`. `docs/authentication.md` designs an `organizer` taxonomy for shared ownership; this plan builds only the taxonomy and what visitors see.
 
 Region and length are the model to copy: taxonomies registered in `includes/event/class-event.php`, used by the REST filters (`build_query_args()` in `includes/class-event-rest-api.php`), the filter bar (`blocks/event-filters/`), and the cards, calendar and map blocks.
 
 ## Decisions
 
 - **Taxonomy `event_organiser`**, like `event_region` and `event_length` (and the `event_organiser_*` meta). Public, `show_in_rest`, `show_admin_column`, not hierarchical. Its rewrite slug was `arrangoerer` (Danish "arrangører" in ASCII; `arrangor` for its first day, with no redirect: hardly visited) until step 5a ([#122](https://github.com/petyaferreira/vandrekalender-wp/pull/122)) gave that URL to the organiser post type; since then it has no archive and is not publicly queryable. Only admins assign terms (`assign_terms` → `manage_categories`); event organiser users cannot until #86.
-- **One term per organisation.** All DVL events get the term **Dansk Vandrelaug**, whatever the chapter. Mammutmarch and Opdag Verden get their own term. Sportstiming events get no term until #88.
+- **One term per organisation.** All DVL events get the term **Dansk Vandrelaug**, whatever the chapter. Mammutmarch and Opdag Verden get their own term. Sportstiming events got no term in this plan; since #88 they get one per real organiser.
 - **Visitors see the organisation:** the info card and event cards show the term name ("Dansk Vandrelaug") with a round badge, linked to its page, as in the design. The badge shows the organiser's initials until there is a logo. `event_organiser_name` ("DVL Herning Ikast") stays for events without a term, and in the admin.
 - **Manual and Facebook events** get a term only when Petya sets one in the editor. Without a term, the name shows as plain text, no link.
 - **Scraper runs own the term** of scraped, unclaimed events, like their other fields.
@@ -29,8 +29,8 @@ Region and length are the model to copy: taxonomies registered in `includes/even
 Nothing visible to visitors yet.
 
 1. Register `event_organiser` in `class-event.php` (constant `TAX_ORGANISER`), as above. Admins pick the term in an **Organisation** field in the editor's existing Organiser panel; the default taxonomy panel is hidden (follow-up PR to step 1).
-2. `upsert_event()` sets the term from `event_source_name` for the sources listed in `Event::ORGANISER_SOURCES` (DVL, Mammutmarch, Opdag Verden; the term has the source's name). Sportstiming is not listed. One list, used by the scrapers and the backfill.
-3. `wp vandrekalender backfill-organiser [--dry-run]`, like `backfill-series-key`: for scraped events, set the term from `event_source_name` (skip Sportstiming); list manual and Facebook events without a term, so Petya can set them by hand.
+2. `upsert_event()` sets the term from `event_source_name` for the sources listed in `Event::ORGANISER_SOURCES` (DVL, Mammutmarch, Opdag Verden; the term has the source's name). Sportstiming is not listed there; since #88 it is in `Event::PLATFORM_SOURCES` and gets a term per organiser. One list, used by the scrapers and the backfill.
+3. `wp vandrekalender backfill-organiser [--dry-run]`, like `backfill-series-key`: for scraped events, set the term from `event_source_name` (Sportstiming: from the event's organiser name since #88, none when empty); list manual and Facebook events without a term, so Petya can set them by hand.
 4. Unit tests for the mapping (source name → term or none).
 5. Docs: `data-model.md` (its `organizer` taxonomy sections become `event_organiser`; `email_domain` and `post_as` stay only in the `authentication.md` design, for #86), `authentication.md` (the design note says the taxonomy is built as `event_organiser` and links #86), `scrapers.md` (which sources get a term).
 

@@ -29,9 +29,19 @@ class Event {
 	public const TAX_ORGANISER = 'event_organiser';
 
 	// Scraper sources whose events get an event_organiser term of the same
-	// name. A source missing here gets none: Sportstiming is a sign-up
-	// platform for many organisers, not one (#88).
+	// name. A source missing here gets none.
 	public const ORGANISER_SOURCES = [ 'Dansk Vandrelaug', 'Mammutmarch', 'Opdag Verden' ];
+
+	// Sign-up platforms: many organisers, so the term comes from the event's
+	// own organiser name, never from the platform's name (#88).
+	public const PLATFORM_SOURCES = [ 'Sportstiming' ];
+
+	// Organisations whose branches name themselves on a platform ("DGI
+	// Midtjylland", "Eventyrsport Events"). Every branch gets the
+	// organisation's term, as every DVL chapter gets Dansk Vandrelaug
+	// (decision 0024). Matched as the whole name or the name followed by a
+	// space, case-insensitively.
+	public const ORGANISATION_BRANCHES = [ 'DGI', 'Eventyrsport' ];
 
 	// Meta keys.
 	public const META_DATE                 = 'event_date';
@@ -958,14 +968,59 @@ class Event {
 	}
 
 	/**
-	 * The event_organiser term name for a scraper source, '' when the source
-	 * gets none (see ORGANISER_SOURCES).
+	 * The event_organiser term name for a scraped event, '' when it gets none.
 	 *
-	 * @param string $source_name event_source_name of a scraped event.
+	 * An organisation's source (ORGANISER_SOURCES) gives a term named after
+	 * the source. A platform source (PLATFORM_SOURCES) gives a term named
+	 * after the event's own organiser name, and none when that is empty or the
+	 * platform's own name (old data).
+	 *
+	 * @param string $source_name    event_source_name of a scraped event.
+	 * @param string $organiser_name event_organiser_name of the event.
 	 * @return string
 	 */
-	public static function organiser_term_for_source( string $source_name ): string {
-		return in_array( $source_name, self::ORGANISER_SOURCES, true ) ? $source_name : '';
+	public static function organiser_term_for_source( string $source_name, string $organiser_name = '' ): string {
+		if ( in_array( $source_name, self::ORGANISER_SOURCES, true ) ) {
+			return $source_name;
+		}
+		if ( in_array( $source_name, self::PLATFORM_SOURCES, true ) ) {
+			if ( self::is_platform_as_organiser( $source_name, $organiser_name ) ) {
+				return '';
+			}
+			return self::organisation_of_branch( trim( $organiser_name ) );
+		}
+		return '';
+	}
+
+	/**
+	 * The organisation a branch belongs to (ORGANISATION_BRANCHES), else the
+	 * name itself: "DGI Midtjylland" gives "DGI", "Over stok og sten" itself.
+	 *
+	 * @param string $name Trimmed organiser name.
+	 * @return string
+	 */
+	public static function organisation_of_branch( string $name ): string {
+		foreach ( self::ORGANISATION_BRANCHES as $organisation ) {
+			if ( 0 === strcasecmp( $name, $organisation ) || 0 === stripos( $name, $organisation . ' ' ) ) {
+				return $organisation;
+			}
+		}
+		return $name;
+	}
+
+	/**
+	 * Whether a scraped event names its platform as its organiser.
+	 *
+	 * Events scraped before #88 still carry the platform's name ("Sportstiming")
+	 * as their organiser; that is not an organiser. backfill-organiser clears it.
+	 *
+	 * @param string $source_name    event_source_name of a scraped event.
+	 * @param string $organiser_name event_organiser_name of the event.
+	 * @return bool
+	 */
+	public static function is_platform_as_organiser( string $source_name, string $organiser_name ): bool {
+		return in_array( $source_name, self::PLATFORM_SOURCES, true )
+			&& 0 === strcasecmp( trim( $organiser_name ), $source_name );
 	}
 
 	/**

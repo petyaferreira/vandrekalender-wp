@@ -10,6 +10,9 @@
  * - 18672 Long Lonely Wolf Walk: listed on two dates, three distances.
  * - 19811 Vandretur på Jyske Ås: no place on the page.
  * - 19426 Egeskovløbet is typed "Løb, Walk" and must be dropped.
+ * - 17291, 17622 and 19828 (fetched 2026-12-07) are organiser cases: panel
+ *   without a JSON-LD organiser, panel without a website, and a name with a
+ *   trailing space. 99002 is event-19828 without the panel.
  * - 99001 is event-17385 with its address changed to Ostseebad Binz,
  *   Tyskland (an edited copy, not a real event): it is outside Denmark and
  *   must be skipped.
@@ -110,8 +113,102 @@ class SportstimingScraperTest extends TestCase {
 		$this->assertSame( '', $event['featured_image_url'], 'the page only has the Sportstiming logo' );
 
 		$this->assertSame( 'Sportstiming', $event[ Event::META_SOURCE_NAME ] );
-		$this->assertSame( 'Sportstiming', $event[ Event::META_ORGANISER_NAME ] );
-		$this->assertSame( 'https://www.sportstiming.dk/event/17385', $event[ Event::META_ORGANISER_URL ] );
+		// Panel "Arrangør" and JSON-LD agree: the panel wins, its website row
+		// gives the URL.
+		$this->assertSame( 'Eventyrsport', $event[ Event::META_ORGANISER_NAME ] );
+		$this->assertSame( 'http://www.eventyrsport.dk/events.html', $event[ Event::META_ORGANISER_URL ] );
+	}
+
+	/**
+	 * Parse extra saved pages as one-event searches.
+	 *
+	 * @param array<string, string> $pages Event id => fixture file.
+	 * @return array<string, array> Events keyed by event id.
+	 */
+	private function parse_pages( array $pages ): array {
+		$scraper = new Test_Scraper_Sportstiming();
+		$items   = [];
+		foreach ( $pages as $id => $file ) {
+			$scraper->pages[ Test_Scraper_Sportstiming::BASE_URL . '/event/' . $id ] = $file;
+			$items[] = [
+				'Date'          => '2027-06-20',
+				'Name'          => 'Event ' . $id,
+				'EventTypeName' => 'Walk',
+				'LinkEvent'     => '/event/' . $id,
+			];
+		}
+
+		$events = $scraper->parse_search( (string) wp_json_encode( [ 'Events' => $items ] ) );
+
+		return array_combine( array_keys( $pages ), $events );
+	}
+
+	/**
+	 * A page with the panel but no JSON-LD organiser: the panel gives the
+	 * name (multi-line markup, no website).
+	 */
+	public function test_organiser_from_panel_only(): void {
+		$event = $this->parse_pages( [ 17291 => 'event-17291.html' ] )[17291];
+
+		$this->assertSame( 'Coast2Coast', $event[ Event::META_ORGANISER_NAME ] );
+		$this->assertSame( '', $event[ Event::META_ORGANISER_URL ], 'the panel has an empty contact table' );
+	}
+
+	/**
+	 * A panel without a website row gives a name and no URL, never the
+	 * Sportstiming page.
+	 */
+	public function test_organiser_from_panel_without_website(): void {
+		$event = $this->parse_pages( [ 17622 => 'event-17622.html' ] )[17622];
+
+		$this->assertSame( 'DGI Midt- og Vestsjælland', $event[ Event::META_ORGANISER_NAME ] );
+		$this->assertSame( '', $event[ Event::META_ORGANISER_URL ] );
+	}
+
+	/**
+	 * A name with a trailing space in the page is trimmed.
+	 */
+	public function test_organiser_name_is_trimmed(): void {
+		$event = $this->parse_pages( [ 19828 => 'event-19828.html' ] )[19828];
+
+		$this->assertSame( 'Eventyrsport Events', $event[ Event::META_ORGANISER_NAME ] );
+	}
+
+	/**
+	 * JSON-LD is the second source, used when a page has no panel
+	 * (event-99002 is event-19828 with the panel heading renamed, an edited
+	 * copy, not a real event).
+	 */
+	public function test_organiser_from_jsonld_when_no_panel(): void {
+		$event = $this->parse_pages( [ 99002 => 'event-99002-jsonld-only.html' ] )[99002];
+
+		$this->assertSame( 'Eventyrsport Events', $event[ Event::META_ORGANISER_NAME ] );
+		$this->assertSame( 'http://www.eventyrsport.dk/events.html', $event[ Event::META_ORGANISER_URL ] );
+	}
+
+	/**
+	 * A page with neither panel nor JSON-LD organiser gets no organiser, not
+	 * "Sportstiming".
+	 */
+	public function test_no_organiser_when_page_has_none(): void {
+		$event = $this->events[ self::JYSKE_AS ];
+
+		$this->assertSame( '', $event[ Event::META_ORGANISER_NAME ] );
+		$this->assertSame( '', $event[ Event::META_ORGANISER_URL ] );
+		$this->assertSame( 'Sportstiming', $event[ Event::META_SOURCE_NAME ] );
+	}
+
+	/**
+	 * A page that could not be loaded gets no organiser either.
+	 */
+	public function test_no_organiser_when_page_fails(): void {
+		$scraper        = new Test_Scraper_Sportstiming();
+		$scraper->pages = [];
+
+		$events = $scraper->parse_search( Test_Scraper_Sportstiming::fixture( 'search.json' ) );
+
+		$this->assertSame( '', $events[0][ Event::META_ORGANISER_NAME ] );
+		$this->assertSame( '', $events[0][ Event::META_ORGANISER_URL ] );
 	}
 
 	/**
