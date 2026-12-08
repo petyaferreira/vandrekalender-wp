@@ -1009,6 +1009,25 @@ class Event {
 	}
 
 	/**
+	 * Whether a scrape keeps the organiser already stored on a platform event.
+	 *
+	 * A platform page that names no organiser would clear one set by hand in
+	 * wp-admin on every nightly run (#360). The stored one stays, unless it is
+	 * the platform's own name (old data). A page that names one still wins.
+	 *
+	 * @param string $source_name  event_source_name of the scraped event.
+	 * @param string $scraped_name Organiser name read from the page this run.
+	 * @param string $stored_name  event_organiser_name stored on the post.
+	 * @return bool
+	 */
+	public static function keeps_stored_organiser( string $source_name, string $scraped_name, string $stored_name ): bool {
+		return in_array( $source_name, self::PLATFORM_SOURCES, true )
+			&& '' === trim( $scraped_name )
+			&& '' !== trim( $stored_name )
+			&& ! self::is_platform_as_organiser( $source_name, $stored_name );
+	}
+
+	/**
 	 * Whether a scraped event names its platform as its organiser.
 	 *
 	 * Events scraped before #88 still carry the platform's name ("Sportstiming")

@@ -8,6 +8,8 @@ For a sign-up platform such as Sportstiming, the scraper reads the organiser fro
 
 Branches of one organisation get the organisation's term, the same rule as for DVL, where every chapter gets Dansk Vandrelaug. "DGI Midtjylland" and "DGI Midt- og Vestsjælland" get **DGI**, "Eventyrsport Events" gets **Eventyrsport** (`Event::ORGANISATION_BRANCHES`, matched as the whole name or the name followed by a space). The event keeps its branch name in `event_organiser_name`. A new organisation with branches is added to that list.
 
+A page that names no organiser keeps an organiser set by hand in wp-admin (added 8 December 2026, [#360](https://github.com/petyaferreira/vandrekalender-wp/issues/360)). The scraper itself still never guesses one, but Petya can look one up elsewhere, for example the Long Lonely Wolf Walk on the hall's own site. A page that names an organiser overrides a hand-set one, because the page is the source of truth for scraped fields.
+
 ## Why
 
 Sportstiming sets the organiser of every event to "Sportstiming", but each event is run by a different club or company. Of 35 live pages checked on 7 December 2026, 24 had an "Arrangør" panel and 11 named no organiser in structured data. Only 3 of those 11 name one in the description, each in a different format.

@@ -295,6 +295,15 @@ abstract class Vandrekalender_Scraper_Base {
 		// routes, which never carry a gpx_id.
 		$stored_routes = $existing ? get_post_meta( $post_id, \Vandrekalender\Event::META_ROUTES, true ) : [];
 
+		// A platform page that names no organiser keeps one set by hand (#360).
+		$source_name    = (string) ( $event[ \Vandrekalender\Event::META_SOURCE_NAME ] ?? '' );
+		$organiser_name = (string) ( $event[ \Vandrekalender\Event::META_ORGANISER_NAME ] ?? '' );
+		$stored_name    = $existing ? (string) get_post_meta( $post_id, \Vandrekalender\Event::META_ORGANISER_NAME, true ) : '';
+		if ( \Vandrekalender\Event::keeps_stored_organiser( $source_name, $organiser_name, $stored_name ) ) {
+			unset( $event[ \Vandrekalender\Event::META_ORGANISER_NAME ], $event[ \Vandrekalender\Event::META_ORGANISER_URL ] );
+			$organiser_name = $stored_name;
+		}
+
 		$reserved = [ 'post_title', 'post_content', 'post_excerpt', 'post_status', 'post_type', 'ID', 'featured_image_url', 'tax_terms' ];
 		foreach ( $event as $key => $value ) {
 			if ( ! in_array( $key, $reserved, true ) ) {
@@ -330,11 +339,9 @@ abstract class Vandrekalender_Scraper_Base {
 		}
 
 		// One organiser term per organisation: from the source, or for a
-		// platform source from the event's own organiser name (#32, #88).
-		$organiser = \Vandrekalender\Event::organiser_term_for_source(
-			(string) ( $event[ \Vandrekalender\Event::META_SOURCE_NAME ] ?? '' ),
-			(string) ( $event[ \Vandrekalender\Event::META_ORGANISER_NAME ] ?? '' )
-		);
+		// platform source from the event's own organiser name, the page's or
+		// the one kept from wp-admin (#32, #88, #360).
+		$organiser = \Vandrekalender\Event::organiser_term_for_source( $source_name, $organiser_name );
 		wp_set_object_terms( $post_id, '' === $organiser ? [] : [ $organiser ], \Vandrekalender\Event::TAX_ORGANISER );
 
 		// Source-tracking fields, set by the pipeline rather than each scraper.

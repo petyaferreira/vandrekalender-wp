@@ -120,4 +120,32 @@ class OrganiserTermTest extends TestCase {
 	public function test_branch_match_needs_the_whole_word(): void {
 		$this->assertSame( 'DGIX Løb', Event::organiser_term_for_source( Vandrekalender_Scraper_Sportstiming::SOURCE_NAME, 'DGIX Løb' ) );
 	}
+
+	/**
+	 * A platform page without an organiser keeps one set by hand (#360).
+	 */
+	public function test_hand_set_organiser_is_kept_when_page_names_none(): void {
+		$this->assertTrue( Event::keeps_stored_organiser( Vandrekalender_Scraper_Sportstiming::SOURCE_NAME, '', 'Wolf Team Glyngøre Outdoor' ) );
+		$this->assertTrue( Event::keeps_stored_organiser( Vandrekalender_Scraper_Sportstiming::SOURCE_NAME, '  ', 'Wolf Team Glyngøre Outdoor' ) );
+	}
+
+	/**
+	 * The page wins when it names an organiser; nothing stored, or the
+	 * platform's own name (old data), is not kept.
+	 */
+	public function test_stored_organiser_is_not_kept_otherwise(): void {
+		$source = Vandrekalender_Scraper_Sportstiming::SOURCE_NAME;
+
+		$this->assertFalse( Event::keeps_stored_organiser( $source, 'Over stok og sten', 'Wolf Team Glyngøre Outdoor' ) );
+		$this->assertFalse( Event::keeps_stored_organiser( $source, '', '' ) );
+		$this->assertFalse( Event::keeps_stored_organiser( $source, '', 'Sportstiming' ) );
+	}
+
+	/**
+	 * Only platform sources: an organisation's scraper always writes its own
+	 * organiser.
+	 */
+	public function test_organisation_source_does_not_keep_a_stored_organiser(): void {
+		$this->assertFalse( Event::keeps_stored_organiser( Vandrekalender_Scraper_DVL::SOURCE_NAME, '', 'Someone' ) );
+	}
 }
