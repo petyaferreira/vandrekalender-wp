@@ -43,3 +43,4 @@ Decided <date> (<issue link>).
 ## Do not propose
 ## Revisit when
 ```
+| [0025](0025-no-rank-math-score.md) | We do not chase the Rank Math score; walk titles and descriptions come from our own data | 7 Dec 2026 |

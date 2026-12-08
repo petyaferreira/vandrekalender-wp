@@ -27,7 +27,8 @@ function wp_timezone(): DateTimeZone {
  * @return string
  */
 function __( string $text, string $domain = 'default' ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- same signature as WordPress.
-	return $text;
+	// A test may set $GLOBALS['vk_test_translations'] (source => translation) to see a translated text.
+	return $GLOBALS['vk_test_translations'][ $text ] ?? $text;
 }
 
 /**

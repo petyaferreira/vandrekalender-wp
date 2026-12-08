@@ -179,3 +179,11 @@ One `<li class="vk-card">` per event, rendered by the Event Cards block, the who
 **Sign-up CTA.** One slot in one place — the bottom of the Event Info Card. An event created on allevandreture.dk gets "Jeg kommer" there (or "Du er arrangør af denne tur" if you created it); a scraped event gets "Book din plads" in the identical slot. See the Event Info Card block above.
 
 > `single-event.html` also exists as a **user customisation in the database** (`wp_template` post `single-event`). Editing the theme file alone changes nothing on a site that has one — the DB copy wins. Add new blocks in the Site Editor, or update both.
+
+### SEO title and description
+
+`class-event-seo-meta.php` builds the `<title>` and meta description of a single walk from our own data, through Rank Math's `rank_math/frontend/title` and `rank_math/frontend/description` filters (#97). Rank Math reuses both for `og:title` and `og:description`. It does nothing when the editor wrote a `rank_math_title` / `rank_math_description` for that walk, and on a walk without a valid date, so Rank Math's template stays the fallback.
+
+- **Title:** `{walk title} · {date} · {town} - {site name}`, with the date as `14. dec. 2026` and the municipality as town. The date is left out when the title already ends with it (`disambiguate_title()` adds one to recurring walks); the town is left out when empty.
+- **Description**, at most 155 characters, cut on a word with "…": `{Gratis }vandretur {distance} ved {town} {weekday} {date} kl. {start time} med {organiser}. {first sentence of the walk text}`. `Gratis` only when the cheapest recorded price is 0 (an unknown price is not free). The distance is `8 km` or `8–25 km` for several routes. Missing parts are left out. A past walk starts with `Tidligere vandretur` instead and keeps the date.
+- The text is built by pure static functions, unit tested in `tests/Seo/`.
