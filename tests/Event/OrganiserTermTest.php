@@ -31,8 +31,8 @@ class OrganiserTermTest extends TestCase {
 	public function test_platform_events_get_a_term_from_the_organiser_name(): void {
 		$source = Vandrekalender_Scraper_Sportstiming::SOURCE_NAME;
 
-		$this->assertSame( 'Eventyrsport', Event::organiser_term_for_source( $source, 'Eventyrsport' ) );
-		$this->assertSame( 'Eventyrsport Events', Event::organiser_term_for_source( $source, 'Eventyrsport Events ' ) );
+		$this->assertSame( 'Over stok og sten', Event::organiser_term_for_source( $source, 'Over stok og sten' ) );
+		$this->assertSame( 'Over stok og sten', Event::organiser_term_for_source( $source, ' Over stok og sten ' ) );
 	}
 
 	/**
@@ -97,5 +97,27 @@ class OrganiserTermTest extends TestCase {
 	public function test_organisation_named_as_organiser_is_kept(): void {
 		$this->assertFalse( Event::is_platform_as_organiser( Vandrekalender_Scraper_Mammut::SOURCE_NAME, 'Mammutmarch' ) );
 		$this->assertFalse( Event::is_platform_as_organiser( 'Facebook', 'Facebook' ) );
+	}
+
+	/**
+	 * Branches of one organisation share its term, as DVL chapters share
+	 * Dansk Vandrelaug (decision 0024).
+	 */
+	public function test_branches_get_the_organisation_term(): void {
+		$source = Vandrekalender_Scraper_Sportstiming::SOURCE_NAME;
+
+		$this->assertSame( 'DGI', Event::organiser_term_for_source( $source, 'DGI Midtjylland' ) );
+		$this->assertSame( 'DGI', Event::organiser_term_for_source( $source, 'DGI Midt- og Vestsjælland ' ) );
+		$this->assertSame( 'DGI', Event::organiser_term_for_source( $source, 'DGI' ) );
+		$this->assertSame( 'Eventyrsport', Event::organiser_term_for_source( $source, 'Eventyrsport Events' ) );
+		$this->assertSame( 'Eventyrsport', Event::organiser_term_for_source( $source, 'eventyrsport' ) );
+	}
+
+	/**
+	 * Only the whole word counts: a name that merely starts with the same
+	 * letters is its own organiser.
+	 */
+	public function test_branch_match_needs_the_whole_word(): void {
+		$this->assertSame( 'DGIX Løb', Event::organiser_term_for_source( Vandrekalender_Scraper_Sportstiming::SOURCE_NAME, 'DGIX Løb' ) );
 	}
 }

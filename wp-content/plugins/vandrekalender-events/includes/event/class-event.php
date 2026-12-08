@@ -36,6 +36,13 @@ class Event {
 	// own organiser name, never from the platform's name (#88).
 	public const PLATFORM_SOURCES = [ 'Sportstiming' ];
 
+	// Organisations whose branches name themselves on a platform ("DGI
+	// Midtjylland", "Eventyrsport Events"). Every branch gets the
+	// organisation's term, as every DVL chapter gets Dansk Vandrelaug
+	// (decision 0024). Matched as the whole name or the name followed by a
+	// space, case-insensitively.
+	public const ORGANISATION_BRANCHES = [ 'DGI', 'Eventyrsport' ];
+
 	// Meta keys.
 	public const META_DATE                 = 'event_date';
 	public const META_ROUTES               = 'event_routes';
@@ -977,9 +984,28 @@ class Event {
 			return $source_name;
 		}
 		if ( in_array( $source_name, self::PLATFORM_SOURCES, true ) ) {
-			return self::is_platform_as_organiser( $source_name, $organiser_name ) ? '' : trim( $organiser_name );
+			if ( self::is_platform_as_organiser( $source_name, $organiser_name ) ) {
+				return '';
+			}
+			return self::organisation_of_branch( trim( $organiser_name ) );
 		}
 		return '';
+	}
+
+	/**
+	 * The organisation a branch belongs to (ORGANISATION_BRANCHES), else the
+	 * name itself: "DGI Midtjylland" gives "DGI", "Over stok og sten" itself.
+	 *
+	 * @param string $name Trimmed organiser name.
+	 * @return string
+	 */
+	public static function organisation_of_branch( string $name ): string {
+		foreach ( self::ORGANISATION_BRANCHES as $organisation ) {
+			if ( 0 === strcasecmp( $name, $organisation ) || 0 === stripos( $name, $organisation . ' ' ) ) {
+				return $organisation;
+			}
+		}
+		return $name;
 	}
 
 	/**
