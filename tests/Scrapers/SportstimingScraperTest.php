@@ -212,6 +212,54 @@ class SportstimingScraperTest extends TestCase {
 	}
 
 	/**
+	 * A past walk, no longer in the listing, reads its organiser from its own
+	 * page, the same way as a scrape: panel first, JSON-LD second (#355).
+	 */
+	public function test_organiser_from_page_for_a_past_walk(): void {
+		$scraper        = new Test_Scraper_Sportstiming();
+		$scraper->pages = [
+			Test_Scraper_Sportstiming::BASE_URL . '/event/17622' => 'event-17622.html',
+			Test_Scraper_Sportstiming::BASE_URL . '/event/99002' => 'event-99002-jsonld-only.html',
+		];
+
+		$this->assertSame(
+			[
+				'name' => 'DGI Midt- og Vestsjælland',
+				'url'  => '',
+			],
+			$scraper->organiser_from_page( Test_Scraper_Sportstiming::BASE_URL . '/event/17622' )
+		);
+		$this->assertSame(
+			[
+				'name' => 'Eventyrsport Events',
+				'url'  => 'http://www.eventyrsport.dk/events.html',
+			],
+			$scraper->organiser_from_page( Test_Scraper_Sportstiming::BASE_URL . '/event/99002' )
+		);
+	}
+
+	/**
+	 * A past walk whose page names no organiser gets none.
+	 */
+	public function test_no_organiser_from_page_that_has_none(): void {
+		$this->assertSame(
+			[
+				'name' => '',
+				'url'  => '',
+			],
+			( new Test_Scraper_Sportstiming() )->organiser_from_page( Test_Scraper_Sportstiming::BASE_URL . '/event/19811' )
+		);
+	}
+
+	/**
+	 * A page that could not be loaded is null, not "no organiser", so the
+	 * backfill can warn about it instead of passing silently.
+	 */
+	public function test_organiser_from_page_that_fails_is_null(): void {
+		$this->assertNull( ( new Test_Scraper_Sportstiming() )->organiser_from_page( Test_Scraper_Sportstiming::BASE_URL . '/event/1' ) );
+	}
+
+	/**
 	 * Three distances, each with its own start time and price.
 	 */
 	public function test_event_with_three_distances(): void {

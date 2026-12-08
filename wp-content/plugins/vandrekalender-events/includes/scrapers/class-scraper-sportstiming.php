@@ -232,6 +232,22 @@ class Vandrekalender_Scraper_Sportstiming extends Vandrekalender_Scraper_Base {
 	}
 
 	/**
+	 * The organiser named on an event page, for walks the scraper no longer
+	 * visits: past walks are not in the listing (#355). Same rules as a
+	 * scrape: the panel, then JSON-LD, empty strings when the page names
+	 * neither. Null when the page could not be loaded, so the caller can say
+	 * so instead of treating it as a page without an organiser.
+	 *
+	 * @param string $page_url Event page URL (event_source_url without its #date).
+	 * @return array{name: string, url: string}|null
+	 */
+	public function organiser_from_page( string $page_url ): ?array {
+		$html = $this->remote_get( $page_url );
+
+		return '' === $html ? null : $this->extract_organiser( $html );
+	}
+
+	/**
 	 * Read the `organizer` of the page's schema.org Event JSON-LD.
 	 *
 	 * @param string $html Page HTML.
