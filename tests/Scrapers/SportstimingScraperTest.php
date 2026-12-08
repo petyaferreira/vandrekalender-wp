@@ -142,6 +142,17 @@ class SportstimingScraperTest extends TestCase {
 	}
 
 	/**
+	 * The banners are mostly AVIF, which media_sideload_image() refuses by
+	 * default; the scrapers add it to the allowed extensions for the download.
+	 */
+	public function test_avif_images_can_be_downloaded(): void {
+		$default = [ 'jpg', 'jpeg', 'jpe', 'png', 'gif', 'webp' ];
+
+		$this->assertSame( [ 'jpg', 'jpeg', 'jpe', 'png', 'gif', 'webp', 'avif' ], Vandrekalender_Scraper_Base::allow_avif( $default ) );
+		$this->assertSame( [ 'avif', 'png' ], Vandrekalender_Scraper_Base::allow_avif( [ 'avif', 'png' ] ), 'added once' );
+	}
+
+	/**
 	 * Without a banner the og:image is used, but only when it is an image
 	 * file: not the Sportstiming logo, not a Facebook page.
 	 */
