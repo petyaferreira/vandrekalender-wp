@@ -16,6 +16,8 @@
  * - 99001 is event-17385 with its address changed to Ostseebad Binz,
  *   Tyskland (an edited copy, not a real event): it is outside Denmark and
  *   must be skipped.
+ * - 99003 is event-17291 and 99004 is event-18672, each without the banner
+ *   in its first slide (edited copies): the og:image fallback (#354).
  *
  * When Sportstiming changes its JSON or markup, save fresh copies and update
  * the expected values here on purpose (docs/contributing/tests.md).
@@ -110,13 +112,63 @@ class SportstimingScraperTest extends TestCase {
 		$description = 'Jeg har netop tilmeldt mig Lundhags EventyrHike Svanninge Bakker 2026. Du kan tilmelde dig eller læse mere på https://www.sportstiming.dk/event/17385';
 		$this->assertSame( $description, $event['post_excerpt'] );
 		$this->assertSame( '<p>' . $description . '</p>', $event['post_content'] );
-		$this->assertSame( '', $event['featured_image_url'], 'the page only has the Sportstiming logo' );
+		$this->assertSame(
+			'https://www.sportstiming.dk/images/uploaded/17385/Sportstiming_Eventside_Banner_EH_SvanningeBakker_2026.avif',
+			$event['featured_image_url'],
+			'the banner in the first slide (a relative src), not the og:image, which is the Sportstiming logo'
+		);
 
 		$this->assertSame( 'Sportstiming', $event[ Event::META_SOURCE_NAME ] );
 		// Panel "Arrangør" and JSON-LD agree: the panel wins, its website row
 		// gives the URL.
 		$this->assertSame( 'Eventyrsport', $event[ Event::META_ORGANISER_NAME ] );
 		$this->assertSame( 'http://www.eventyrsport.dk/events.html', $event[ Event::META_ORGANISER_URL ] );
+	}
+
+	/**
+	 * The banner in the first slide is the image, whatever the og:image is
+	 * (#354): the Sportstiming logo (17622, absolute CDN src) or a Facebook
+	 * group link (18672).
+	 */
+	public function test_image_is_the_banner(): void {
+		$this->assertSame(
+			'https://cdn.sportstiming.dk/st/images/uploaded/17622/Walk_With_Santa_-_Gratis.avif',
+			$this->parse_pages( [ 17622 => 'event-17622.html' ] )[17622]['featured_image_url']
+		);
+		$this->assertSame(
+			'https://www.sportstiming.dk/images/uploaded/18672/Wolf_Banner_2027.avif',
+			$this->events[ self::WOLF_1 ]['featured_image_url']
+		);
+	}
+
+	/**
+	 * The banners are mostly AVIF, which media_sideload_image() refuses by
+	 * default; the scrapers add it to the allowed extensions for the download.
+	 */
+	public function test_avif_images_can_be_downloaded(): void {
+		$default = [ 'jpg', 'jpeg', 'jpe', 'png', 'gif', 'webp' ];
+
+		$this->assertSame( [ 'jpg', 'jpeg', 'jpe', 'png', 'gif', 'webp', 'avif' ], Vandrekalender_Scraper_Base::allow_avif( $default ) );
+		$this->assertSame( [ 'avif', 'png' ], Vandrekalender_Scraper_Base::allow_avif( [ 'avif', 'png' ] ), 'added once' );
+	}
+
+	/**
+	 * Without a banner the og:image is used, but only when it is an image
+	 * file: not the Sportstiming logo, not a Facebook page.
+	 */
+	public function test_image_falls_back_to_og_image(): void {
+		$events = $this->parse_pages(
+			[
+				99003 => 'event-99003-og-image-only.html',
+				99004 => 'event-99004-no-image.html',
+			]
+		);
+
+		$this->assertSame(
+			'https://coast2coast.nu/wp-content/uploads/2025/12/2026_1.-5.-etape_Walk-the-Coast_Facebook-begivenheds_cover_m_byerne.jpg',
+			$events[99003]['featured_image_url']
+		);
+		$this->assertSame( '', $events[99004]['featured_image_url'], 'og:image is https://www.facebook.com/groups/619619362172212' );
 	}
 
 	/**
@@ -358,6 +410,7 @@ class SportstimingScraperTest extends TestCase {
 		$this->assertSame( 'Lundhags EventyrHike Svanninge Bakker 2026', $events[0]['post_title'] );
 		$this->assertSame( [], $events[0][ Event::META_ROUTES ] );
 		$this->assertSame( '', $events[0]['post_content'] );
+		$this->assertSame( '', $events[0]['featured_image_url'] );
 		$this->assertContains( self::HIKE, $scraper->seen_urls() );
 	}
 

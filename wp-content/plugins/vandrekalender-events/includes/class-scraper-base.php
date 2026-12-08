@@ -706,7 +706,11 @@ abstract class Vandrekalender_Scraper_Base {
 	protected function set_featured_image_from_url( int $post_id, string $url ): bool {
 		$this->require_media_functions();
 
+		// media_sideload_image() only takes jpg, png, gif and webp by file
+		// name; most Sportstiming banners are AVIF (#354).
+		add_filter( 'image_sideload_extensions', [ self::class, 'allow_avif' ] );
 		$attachment_id = media_sideload_image( $url, $post_id, null, 'id' );
+		remove_filter( 'image_sideload_extensions', [ self::class, 'allow_avif' ] );
 		if ( is_wp_error( $attachment_id ) ) {
 			return false;
 		}
@@ -720,6 +724,19 @@ abstract class Vandrekalender_Scraper_Base {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Add AVIF to the file extensions media_sideload_image() accepts.
+	 *
+	 * @param string[] $extensions Allowed extensions.
+	 * @return string[]
+	 */
+	public static function allow_avif( array $extensions ): array {
+		if ( ! in_array( 'avif', $extensions, true ) ) {
+			$extensions[] = 'avif';
+		}
+		return $extensions;
 	}
 
 	/**
