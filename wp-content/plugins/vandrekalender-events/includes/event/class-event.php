@@ -977,12 +977,24 @@ class Event {
 			return $source_name;
 		}
 		if ( in_array( $source_name, self::PLATFORM_SOURCES, true ) ) {
-			$organiser_name = trim( $organiser_name );
-			// Events scraped before #88 still carry the platform's name as
-			// their organiser; that is not an organiser.
-			return 0 === strcasecmp( $organiser_name, $source_name ) ? '' : $organiser_name;
+			return self::is_platform_as_organiser( $source_name, $organiser_name ) ? '' : trim( $organiser_name );
 		}
 		return '';
+	}
+
+	/**
+	 * Whether a scraped event names its platform as its organiser.
+	 *
+	 * Events scraped before #88 still carry the platform's name ("Sportstiming")
+	 * as their organiser; that is not an organiser. backfill-organiser clears it.
+	 *
+	 * @param string $source_name    event_source_name of a scraped event.
+	 * @param string $organiser_name event_organiser_name of the event.
+	 * @return bool
+	 */
+	public static function is_platform_as_organiser( string $source_name, string $organiser_name ): bool {
+		return in_array( $source_name, self::PLATFORM_SOURCES, true )
+			&& 0 === strcasecmp( trim( $organiser_name ), $source_name );
 	}
 
 	/**

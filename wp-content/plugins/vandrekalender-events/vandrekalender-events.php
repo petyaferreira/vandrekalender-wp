@@ -467,7 +467,9 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
  *
  * Sets the event_organiser term on scraped, unclaimed events created before
  * the taxonomy existed (#32), as upsert_event() now does on every run, and
- * lists manual and Facebook events without one, to set by hand.
+ * lists manual and Facebook events without one, to set by hand. On platform
+ * events scraped before #88 it clears the organiser name and URL when they
+ * name the platform ("Sportstiming"); past ones are never scraped again.
  */
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	WP_CLI::add_command(
@@ -487,6 +489,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			$counts  = [];
 			$skipped = 0;
 			$by_hand = 0;
+			$cleared = 0;
 
 			foreach ( $post_ids as $post_id ) {
 				$source = (string) get_post_meta( $post_id, \Vandrekalender\Event::META_SOURCE, true );
@@ -500,10 +503,22 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					continue;
 				}
 
-				$organiser = \Vandrekalender\Event::organiser_term_for_source(
-					(string) get_post_meta( $post_id, \Vandrekalender\Event::META_SOURCE_NAME, true ),
-					(string) get_post_meta( $post_id, \Vandrekalender\Event::META_ORGANISER_NAME, true )
-				);
+				$source_name    = (string) get_post_meta( $post_id, \Vandrekalender\Event::META_SOURCE_NAME, true );
+				$organiser_name = (string) get_post_meta( $post_id, \Vandrekalender\Event::META_ORGANISER_NAME, true );
+
+				// Events scraped before #88 name the platform as organiser, and
+				// past ones are never scraped again: clear name and URL (the
+				// platform's event page), so the page shows no organiser.
+				if ( \Vandrekalender\Event::is_platform_as_organiser( $source_name, $organiser_name ) ) {
+					WP_CLI::log( sprintf( 'Clear platform organiser %d: %s', $post_id, get_the_title( $post_id ) ) );
+					if ( ! $dry_run ) {
+						update_post_meta( $post_id, \Vandrekalender\Event::META_ORGANISER_NAME, '' );
+						update_post_meta( $post_id, \Vandrekalender\Event::META_ORGANISER_URL, '' );
+					}
+					++$cleared;
+				}
+
+				$organiser = \Vandrekalender\Event::organiser_term_for_source( $source_name, $organiser_name );
 				if ( '' === $organiser ) {
 					++$skipped;
 					continue;
@@ -521,11 +536,13 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 
 			WP_CLI::success(
 				sprintf(
-					'%d scraped events %s, %d from sources without an organiser term, %d to set by hand.',
+					'%d scraped events %s, %d from sources without an organiser term, %d to set by hand, %d platform organisers %s.',
 					array_sum( $counts ),
 					$dry_run ? 'would get a term' : 'got a term',
 					$skipped,
-					$by_hand
+					$by_hand,
+					$cleared,
+					$dry_run ? 'to clear' : 'cleared'
 				)
 			);
 		}

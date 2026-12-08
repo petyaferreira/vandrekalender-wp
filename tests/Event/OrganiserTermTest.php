@@ -76,4 +76,26 @@ class OrganiserTermTest extends TestCase {
 	public function test_no_source_gets_no_term(): void {
 		$this->assertSame( '', Event::organiser_term_for_source( '' ) );
 	}
+
+	/**
+	 * The backfill clears the organiser of platform events scraped
+	 * before #88, which name the platform itself (#88).
+	 */
+	public function test_platform_named_as_organiser_is_detected(): void {
+		$source = Vandrekalender_Scraper_Sportstiming::SOURCE_NAME;
+
+		$this->assertTrue( Event::is_platform_as_organiser( $source, 'Sportstiming' ) );
+		$this->assertTrue( Event::is_platform_as_organiser( $source, ' sportstiming ' ) );
+		$this->assertFalse( Event::is_platform_as_organiser( $source, 'Over stok og sten' ) );
+		$this->assertFalse( Event::is_platform_as_organiser( $source, '' ) );
+	}
+
+	/**
+	 * Only platform sources: an organisation's source name as organiser is
+	 * the real organiser and is kept.
+	 */
+	public function test_organisation_named_as_organiser_is_kept(): void {
+		$this->assertFalse( Event::is_platform_as_organiser( Vandrekalender_Scraper_Mammut::SOURCE_NAME, 'Mammutmarch' ) );
+		$this->assertFalse( Event::is_platform_as_organiser( 'Facebook', 'Facebook' ) );
+	}
 }
