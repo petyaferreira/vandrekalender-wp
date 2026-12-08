@@ -493,6 +493,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			$by_hand   = 0;
 			$cleared   = 0;
 			$from_page = 0;
+			$failed    = 0;
 			$pages     = [];
 
 			// Platform source name → scraper that reads an organiser from a page.
@@ -536,7 +537,10 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 							$pages[ $page_url ] = $platform_scrapers[ $source_name ]->organiser_from_page( $page_url );
 						}
 						$found = $pages[ $page_url ];
-						if ( '' !== $found['name'] ) {
+						if ( null === $found ) {
+							WP_CLI::warning( sprintf( 'Could not load the page of %d (%s): %s', $post_id, get_the_title( $post_id ), $page_url ) );
+							++$failed;
+						} elseif ( '' !== $found['name'] ) {
 							WP_CLI::log( sprintf( 'Organiser from page %d: %s → %s', $post_id, get_the_title( $post_id ), $found['name'] ) );
 							if ( ! $dry_run ) {
 								update_post_meta( $post_id, \Vandrekalender\Event::META_ORGANISER_NAME, $found['name'] );
@@ -566,7 +570,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 
 			WP_CLI::success(
 				sprintf(
-					'%d scraped events %s, %d from sources without an organiser term, %d to set by hand, %d platform organisers %s, %d organisers %s from their page.',
+					'%d scraped events %s, %d from sources without an organiser term, %d to set by hand, %d platform organisers %s, %d organisers %s from their page, %d pages failed to load.',
 					array_sum( $counts ),
 					$dry_run ? 'would get a term' : 'got a term',
 					$skipped,
@@ -574,7 +578,8 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					$cleared,
 					$dry_run ? 'to clear' : 'cleared',
 					$from_page,
-					$dry_run ? 'to read' : 'read'
+					$dry_run ? 'to read' : 'read',
+					$failed
 				)
 			);
 		}

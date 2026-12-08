@@ -239,17 +239,24 @@ class SportstimingScraperTest extends TestCase {
 	}
 
 	/**
-	 * A past walk whose page fails, or names no organiser, gets none.
+	 * A past walk whose page names no organiser gets none.
 	 */
-	public function test_no_organiser_from_page_that_fails_or_has_none(): void {
-		$scraper = new Test_Scraper_Sportstiming();
-		$none    = [
-			'name' => '',
-			'url'  => '',
-		];
+	public function test_no_organiser_from_page_that_has_none(): void {
+		$this->assertSame(
+			[
+				'name' => '',
+				'url'  => '',
+			],
+			( new Test_Scraper_Sportstiming() )->organiser_from_page( Test_Scraper_Sportstiming::BASE_URL . '/event/19811' )
+		);
+	}
 
-		$this->assertSame( $none, $scraper->organiser_from_page( Test_Scraper_Sportstiming::BASE_URL . '/event/1' ) );
-		$this->assertSame( $none, $scraper->organiser_from_page( Test_Scraper_Sportstiming::BASE_URL . '/event/19811' ) );
+	/**
+	 * A page that could not be loaded is null, not "no organiser", so the
+	 * backfill can warn about it instead of passing silently.
+	 */
+	public function test_organiser_from_page_that_fails_is_null(): void {
+		$this->assertNull( ( new Test_Scraper_Sportstiming() )->organiser_from_page( Test_Scraper_Sportstiming::BASE_URL . '/event/1' ) );
 	}
 
 	/**
