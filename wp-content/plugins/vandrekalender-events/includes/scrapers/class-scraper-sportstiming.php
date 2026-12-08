@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
  * endpoint (General/EventList/SearchEvents) that returns upcoming events for a
  * given activity. We request the "Walk" activity (which also covers "Hike"),
  * keep only events typed exactly Walk or Hike (excluding multi-sport entries
- * like "Run, Walk"), then read each event's detail page for its og: metadata.
+ * like "Run, Walk"), then read each event's detail page for its og: metadata and banner image.
  *
  * v1 scope: title, date, image, description, organiser and source link. Each
  * distance's length, start time and adult price come from the detail page's
@@ -141,11 +141,7 @@ class Vandrekalender_Scraper_Sportstiming extends Vandrekalender_Scraper_Base {
 
 			$description = $this->og( $html, 'description' );
 
-			$candidate = $this->og( $html, 'image' );
-			// Skip the platform's generic logo/placeholder images.
-			if ( '' !== $candidate && false === stripos( $candidate, '/images/sportstiming' ) && false === stripos( $candidate, 'logo' ) ) {
-				$image = $candidate;
-			}
+			$image = $this->extract_image( $html );
 
 			$routes = $this->extract_distances( $html );
 
@@ -347,6 +343,49 @@ class Vandrekalender_Scraper_Sportstiming extends Vandrekalender_Scraper_Base {
 			return trim( html_entity_decode( $content[1], ENT_QUOTES, 'UTF-8' ) );
 		}
 		return '';
+	}
+
+	/**
+	 * The event's own picture from the detail page.
+	 *
+	 * The banner in the page's first slide comes first: it is the organiser's
+	 * picture of this event. The og:image is only a fallback, because on most
+	 * pages it is Sportstiming's logo or a Facebook page link rather than an
+	 * image (#354).
+	 *
+	 * @param string $html Page HTML.
+	 * @return string Absolute image URL, or '' when the page has none.
+	 */
+	private function extract_image( string $html ): string {
+		if ( preg_match( '#id=["\']slide-1["\'][^>]*>\s*<img[^>]+src=["\']([^"\']+)["\']#i', $html, $m ) ) {
+			$banner = trim( html_entity_decode( $m[1], ENT_QUOTES, 'UTF-8' ) );
+			if ( str_starts_with( $banner, '/' ) && ! str_starts_with( $banner, '//' ) ) {
+				$banner = self::BASE_URL . $banner;
+			}
+			if ( $this->is_event_image( $banner ) ) {
+				return $banner;
+			}
+		}
+
+		$og = $this->og( $html, 'image' );
+		return $this->is_event_image( $og ) ? $og : '';
+	}
+
+	/**
+	 * Whether a URL is an image file other than the platform's own logo.
+	 *
+	 * @param string $url Image URL.
+	 * @return bool
+	 */
+	private function is_event_image( string $url ): bool {
+		if ( ! str_starts_with( $url, 'https://' ) && ! str_starts_with( $url, 'http://' ) ) {
+			return false;
+		}
+		if ( false !== stripos( $url, '/images/sportstiming' ) || false !== stripos( $url, 'logo' ) ) {
+			return false;
+		}
+		// The file name before any query string ("?2") or fragment.
+		return (bool) preg_match( '#\.(?:jpe?g|png|gif|webp|avif)(?:[?\#]|$)#i', $url );
 	}
 
 	/**
