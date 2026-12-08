@@ -212,6 +212,47 @@ class SportstimingScraperTest extends TestCase {
 	}
 
 	/**
+	 * A past walk, no longer in the listing, reads its organiser from its own
+	 * page, the same way as a scrape: panel first, JSON-LD second (#355).
+	 */
+	public function test_organiser_from_page_for_a_past_walk(): void {
+		$scraper        = new Test_Scraper_Sportstiming();
+		$scraper->pages = [
+			Test_Scraper_Sportstiming::BASE_URL . '/event/17622' => 'event-17622.html',
+			Test_Scraper_Sportstiming::BASE_URL . '/event/99002' => 'event-99002-jsonld-only.html',
+		];
+
+		$this->assertSame(
+			[
+				'name' => 'DGI Midt- og Vestsjælland',
+				'url'  => '',
+			],
+			$scraper->organiser_from_page( Test_Scraper_Sportstiming::BASE_URL . '/event/17622' )
+		);
+		$this->assertSame(
+			[
+				'name' => 'Eventyrsport Events',
+				'url'  => 'http://www.eventyrsport.dk/events.html',
+			],
+			$scraper->organiser_from_page( Test_Scraper_Sportstiming::BASE_URL . '/event/99002' )
+		);
+	}
+
+	/**
+	 * A past walk whose page fails, or names no organiser, gets none.
+	 */
+	public function test_no_organiser_from_page_that_fails_or_has_none(): void {
+		$scraper = new Test_Scraper_Sportstiming();
+		$none    = [
+			'name' => '',
+			'url'  => '',
+		];
+
+		$this->assertSame( $none, $scraper->organiser_from_page( Test_Scraper_Sportstiming::BASE_URL . '/event/1' ) );
+		$this->assertSame( $none, $scraper->organiser_from_page( Test_Scraper_Sportstiming::BASE_URL . '/event/19811' ) );
+	}
+
+	/**
 	 * Three distances, each with its own start time and price.
 	 */
 	public function test_event_with_three_distances(): void {

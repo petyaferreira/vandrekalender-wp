@@ -470,6 +470,8 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
  * lists manual and Facebook events without one, to set by hand. On platform
  * events scraped before #88 it clears the organiser name and URL when they
  * name the platform ("Sportstiming"); past ones are never scraped again.
+ * A platform event without an organiser then reads it from its own page, one
+ * fetch per page, also with --dry-run (#355).
  */
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	WP_CLI::add_command(
@@ -486,10 +488,17 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				]
 			);
 
-			$counts  = [];
-			$skipped = 0;
-			$by_hand = 0;
-			$cleared = 0;
+			$counts    = [];
+			$skipped   = 0;
+			$by_hand   = 0;
+			$cleared   = 0;
+			$from_page = 0;
+			$pages     = [];
+
+			// Platform source name → scraper that reads an organiser from a page.
+			$platform_scrapers = [
+				Vandrekalender_Scraper_Sportstiming::SOURCE_NAME => new Vandrekalender_Scraper_Sportstiming(),
+			];
 
 			foreach ( $post_ids as $post_id ) {
 				$source = (string) get_post_meta( $post_id, \Vandrekalender\Event::META_SOURCE, true );
@@ -518,6 +527,27 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 					++$cleared;
 				}
 
+				// Past walks are never scraped again, so a platform walk without
+				// an organiser reads it from its own page once (#355).
+				if ( isset( $platform_scrapers[ $source_name ] ) && ( '' === trim( $organiser_name ) || \Vandrekalender\Event::is_platform_as_organiser( $source_name, $organiser_name ) ) ) {
+					$page_url = strtok( (string) get_post_meta( $post_id, \Vandrekalender\Event::META_SOURCE_URL, true ), '#' );
+					if ( $page_url ) {
+						if ( ! isset( $pages[ $page_url ] ) ) {
+							$pages[ $page_url ] = $platform_scrapers[ $source_name ]->organiser_from_page( $page_url );
+						}
+						$found = $pages[ $page_url ];
+						if ( '' !== $found['name'] ) {
+							WP_CLI::log( sprintf( 'Organiser from page %d: %s → %s', $post_id, get_the_title( $post_id ), $found['name'] ) );
+							if ( ! $dry_run ) {
+								update_post_meta( $post_id, \Vandrekalender\Event::META_ORGANISER_NAME, $found['name'] );
+								update_post_meta( $post_id, \Vandrekalender\Event::META_ORGANISER_URL, $found['url'] );
+							}
+							$organiser_name = $found['name'];
+							++$from_page;
+						}
+					}
+				}
+
 				$organiser = \Vandrekalender\Event::organiser_term_for_source( $source_name, $organiser_name );
 				if ( '' === $organiser ) {
 					++$skipped;
@@ -536,13 +566,15 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 
 			WP_CLI::success(
 				sprintf(
-					'%d scraped events %s, %d from sources without an organiser term, %d to set by hand, %d platform organisers %s.',
+					'%d scraped events %s, %d from sources without an organiser term, %d to set by hand, %d platform organisers %s, %d organisers %s from their page.',
 					array_sum( $counts ),
 					$dry_run ? 'would get a term' : 'got a term',
 					$skipped,
 					$by_hand,
 					$cleared,
-					$dry_run ? 'to clear' : 'cleared'
+					$dry_run ? 'to clear' : 'cleared',
+					$from_page,
+					$dry_run ? 'to read' : 'read'
 				)
 			);
 		}
