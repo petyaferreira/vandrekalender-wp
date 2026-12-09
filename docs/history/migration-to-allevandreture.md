@@ -69,14 +69,8 @@ Same procedure, on `~/public_html`, with `https://vandrekalender.dk` → `https:
 - **Search Console**: add `allevandreture.dk` as a new property (Domain property, verify via DNS TXT record in cPanel Zone Editor), submit the new sitemap, then on the OLD property use Settings → Change of Address → point to the new property. This formally tells Google the site moved.
 - **GA4**: Admin → Data Streams → edit the web stream URL to the new domain. Measurement ID stays the same, nothing to change in the site.
 - **Rank Math / Search Console connection** inside WordPress: reconnect to the new property if it shows the old one.
-- Facebook page / Instagram: rename, update links. GitHub repo: renaming is optional and cosmetic; if renamed, update the local remote URL.
-- Nordicway account: later, ask support to make allevandreture.dk the primary domain of the cPanel account (before the old domain is transferred to DMF, not now).
-
-## Communication after go-live
-
-- Short email to the existing organisers: new name, same login, old links keep working.
-- Email to the DMF contact with the new address, as promised.
-- Signature: only `kontakt@allevandreture.dk` from now on.
+- Facebook / Instagram: there are no pages yet; maybe create them for Alle Vandreture at some point. GitHub repo: renaming is optional and cosmetic; if renamed, update the local remote URL.
+- Nordicway account: in March 2027, ask support to make allevandreture.dk the primary domain of the cPanel account, before the old domain is closed or transferred to DMF. See [Still open](#migration-status-as-of-2026-09-05).
 
 ## Rollback
 
@@ -85,7 +79,7 @@ If production breaks badly: restore the database dump, remove the redirect block
 ## Do not
 
 - Do not rename the server folder `staging.vandrekalender.dk`; the cPanel domains point at it. Renaming it can wait indefinitely.
-- Do not delete the old domain from cPanel; it must keep serving the redirect for about three months.
+- Do not delete the old domain from cPanel before March 2027; it keeps serving the redirect until then, and Nordicway must first make allevandreture.dk the main domain.
 - Do not run search-replace without `--dry-run` first, and never on production before staging is verified.
 - Do not touch the scrapers' source URLs; they point at external sites, not at this one.
 
@@ -263,27 +257,27 @@ On staging this was done with targeted `wp search-replace` (specific phrases, `-
 | Rank Math analytics reconnected to the new property | ✅ |
 | Production code carries no old-domain strings | ✅ deployed |
 
-**Still open — cosmetic / comms, no urgency:**
+**Still open (updated 2026-12-09):**
 
-- **Logo / favicon / social-share image** (1200×630, brand green `#2d5f3f`) — new assets needed; also the OAuth consent-screen logo and attachment alt text / media titles.
-- **Facebook / Instagram** — rename + update bio link.
-- **Comms** — short note to organisers ("new name, same login, old links still work"); note to the DMF contact with the new address.
-- **Nordicway primary domain** — months out, before the old domain is handed over (support ticket, see below).
-- **GitHub repo rename** — optional, cosmetic.
-- **Old domain** — leave the redirect + old cPanel domain in place for ~3 months, then it can be removed / transferred.
+- **March 2027: close the old domain.** Google's 180-day change-of-address window (from 2026-09-05) is over then. In this order:
+  1. Send Nordicway a support ticket: make `allevandreture.dk` the main domain of the cPanel account (today `vandrekalender.dk` is the main domain and `allevandreture.dk` is only parked on it). Ask that the site (`public_html`), staging (`staging.allevandreture.dk` in the folder `staging.vandrekalender.dk`, which must not be renamed), the `kontakt@allevandreture.dk` mailbox, SSL, SSH and cron all keep working. Afterwards check all of them.
+  2. Close or hand over `vandrekalender.dk`: remove the `kontakt@vandrekalender.dk` mailbox and its forwarder, and first move any own account that still logs in with an `@vandrekalender.dk` address.
+  3. Clean up what still names the old domain: in Google Cloud Console the authorized domain `vandrekalender.dk` and the old redirect URIs / JS origins of the OAuth client, the old Search Console property, and anything else that turns up.
+- **Google consent-screen branding:** Google had hidden the app name and logo because its last check could not load the home page and the home page did not link to the privacy policy. The footer link was added in #375, the new logo was uploaded and re-verification submitted on 2026-12-09. Waiting for Google's review.
+- **Facebook / Instagram:** there are none. Maybe create pages for Alle Vandreture at some point.
+- **GitHub repo rename:** optional, cosmetic.
 
 ---
 
 ### Post-cutover task log
 
 - **FluentSMTP — DONE (2026-09-05).** New "Other SMTP" connection added: the new domain's mail host, port 465 / SSL, authenticating as the `kontakt@` mailbox, sender "Alle Vandreture" / the new `kontakt@` address, Force From Email + Force Sender Name both on. Test email sent and received, From confirmed as the new address. Old connection deleted. All `wp_mail()` (core + join mailer) now sends from the new domain.
-- **Logo / favicon / social-share image** (1200×630, brand green `#2d5f3f`) + attachment alt text / titles (24 / 25 / 31 / 1089 / 1319 / 1320).
-- **Google Cloud Console — DONE (2026-09-05).** OAuth *client*: redirect URIs + JS origins added for both `staging.allevandreture.dk` and `allevandreture.dk` (old ones kept). *Branding*: app name → "Alle Vandreture", home page → `https://allevandreture.dk`, privacy policy → `https://allevandreture.dk/privatlivspolitik/`, authorized domain `allevandreture.dk` added. User-support-email left as the personal Gmail (that field is a dropdown limited to your own account / Groups you own — can't be an arbitrary mailbox; harmless). **Found:** the OAuth app was in **"Testing"** publishing status with an empty test-users list — meaning Google login only worked for the project owner; new organisers would have been blocked. Basic scopes only (`email`/`profile`/`openid`), so **published to "In production"** with no verification review needed. Google login then tested end-to-end on `allevandreture.dk/wp-login.php` in a private window — completes fine, consent screen shows "Alle Vandreture". Consent-screen app **logo** still old (asset work).
+- **Logo / favicon / social-share image — DONE (2026-12-09).** See the Rank Math entry below; the old attachments 24 / 25 / 31 / 1089 / 1319 / 1320 are deleted.
+- **Google Cloud Console — DONE (2026-09-05).** OAuth *client*: redirect URIs + JS origins added for both `staging.allevandreture.dk` and `allevandreture.dk` (old ones kept). *Branding*: app name → "Alle Vandreture", home page → `https://allevandreture.dk`, privacy policy → `https://allevandreture.dk/privatlivspolitik/`, authorized domain `allevandreture.dk` added. User-support-email left as the personal Gmail (that field is a dropdown limited to your own account / Groups you own — can't be an arbitrary mailbox; harmless). **Found:** the OAuth app was in **"Testing"** publishing status with an empty test-users list — meaning Google login only worked for the project owner; new organisers would have been blocked. Basic scopes only (`email`/`profile`/`openid`), so **published to "In production"** with no verification review needed. Google login then tested end-to-end on `allevandreture.dk/wp-login.php` in a private window — completes fine, consent screen shows "Alle Vandreture". Consent-screen app **logo** still old (asset work). **Update 2026-12-09:** the new logo is uploaded and re-verification submitted; see Still open above.
 - **Production code deploy — DONE (2026-09-05).** Manually dispatched "Deploy to Nordicway" → `production`. Shipped the Bucket B commit (`847eff8`) + a small SCSS image fix (`44e1afe`). Verified on the server: geocoder/scraper User-Agent now `+https://allevandreture.dk`, theme `Theme URI` updated. Site healthy. (The `footer.html` change is inert on production — DB-customised footer template part overrides the theme file; the visible footer was fixed as content in Step 8.)
 - **Search Console — DONE (2026-09-05).** New `allevandreture.dk` **Domain property** added, verified via a `google-site-verification` TXT record in cPanel Zone Editor. Sitemap submitted as the **full URL** `https://allevandreture.dk/sitemap_index.xml` (Domain properties don't prefill `https://`). Change of Address run on the old `https://vandrekalender.dk` URL-prefix property → destination `allevandreture.dk`. The redirect-sample check warned on one URL ("couldn't fetch") — that was a **removed event** (old URL 301s fine, destination is a genuine 404 because the event no longer exists; not a migration fault). Home page + real event URLs all redirect old→new→200. Submitted anyway; old property now shows "site is currently moving" (the ~180-day signal-transfer window).
 - **GA4 — DONE (2026-09-05).** Web stream URL changed to `https://allevandreture.dk` (measurement ID unchanged — no site edit needed). Property and stream also renamed to "Alle Vandreture".
 - **Rank Math — DONE (2026-09-05).** The search-replace rewrote the OG-image URL, GA profile URL, sitemap URLs and the `homeUrl` in the analytics cache; the content script set Knowledge Graph name / Website name / org description. Sitemap verified serving new-domain URLs (already submitted in Search Console). The **Analytics module connection** was stale after the domain change (Search Console + Analytics dropdowns locked) — fixed by **disconnecting and reconnecting the Rank Math account** (re-registers the site with RankMath.com under the new URL + re-does the Google OAuth), then selecting the new Search Console **Domain property** (`sc-domain:allevandreture.dk`) and the GA4 property. Note: the old connection was to a URL-prefix property; the new one is a Domain property — that's an upgrade, not a mistake. **Social share image and site icon — DONE (2026-12-09).** The OG social-share image still showed the old Vandrekalender badge. A new 1200×630 image (the Alle Vandreture badge, `theme assets/img/allevandreture-logo.svg`, white on forest `#2D5F3F`) is uploaded as `uploads/2026/12/allevandreture_social_share_1200_630.png` and set as Rank Math's default OpenGraph image on production and staging. The site icon and Rank Math's Knowledge Graph logo use the same picture as before, re-uploaded as `allevandreture-favicon-512.png`. The old `Vandrekalender_*` / `vandrekalender-favicon-512` / `vandre_logo_social_share` media were deleted on both (no copies kept). Links shared before keep the old preview until Facebook's Sharing Debugger ("Scrape Again") or LinkedIn's Post Inspector fetches them again.
-- **Nordicway primary domain — deferred by decision (2026-09-05).** Not doing it now: the site is fully live as-is, and changing the primary domain touches docroot / email routing / SSL right when the old domain still needs to keep working for the redirect window. It only *must* happen before `vandrekalender.dk` is handed over (months out). When the time comes it's a **Nordicway support ticket** ("change primary domain from `vandrekalender.dk` to `allevandreture.dk`, keep the old one on the account as an alias for ~3 months"), not a self-service change.
-- **Facebook / Instagram** — rename, update the link in the bio.
-- **Comms** — short email to organisers (new name, same login, old links still work); email the DMF contact the new address.
+- **Nordicway primary domain — deferred by decision (2026-09-05).** Not doing it now: the site is fully live as-is, and changing the primary domain touches docroot / email routing / SSL right when the old domain still needs to keep working for the redirect window. It only *must* happen before `vandrekalender.dk` is handed over (months out). When the time comes it's a **Nordicway support ticket** ("change primary domain from `vandrekalender.dk` to `allevandreture.dk`, keep the old one on the account as an alias for ~3 months"), not a self-service change. **Update 2026-12-09:** the ticket goes out in March 2027, when the old domain is closed (see Still open above).
+- **Facebook / Instagram** — there are no pages to rename. Maybe create them at some point.
 - **GitHub repo** — optional rename `vandrekalender-wp` → `allevandreture-wp` (cosmetic; update the local remote URL if done).
