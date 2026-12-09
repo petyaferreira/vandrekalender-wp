@@ -33,6 +33,7 @@ require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-month-quick-filter.php'
 require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-archived-walks.php';
 require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-event-sitemap.php';
 require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-event-seo-meta.php';
+require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-rank-math-analytics.php';
 require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-legacy-event-urls.php';
 require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-municipalities.php';
 require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-utm-converter.php';
@@ -69,6 +70,7 @@ new Vandrekalender_Past_Walks();
 new Vandrekalender_Archived_Walks();
 new Vandrekalender_Event_Sitemap();
 new Vandrekalender_Event_Seo_Meta();
+new Vandrekalender_Rank_Math_Analytics();
 new Vandrekalender_Legacy_Event_Urls();
 new Vandrekalender_Scraper_Scheduler();
 new Vandrekalender_Archive_Job();

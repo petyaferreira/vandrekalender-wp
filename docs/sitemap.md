@@ -104,6 +104,14 @@ Users with the "Event Author" role access these WordPress native pages. There ar
 
 ---
 
+## Search Console data in Rank Math
+
+Rank Math → Analytics shows Search Console data (clicks, impressions, URL inspections) only for pages on its own page list (`rank_math_analytics_objects`). After every fetch it deletes the data for pages that are not on that list. Rank Math adds a page only when it is saved in wp-admin, so `Vandrekalender_Rank_Math_Analytics` (`includes/class-rank-math-analytics.php`) hands every saved event and organiser page to Rank Math's own `Watcher`, including saves from scrapers, the Facebook importer and the archive job. A page that is no longer published leaves the list the same way. If a Rank Math update renames a class this uses, the server log says so with the fix. Why this way: [decision 0025](decisions/0025-rank-math-page-list-via-watcher.md).
+
+When the list is out of date anyway (for example after a URL change), rebuild it on production: Rank Math → Status & Tools → Database Tools → **Rebuild Index for Analytics**, then **Update data manually** under General Settings → Analytics. The missing days are fetched again (#349).
+
+---
+
 ## Homepage Sections
 
 See `docs/homepage.md` for detailed specifications.

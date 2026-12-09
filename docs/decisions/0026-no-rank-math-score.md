@@ -1,4 +1,4 @@
-# 0025: We do not chase the Rank Math score; walk titles and descriptions come from our own data
+# 0026: We do not chase the Rank Math score; walk titles and descriptions come from our own data
 
 Decided 7 December 2026 with Petya ([#97](https://github.com/petyaferreira/vandrekalender-wp/issues/97)).
 
