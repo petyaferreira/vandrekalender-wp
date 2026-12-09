@@ -33,7 +33,7 @@ Role management via the Members plugin (as defined in the Sitemap document).
 | Google OAuth | `/login` → Google consent → `/auth/callback` → user created or logged in → redirect to wp-admin Events | Yes — Google has already verified ownership of the email |
 | Email + password | `/wp-login.php?action=register` (native WordPress) → user enters username and email, no password → WordPress emails a set-password link → user clicks it and sets a password → can log in | Yes — no password exists until the emailed link is opened |
 
-**Google branding check.** Google shows the app name and logo on its consent screen only after it has verified the branding (Google Auth Platform → Branding). It requires the home page to load and to link to the privacy policy, so the footer (`parts/footer.html`) links to `/privatlivspolitik/` next to the copyright line, and `tests/Theme/FooterTest.php` keeps that link there.
+**Google branding check.** Google shows the app name and logo on its consent screen only after it has verified the branding (Google Auth Platform → Branding). It requires the home page to load and to link to the privacy policy, so the footer (`parts/footer.html`) links to `/privatlivspolitik/` next to the copyright line, and `tests/Theme/FooterTest.php` keeps that link there. Google also rejected the branding until the site said what Google login is for and what it gets from Google. That text is page content, not code: a paragraph on the front page (in "Alle Danmarks vandreture i én kalender") and the "Log ind med Google" section of the privacy policy. Keep both when editing those pages; without them a later re-verification (a new logo, name or domain) fails. Verified 2026-12-09.
 
 ## Email Verification — Required for All Users
 
