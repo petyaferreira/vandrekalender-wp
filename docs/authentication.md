@@ -33,6 +33,8 @@ Role management via the Members plugin (as defined in the Sitemap document).
 | Google OAuth | `/login` → Google consent → `/auth/callback` → user created or logged in → redirect to wp-admin Events | Yes — Google has already verified ownership of the email |
 | Email + password | `/wp-login.php?action=register` (native WordPress) → user enters username and email, no password → WordPress emails a set-password link → user clicks it and sets a password → can log in | Yes — no password exists until the emailed link is opened |
 
+**Google branding check.** Google shows the app name and logo on its consent screen only after it has verified the branding (Google Auth Platform → Branding). It requires the home page to load and to link to the privacy policy, so the footer (`parts/footer.html`) links to `/privatlivspolitik/` next to the copyright line, and `tests/Theme/FooterTest.php` keeps that link there.
+
 ## Email Verification — Required for All Users
 
 **Decision:** every user must have a confirmed email address before they are allowed into the system. WordPress core and Google already give us this; there is no verification code of our own ([decision 0023](decisions/0023-email-verification-from-wordpress-core.md)).
