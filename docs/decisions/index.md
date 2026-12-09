@@ -29,6 +29,7 @@ Decisions already taken, so nobody proposes the opposite again without knowing w
 | [0023](0023-email-verification-from-wordpress-core.md) | Email verification comes from WordPress core (emailed set-password link) and Google; no verification code of our own | 7 Dec 2026 |
 | [0024](0024-platform-scrapers-read-the-organiser.md) | Platform scrapers read the real organiser from the event page; a platform's name is never the organiser | 7 Dec 2026 |
 | [0025](0025-rank-math-page-list-via-watcher.md) | Rank Math Analytics' page list is kept current by calling Rank Math's own Watcher for every saved event and organiser page | 9 Dec 2026 |
+| [0026](0026-no-rank-math-score.md) | We do not chase the Rank Math score; walk titles and descriptions come from our own data | 7 Dec 2026 |
 
 ## Format
 

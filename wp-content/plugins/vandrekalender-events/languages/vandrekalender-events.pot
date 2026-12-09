@@ -2,17 +2,17 @@
 # This file is distributed under the same license as the Vandrekalender Events plugin.
 msgid ""
 msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-09T09:54:23+00:00\n"
 "Project-Id-Version: Vandrekalender Events 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/vandrekalender-events\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-05T08:39:25+00:00\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: vandrekalender-events\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #: vandrekalender-events.php:3
@@ -155,7 +155,6 @@ msgctxt "event card date"
 msgid "D j M Y"
 msgstr ""
 
-#. translators: card date, PHP date format.
 #: blocks/event-cards/render.php:142
 #: build/blocks/event-cards/render.php:142
 msgctxt "event card date"
@@ -188,7 +187,7 @@ msgstr ""
 #: blocks/past-walks/render.php:99
 #: build/blocks/event-filters/render.php:73
 #: build/blocks/past-walks/render.php:99
-#: includes/event/class-event.php:722
+#: includes/event/class-event.php:732
 msgid "Region"
 msgstr ""
 
@@ -201,7 +200,7 @@ msgstr ""
 #: blocks/event-info-card/render.php:270
 #: build/blocks/event-filters/render.php:84
 #: build/blocks/event-info-card/render.php:270
-#: includes/event/class-event.php:793
+#: includes/event/class-event.php:803
 #: build/resources/event-meta-fields/index.js:1
 #: build/resources/organiser-fields/index.js:1
 #: resources/event-meta-fields/index.js:950
@@ -220,7 +219,7 @@ msgstr ""
 #: build/blocks/event-filters/render.php:95
 #: build/blocks/event-filters/render.php:96
 #: build/blocks/past-walks/render.php:98
-#: includes/event/class-event.php:757
+#: includes/event/class-event.php:767
 msgid "Length"
 msgstr ""
 
@@ -252,8 +251,10 @@ msgid "%s kr"
 msgstr ""
 
 #. translators: %s: start time, e.g. 09:00
+#. translators: %s: start time, e.g. 10.00
 #: blocks/event-info-card/render.php:96
 #: build/blocks/event-info-card/render.php:96
+#: includes/class-event-seo-meta.php:179
 #, php-format
 msgid "at %s"
 msgstr ""
@@ -277,11 +278,12 @@ msgid "Route"
 msgstr ""
 
 #. translators: %s: distance in kilometres
-#. translators: %s: route distance in km.
+#. translators: %s: distance in kilometres, e.g. 8
 #: blocks/event-info-card/render.php:128
 #: blocks/organiser-stats/render.php:31
 #: build/blocks/event-info-card/render.php:128
 #: build/blocks/organiser-stats/render.php:31
+#: includes/class-event-seo-meta.php:217
 #, php-format
 msgid "%s km"
 msgstr ""
@@ -483,7 +485,6 @@ msgstr ""
 msgid "There are no organiser pages yet."
 msgstr ""
 
-#. translators: %s: number of upcoming walks.
 #: blocks/organiser-list/render.php:72
 #: build/blocks/organiser-list/render.php:72
 #, php-format
@@ -533,8 +534,8 @@ msgstr ""
 
 #: blocks/organiser-stats/render.php:23
 #: build/blocks/organiser-stats/render.php:23
-#: includes/event/class-event.php:721
-#: includes/event/class-event.php:729
+#: includes/event/class-event.php:731
+#: includes/event/class-event.php:739
 msgid "Regions"
 msgstr ""
 
@@ -543,9 +544,10 @@ msgstr ""
 msgid "Distances"
 msgstr ""
 
-#. translators: 1: shortest route in km, 2: longest route in km.
+#. translators: 1: shortest distance, 2: longest distance, in kilometres, e.g. 8–25 km
 #: blocks/organiser-stats/render.php:33
 #: build/blocks/organiser-stats/render.php:33
+#: includes/class-event-seo-meta.php:221
 #, php-format
 msgid "%1$s–%2$s km"
 msgstr ""
@@ -646,13 +648,11 @@ msgstr ""
 msgid "The walk could not be saved. Try again."
 msgstr ""
 
-#. translators: %s: walk title.
 #: includes/class-archived-walks.php:301
 #, php-format
 msgid "\"%s\" is published again."
 msgstr ""
 
-#. translators: %s: walk title.
 #: includes/class-archived-walks.php:303
 #, php-format
 msgid "\"%s\" is archived and no longer shown on the site."
@@ -662,13 +662,11 @@ msgstr ""
 msgid "Vandrekalender"
 msgstr ""
 
-#. translators: %s: user display name.
 #: includes/class-author-dashboard.php:142
 #, php-format
 msgid "Hi %s, welcome to Vandrekalender!"
 msgstr ""
 
-#. translators: %s: user display name.
 #: includes/class-author-dashboard.php:144
 #, php-format
 msgid "Hi %s, ready to create your next walk?"
@@ -844,6 +842,157 @@ msgstr ""
 msgid "Too many address lookups. Wait a few minutes and try again."
 msgstr ""
 
+#: includes/class-event-seo-meta.php:165
+msgid "Past walk"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:167
+msgid "Free walk"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:167
+msgid "Walk"
+msgstr ""
+
+#. translators: %s: town, in "Walk 8 km near Aarhus"
+#: includes/class-event-seo-meta.php:175
+#, php-format
+msgid "near %s"
+msgstr ""
+
+#. translators: %s: organiser name
+#: includes/class-event-seo-meta.php:181
+#, php-format
+msgid "by %s"
+msgstr ""
+
+#. translators: 1: day, 2: month name, 3: year, e.g. 14. december 2026
+#: includes/class-event-seo-meta.php:292
+#, php-format
+msgid "%1$d %2$s %3$d"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:304
+msgid "January"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:305
+msgid "February"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:306
+msgid "March"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:307
+msgid "April"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:308
+#: includes/class-event-seo-meta.php:322
+msgid "May"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:309
+msgid "June"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:310
+msgid "July"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:311
+msgid "August"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:312
+msgid "September"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:313
+msgid "October"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:314
+msgid "November"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:315
+msgid "December"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:318
+msgid "Jan."
+msgstr ""
+
+#: includes/class-event-seo-meta.php:319
+msgid "Feb."
+msgstr ""
+
+#: includes/class-event-seo-meta.php:320
+msgid "Mar."
+msgstr ""
+
+#: includes/class-event-seo-meta.php:321
+msgid "Apr."
+msgstr ""
+
+#: includes/class-event-seo-meta.php:323
+msgid "Jun."
+msgstr ""
+
+#: includes/class-event-seo-meta.php:324
+msgid "Jul."
+msgstr ""
+
+#: includes/class-event-seo-meta.php:325
+msgid "Aug."
+msgstr ""
+
+#: includes/class-event-seo-meta.php:326
+msgid "Sep."
+msgstr ""
+
+#: includes/class-event-seo-meta.php:327
+msgid "Oct."
+msgstr ""
+
+#: includes/class-event-seo-meta.php:328
+msgid "Nov."
+msgstr ""
+
+#: includes/class-event-seo-meta.php:329
+msgid "Dec."
+msgstr ""
+
+#: includes/class-event-seo-meta.php:343
+msgid "Sunday"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:344
+msgid "Monday"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:345
+msgid "Tuesday"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:346
+msgid "Wednesday"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:347
+msgid "Thursday"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:348
+msgid "Friday"
+msgstr ""
+
+#: includes/class-event-seo-meta.php:349
+msgid "Saturday"
+msgstr ""
+
 #: includes/class-facebook-importer.php:46
 #: includes/class-facebook-importer.php:47
 #: includes/class-facebook-importer.php:66
@@ -945,7 +1094,7 @@ msgid "Recent Facebook imports"
 msgstr ""
 
 #: includes/class-facebook-importer.php:646
-#: includes/event/class-event.php:113
+#: includes/event/class-event.php:123
 msgid "Event"
 msgstr ""
 
@@ -1168,13 +1317,11 @@ msgstr ""
 msgid "Scraper Log: %s"
 msgstr ""
 
-#. translators: 1: site name, 2: source names.
 #: includes/class-scraper-alerts.php:95
 #, php-format
 msgid "[%1$s] Scraper stopped working: %2$s"
 msgstr ""
 
-#. translators: 1: site name, 2: source names.
 #: includes/class-scraper-alerts.php:97
 #, php-format
 msgid "[%1$s] Scraper works again: %2$s"
@@ -1189,178 +1336,176 @@ msgid "The source loaded, but no events were found in it. Its site may have chan
 msgstr ""
 
 #. translators: 1: GPX file URL, 2: error message.
-#: includes/class-scraper-base.php:497
+#: includes/class-scraper-base.php:508
 #, php-format
 msgid "Could not download the GPX file %1$s: %2$s"
 msgstr ""
 
 #. translators: 1: GPX file URL, 2: error message.
-#: includes/class-scraper-base.php:520
+#: includes/class-scraper-base.php:531
 #, php-format
 msgid "Could not add the GPX file %1$s: %2$s"
 msgstr ""
 
-#: includes/event/class-event.php:112
-#: includes/event/class-event.php:114
+#: includes/event/class-event.php:122
+#: includes/event/class-event.php:124
 msgid "Events"
 msgstr ""
 
-#: includes/event/class-event.php:115
+#: includes/event/class-event.php:125
 msgid "Add New Event"
 msgstr ""
 
-#: includes/event/class-event.php:116
+#: includes/event/class-event.php:126
 msgid "Edit Event"
 msgstr ""
 
-#: includes/event/class-event.php:117
+#: includes/event/class-event.php:127
 msgid "View Event"
 msgstr ""
 
-#: includes/event/class-event.php:118
+#: includes/event/class-event.php:128
 msgid "View Events"
 msgstr ""
 
-#: includes/event/class-event.php:119
+#: includes/event/class-event.php:129
 msgid "Update Event"
 msgstr ""
 
-#: includes/event/class-event.php:120
+#: includes/event/class-event.php:130
 msgid "All Events"
 msgstr ""
 
-#: includes/event/class-event.php:121
+#: includes/event/class-event.php:131
 msgid "Search Events"
 msgstr ""
 
-#: includes/event/class-event.php:122
+#: includes/event/class-event.php:132
 msgid "No events found."
 msgstr ""
 
-#: includes/event/class-event.php:123
+#: includes/event/class-event.php:133
 msgid "No events found in trash."
 msgstr ""
 
 #. translators: %s: latitude in degrees, e.g. 55.67286
-#: includes/event/class-event.php:633
+#: includes/event/class-event.php:643
 #, php-format
 msgid "%s° N"
 msgstr ""
 
-#. translators: %s: latitude in degrees, e.g. 55.67286
-#: includes/event/class-event.php:633
+#: includes/event/class-event.php:643
 #, php-format
 msgid "%s° S"
 msgstr ""
 
 #. translators: %s: longitude in degrees, e.g. 12.56103
-#: includes/event/class-event.php:638
+#: includes/event/class-event.php:648
 #, php-format
 msgid "%s° E"
 msgstr ""
 
-#. translators: %s: longitude in degrees, e.g. 12.56103
-#: includes/event/class-event.php:638
+#: includes/event/class-event.php:648
 #, php-format
 msgid "%s° W"
 msgstr ""
 
 #. translators: 1: latitude, e.g. 55.67286° N, 2: longitude, e.g. 12.56103° E
-#: includes/event/class-event.php:643
+#: includes/event/class-event.php:653
 #, php-format
 msgid "GPS %1$s, %2$s"
 msgstr ""
 
-#: includes/event/class-event.php:723
+#: includes/event/class-event.php:733
 msgid "Search Regions"
 msgstr ""
 
-#: includes/event/class-event.php:724
+#: includes/event/class-event.php:734
 msgid "All Regions"
 msgstr ""
 
-#: includes/event/class-event.php:725
+#: includes/event/class-event.php:735
 msgid "Edit Region"
 msgstr ""
 
-#: includes/event/class-event.php:726
+#: includes/event/class-event.php:736
 msgid "Update Region"
 msgstr ""
 
-#: includes/event/class-event.php:727
+#: includes/event/class-event.php:737
 msgid "Add New Region"
 msgstr ""
 
-#: includes/event/class-event.php:728
+#: includes/event/class-event.php:738
 msgid "New Region Name"
 msgstr ""
 
-#: includes/event/class-event.php:756
-#: includes/event/class-event.php:764
+#: includes/event/class-event.php:766
+#: includes/event/class-event.php:774
 msgid "Lengths"
 msgstr ""
 
-#: includes/event/class-event.php:758
+#: includes/event/class-event.php:768
 msgid "Search Lengths"
 msgstr ""
 
-#: includes/event/class-event.php:759
+#: includes/event/class-event.php:769
 msgid "All Lengths"
 msgstr ""
 
-#: includes/event/class-event.php:760
+#: includes/event/class-event.php:770
 msgid "Edit Length"
 msgstr ""
 
-#: includes/event/class-event.php:761
+#: includes/event/class-event.php:771
 msgid "Update Length"
 msgstr ""
 
-#: includes/event/class-event.php:762
+#: includes/event/class-event.php:772
 msgid "Add New Length"
 msgstr ""
 
-#: includes/event/class-event.php:763
+#: includes/event/class-event.php:773
 msgid "New Length Name"
 msgstr ""
 
-#: includes/event/class-event.php:792
-#: includes/event/class-event.php:800
+#: includes/event/class-event.php:802
+#: includes/event/class-event.php:810
 #: includes/organiser/class-organiser-schema.php:77
 #: includes/organiser/class-organiser.php:113
 msgid "Organisers"
 msgstr ""
 
-#: includes/event/class-event.php:794
+#: includes/event/class-event.php:804
 msgid "Search Organisers"
 msgstr ""
 
-#: includes/event/class-event.php:795
-#: includes/event/class-event.php:841
+#: includes/event/class-event.php:805
+#: includes/event/class-event.php:851
 msgid "All Organisers"
 msgstr ""
 
-#: includes/event/class-event.php:796
+#: includes/event/class-event.php:806
 msgid "Edit Organiser"
 msgstr ""
 
-#: includes/event/class-event.php:797
+#: includes/event/class-event.php:807
 msgid "Update Organiser"
 msgstr ""
 
-#: includes/event/class-event.php:798
+#: includes/event/class-event.php:808
 msgid "Add New Organiser"
 msgstr ""
 
-#: includes/event/class-event.php:799
+#: includes/event/class-event.php:809
 msgid "New Organiser Name"
 msgstr ""
 
-#: includes/event/class-event.php:864
+#: includes/event/class-event.php:874
 msgid "Due for removal"
 msgstr ""
 
-#: includes/event/class-event.php:987
+#: includes/event/class-event.php:1061
 msgid "Alle Vandreture"
 msgstr ""
 
