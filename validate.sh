@@ -1,6 +1,6 @@
 #!/bin/bash
 # The single check that a change is ready: PHP and Node versions, CLAUDE.md size, Dependabot coverage, the daily agent's REST-only steps, PHPCS, Prettier,
-# unit tests, the PR risk rules, the cleanup script's rules and both builds.
+# unit tests, the PR risk rules, the cleanup and preview scripts' rules and both builds.
 # CI runs this same script (.github/workflows/ci.yml), so green here is green there.
 #
 # Read-only for source files: it reports problems and never fixes them. The
@@ -135,6 +135,7 @@ run prettier "fix with: ./node_modules/.bin/prettier --write <file>" prettier_ch
 run pr-risk "a path is in the wrong risk category: fix classify() in pr-risk.sh, or the expected category in its self-test if the rule changed on purpose (docs/decisions/0006-agents-merge-low-risk-prs.md)" ./pr-risk.sh --self-test
 # With CLAUDE_CODE_REMOTE set, as in the cloud, where the daily agent runs this (#343).
 run cleanup-merged "a rule in cleanup-merged.sh broke: fix the script, or its self-test if the rule changed on purpose (docs/contributing/local-dev.md → Daily cleanup)" env CLAUDE_CODE_REMOTE=true ./cleanup-merged.sh --self-test
+run preview "a rule in preview.sh broke: fix the script, or its self-test if the rule changed on purpose (docs/contributing/local-dev.md → Clean up what you start)" ./preview.sh --self-test
 run tests "a test shows expected vs actual above: fix the code, or if the source site changed, save fresh fixtures and update the expected values on purpose (docs/contributing/tests.md)" phpunit
 run theme-build "see the webpack error above" build "$THEME_DIR"
 run plugin-build "see the webpack error above" build "$PLUGIN_DIR"
