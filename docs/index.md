@@ -35,7 +35,7 @@ wp-content/plugins/vandrekalender-events/
 │   ├── class-event-*.php       ← REST API, join flow, attendees, schema, sitemap, past events
 │   ├── class-scraper-*.php     ← scraper base (upsert), scheduler, log, alerts, admin
 │   ├── scrapers/               ← one class per source
-│   └── …                       ← geocoder, municipalities, roles, GPX uploads, Facebook importer
+│   └── …                       ← geocoder, municipalities, roles, GPX uploads, Facebook importer, Rank Math page list
 ├── blocks/                     ← Gutenberg blocks → build/blocks
 ├── resources/                  ← editor scripts (event and organiser page fields) and the filtered-count script → build/resources
 └── data/                       ← static data (municipalities.json)
