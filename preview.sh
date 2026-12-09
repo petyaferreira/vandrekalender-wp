@@ -37,7 +37,7 @@ need_docker() {
 }
 
 start() {
-    local worktree=$1 issue=$2 name port project main_id main_dir image network var
+    local worktree=$1 issue=$2 name port project main_id main_dir image network var envfile
     local -a args=()
     is_issue "$issue" || die "issue must be a number, got '$issue'"
     [ -d "$worktree/wp-content/themes/vandrekalender-theme" ] || die "$worktree is not a worktree of this repo"
@@ -65,6 +65,10 @@ start() {
     # The main container's WORDPRESS_* settings, so the preview is configured the same way each time.
     # WORDPRESS_CONFIG_EXTRA has newlines, so the list is NUL-separated. The URL constants make
     # WordPress stay on the preview's port instead of redirecting to the main site.
+    envfile=$(mktemp) || die "could not create a temp file"
+    trap 'rm -f "$envfile"' EXIT
+    docker inspect "$main_id" | jq -j '.[0].Config.Env[] | select(startswith("WORDPRESS_")) | . + "\u0000"' >"$envfile" ||
+        die "could not read the main container's WORDPRESS_* settings"
     while IFS= read -r -d '' var; do
         if [[ "$var" == WORDPRESS_CONFIG_EXTRA=* ]]; then
             var="$var
@@ -72,7 +76,9 @@ define( 'WP_HOME', 'http://localhost:$port' );
 define( 'WP_SITEURL', 'http://localhost:$port' );"
         fi
         args+=(-e "$var")
-    done < <(docker inspect "$main_id" | jq -j '.[0].Config.Env[] | select(startswith("WORDPRESS_")) | . + "\u0000"')
+    done <"$envfile"
+    # Without the database settings the container would start and then fail on every page.
+    [ ${#args[@]} -gt 0 ] && grep -aq '^WORDPRESS_DB_HOST=' "$envfile" || die "the main container has no WORDPRESS_DB_HOST setting"
 
     docker run -d --name "$name" --network "$network" -p "$port:80" "${args[@]}" \
         -v "$main_dir/wp-content/themes:/var/www/html/wp-content/themes" \
@@ -132,7 +138,7 @@ inspect)
     *"{{.Config.Image}}"*) echo demo-wordpress ;;
     *working_dir*) echo "$FAKE/main" ;;
     *Networks*) echo demo_default ;;
-    *main123*) printf '%s\n' '[{"Config":{"Env":["PATH=/x","WORDPRESS_DB_HOST=db","WORDPRESS_CONFIG_EXTRA=define( '"'"'A'"'"', 1 );\ndefine( '"'"'B'"'"', 2 );"]}}]' ;;
+    *main123*) [ -f "$FAKE/noenv" ] && { echo '[{"Config":{"Env":["PATH=/x"]}}]'; exit 0; }; printf '%s\n' '[{"Config":{"Env":["PATH=/x","WORDPRESS_DB_HOST=db","WORDPRESS_CONFIG_EXTRA=define( '"'"'A'"'"', 1 );\ndefine( '"'"'B'"'"', 2 );"]}}]' ;;
     *) [ -f "$FAKE/running" ] ;;
     esac ;;
 run) touch "$FAKE/running" ;;
@@ -165,6 +171,11 @@ FAKE_DOCKER
     check "stop should remove the container with its volume" 'grep -q -- "rm -f -v vk-preview-7" "$tmp/calls"'
     out=$(PATH="$tmp/bin:$PATH" "$script" --list 2>&1)
     check "--list should show nothing after stop" '[[ "$out" == "No preview containers." ]]'
+    touch "$tmp/noenv"
+    : >"$tmp/calls"
+    out=$(cd "$tmp/main" && PATH="$tmp/bin:$PATH" "$script" "$tmp/wt" 8 2>&1)
+    check "a main container without WORDPRESS_* settings should fail before docker run" '[[ "$out" == *"no WORDPRESS_DB_HOST"* ]] && ! grep -q "^run " "$tmp/calls"'
+    rm "$tmp/noenv"
     out=$(PATH="$tmp/bin:$PATH" "$script" stop abc 2>&1)
     check "a non-numeric issue should be refused" '[[ "$out" == *"must be a number"* ]]'
     out=$(cd "$tmp/main" && PATH="$tmp/bin:$PATH" "$script" "$tmp/main" 7 2>&1)
