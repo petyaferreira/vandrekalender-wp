@@ -186,4 +186,5 @@ One `<li class="vk-card">` per event, rendered by the Event Cards block, the who
 
 - **Title:** `{walk title} · {date} · {town} - {site name}`, with the date as `14. dec. 2026` and the municipality as town. The date is left out when the title already ends with it (`disambiguate_title()` adds one to recurring walks); the town is left out when empty.
 - **Description**, at most 155 characters, cut on a word with "…": `{Gratis }vandretur {distance} ved {town} {weekday} {date} kl. {start time} med {organiser}. {first sentence of the walk text}`. `Gratis` only when the cheapest recorded price is 0 (an unknown price is not free). The distance is `8 km` or `8–25 km` for several routes. Missing parts are left out. A past walk starts with `Tidligere vandretur` instead and keeps the date.
+- The words are English source strings with Danish in the plugin's `.po` (month and weekday names included), so `/en/` pages get English text. The date a recurring walk's title already ends with is matched on day and year with any month word, because `disambiguate_title()` saves it in Danish.
 - The text is built by pure static functions, unit tested in `tests/Seo/`.

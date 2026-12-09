@@ -122,9 +122,10 @@ class Vandrekalender_Event_Seo_Meta {
 
 		list( $year, $month, $day ) = $parts;
 
-		// disambiguate_title() ends a recurring walk's title with "19. juni 2027".
+		// disambiguate_title() ends a recurring walk's title with "19. juni 2027",
+		// in the site's language: any month word counts, so /en/ pages match too.
 		$out = [ $title ];
-		if ( ! preg_match( '/\b' . $day . '\.?\s+' . preg_quote( self::month( $month, false ), '/' ) . '\s+' . $year . '$/iu', $title ) ) {
+		if ( ! preg_match( '/\b' . $day . '\.?\s+\p{L}+\.?\s+' . $year . '$/u', $title ) ) {
 			$out[] = self::date_label( $year, $month, $day, true );
 		}
 		if ( '' !== trim( $town ) ) {

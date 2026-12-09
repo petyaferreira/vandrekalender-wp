@@ -128,6 +128,18 @@ class EventSeoMetaTest extends TestCase {
 	}
 
 	/**
+	 * On /en/ pages the title still ends with the Danish date that
+	 * disambiguate_title() saved; it is not added a second time in English.
+	 */
+	public function test_title_already_ending_with_date_on_english_page(): void {
+		unset( $GLOBALS['vk_test_translations'] );
+		$this->assertSame(
+			'Røsnæs Rundt (25km) – 19. juni 2027 · Kalundborg - Alle Vandreture',
+			Vandrekalender_Event_Seo_Meta::title( 'Røsnæs Rundt (25km) – 19. juni 2027', '2027-06-19', 'Kalundborg' )
+		);
+	}
+
+	/**
 	 * An invalid date gives '' so Rank Math's own title stays.
 	 */
 	public function test_title_invalid_date(): void {
