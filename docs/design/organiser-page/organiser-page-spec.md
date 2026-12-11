@@ -111,35 +111,31 @@ Dropped in the build: the facts, the auto paragraph at the end of the "Om" text 
 
 ## 5. Meta, headings and copy rules
 
-> **Not built yet:** titles and meta descriptions are decided together with the event pages' SEO in [#167](https://github.com/petyaferreira/vandrekalender-wp/issues/167) and [#97](https://github.com/petyaferreira/vandrekalender-wp/issues/97).
-
-* Title template: `{Navn}: {N} kommende vandreture | Alle Vandreture` (aim for 60 characters or fewer, drop "{N} kommende" if too long)
-* Meta description template: `Se kommende vandreture fra {Navn}: {N} ture i {R} regioner, {F} gratis. Find dato, sted og længde, og tilmeld dig hos arrangøren.` (aim for 155 characters or fewer)
-* Zero upcoming walks: `Se tidligere vandreture fra {Navn} og få besked om nye ture. Find dato, sted og længde på Alle Vandreture.`
-* One H1 (organiser name). H2 for each section as in the design. Do not skip heading levels.
-* Open Graph: og:title and og:description same as above, og:image is the logo on a plain background (1200 by 630 if possible), og:type website.
-* Write the about text yourself. Do not copy text from the organiser's website word for word.
-* Show "Kilde" and a check date so visitors and Google see that the facts have an origin.
+* **Titles and meta descriptions are written by hand** in Rank Math for each organiser page (decided 3 November 2026, [#167](https://github.com/petyaferreira/vandrekalender-wp/issues/167#issuecomment-6601371961)): a handful of pages, so hand-written text beats a template. The templates first planned here (`{Navn}: {N} kommende vandreture | Alle Vandreture`, and descriptions with counts) were dropped. Only event pages get templates ([#97](https://github.com/petyaferreira/vandrekalender-wp/issues/97)).
+* **The overview `/arrangoerer/`:** set in Rank Math → Titles & Meta → Arrangørsider (Archive Title and Archive Description): "Arrangører af vandreture i Danmark - Alle Vandreture", with its own description.
+* **Open Graph:** Rank Math's own, from the same title and description.
+* One H1 (organiser name). H2 for each section. Do not skip heading levels.
+* Write the "Om" text yourself. Do not copy text from the organiser's website word for word.
+* A "Kilde" line with a check date is optional text in the "Om" column.
 
 ## 6. Indexing rules
 
-* Index the page when it has about_text and at least one upcoming or past walk.
-* An organiser with no upcoming walks stays indexable (the archive and about text carry it). Show the zero state: "Der er ingen kommende ture lige nu. Se tidligere ture herunder."
-* noindex, follow only when there is no about_text and no walks at all.
-* Canonical points to the clean URL. Filter and paging parameters (?region=, ?laengde=, ?side=) canonicalise to the clean URL and are not in the sitemap.
-* Include /arrangoerer/ and every organiser page in the XML sitemap (Rank Math handles this once the post type is public).
-* Breadcrumb visible in the page and as BreadcrumbList.
+* **Every organiser page is indexable**, also with no upcoming walks (decided 3 November 2026, [#167](https://github.com/petyaferreira/vandrekalender-wp/issues/167#issuecomment-6601845120)). Pages are only created by hand and always have text; a page between seasons (Mammutmarch, for example) still has its description, FAQ and past walks. The planned noindex rule for a page with no text and no walks was dropped.
+* With no upcoming walks the page shows "Der er ingen kommende ture lige nu." in the regions list.
+* Canonical is the clean URL (Rank Math). Filter parameters (`?region=`, `?length=`, the dates) keep that canonical and are not in the sitemap.
+* /arrangoerer/ and every organiser page are in the XML sitemap (Rank Math, the post type is public).
+* Breadcrumb visible in the page and as BreadcrumbList (section 7).
 
 ## 7. Structured data (JSON-LD)
 
-**Built differently (#224):** our own `Organiser_Schema` prints it, not Rank Math's filter ([decision 0004](../../decisions/0004-own-event-json-ld.md)); see [frontend.md](../../frontend.md#organiser-page). The original plan: use Rank Math's schema where it fits and extend it with the `rank_math/json_ld` filter. Output these on the organiser page:
+Our own `Organiser_Schema` prints it, not Rank Math ([decision 0004](../../decisions/0004-own-event-json-ld.md), [#224](https://github.com/petyaferreira/vandrekalender-wp/issues/224)); details in [frontend.md](../../frontend.md#organiser-page). One `@graph` on a published organiser page linked to a term:
 
-1. Organization: name, url (the organiser page), sameAs [website_url], logo, description (short_description), email and telephone when public, address when public
-2. BreadcrumbList: Kalender, Arrangører, Navn
-3. ItemList of up to 12 upcoming walks. Each item is an Event with: name, startDate (ISO 8601 with Europe/Copenhagen offset), eventAttendanceMode OfflineEventAttendanceMode, eventStatus EventScheduled, location (Place with name and address, geo if known), organizer (the Organization above), image, offers (price, priceCurrency DKK, url to the registration link, availability) or isAccessibleForFree true for free walks, url (the walk page)
-4. Do not add FAQPage markup expecting rich results. Google shows FAQ rich results for very few sites now. The visible FAQ is still useful to visitors, so keep it in the page.
+1. Organization: name (the linked term), description (the Rank Math description, else the excerpt, else the first paragraph), image (the first image in the content), sameAs (the organiser's website, the most common one on its walks)
+2. WebPage, whose `about` is the Organization
+3. BreadcrumbList: Kalender, Arrangører, Navn
+4. ItemList of up to 12 upcoming walks, with only `position` and `url`: the Event data sits on each walk's own page. No ItemList without upcoming walks.
 
-Validate with the Rich Results Test and fix warnings about missing offers or images.
+Left out on purpose: FAQPage (Google shows FAQ rich results for very few sites; the visible FAQ stays for visitors), email, telephone and address.
 
 ## 8. Event card change (see the Kort board)
 
@@ -249,10 +245,9 @@ Nothing verified. The name is generic and search returned unrelated travel opera
 
 ## 11. Open questions for you
 
-1. Who edits the about text and FAQ, and where? (WP admin fields are assumed above.)
-2. Do you have logos for each organiser and permission to show them?
-3. Do you want an /arrangoerer/ index page in the first release, or only the seven single pages?
-4. Should "Officiel arrangør" be set by you per organiser, or only for associations?
+1. Do you have logos for each organiser and permission to show them? (Without a featured image the page shows the organiser's initials.)
+
+Answered by the build: the "Om" text and FAQ are edited in the block editor ([decision 0008](../../decisions/0008-organiser-pages-as-post-type.md)); the /arrangoerer/ overview exists; "Officiel arrangør" is set per organiser page (`organiser_official`).
 
 ## 12. Past walks page and retention
 
