@@ -9,7 +9,8 @@
 #
 # The container is the main stack's WordPress image with the same WORDPRESS_* settings,
 # on the main stack's network, with the worktree's theme and plugin over the main
-# checkout's. It uses the MAIN DATABASE: whatever it writes changes the main site too.
+# checkout's, and preview/mu-plugin.php so Polylang's cached links use the preview's port.
+# It uses the MAIN DATABASE: whatever it writes changes the main site too.
 # Run it from the main checkout (it reads .env and finds the running main stack).
 
 set -uo pipefail
@@ -61,6 +62,7 @@ start() {
     main_dir=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}' "$main_id") || die "could not inspect the main container"
     network=$(docker inspect --format '{{range $k, $v := .NetworkSettings.Networks}}{{println $k}}{{end}}' "$main_id" | head -n 1)
     [ -n "$main_dir" ] && [ -n "$network" ] || die "could not read the main container's folder or network"
+    [ -f "$main_dir/preview/mu-plugin.php" ] || die "$main_dir/preview/mu-plugin.php is missing: update the main checkout"
 
     # The main container's WORDPRESS_* settings, so the preview is configured the same way each time.
     # WORDPRESS_CONFIG_EXTRA has newlines, so the list is NUL-separated. The URL constants make
@@ -92,6 +94,7 @@ define( 'WP_SITEURL', 'http://localhost:$port' );"
         -v "$main_dir/wp-content/uploads:/var/www/html/wp-content/uploads" \
         -v "$main_dir/wp-content/uploads-webpc:/var/www/html/wp-content/uploads-webpc" \
         -v "$main_dir/custom.ini:/usr/local/etc/php/conf.d/custom.ini" \
+        -v "$main_dir/preview/mu-plugin.php:/var/www/html/wp-content/mu-plugins/vk-preview.php:ro" \
         "$image" >/dev/null || die "docker run failed"
 
     echo "✅ $name serves $worktree on http://localhost:$port"
@@ -127,8 +130,9 @@ self_test() {
     tmp=$(mktemp -d) || return 1
     tmp=$(cd "$tmp" && pwd -P)
     trap 'rm -rf "$tmp"' RETURN
-    mkdir -p "$tmp/bin" "$tmp/main" "$tmp/wt/wp-content/themes/vandrekalender-theme" "$tmp/wt/wp-content/plugins/vandrekalender-events"
+    mkdir -p "$tmp/bin" "$tmp/main/preview" "$tmp/wt/wp-content/themes/vandrekalender-theme" "$tmp/wt/wp-content/plugins/vandrekalender-events"
     echo PROJECT_NAME=demo >"$tmp/main/.env"
+    touch "$tmp/main/preview/mu-plugin.php"
 
     # A fake docker: logs every call, knows one main container and, once run, the preview.
     cat >"$tmp/bin/docker" <<'FAKE_DOCKER'
@@ -166,6 +170,7 @@ FAKE_DOCKER
     check "start should name the container vk-preview-7 on port 9007" 'grep -q -- "run -d --name vk-preview-7 --network demo_default -p 9007:80" "$tmp/calls"'
     check "start should mount the worktree theme and plugin" 'grep -q -- "-v $tmp/wt/wp-content/themes/vandrekalender-theme:" "$tmp/calls" && grep -q -- "-v $tmp/wt/wp-content/plugins/vandrekalender-events:" "$tmp/calls"'
     check "start should copy WORDPRESS_* settings only, and keep CONFIG_EXTRA's second line" 'grep -q -- "-e WORDPRESS_DB_HOST=db" "$tmp/calls" && ! grep -q -- "PATH=/x" "$tmp/calls" && grep -q "^define( .B., 2 );" "$tmp/calls"'
+    check "start should mount the preview mu-plugin read-only" 'grep -q -- "-v $tmp/main/preview/mu-plugin.php:/var/www/html/wp-content/mu-plugins/vk-preview.php:ro" "$tmp/calls"'
     check "start should set WP_HOME to the preview port" 'grep -q "WP_HOME.*localhost:9007" "$tmp/calls"'
 
     out=$(cd "$tmp/main" && PATH="$tmp/bin:$PATH" "$script" "$tmp/wt" 7 2>&1)
