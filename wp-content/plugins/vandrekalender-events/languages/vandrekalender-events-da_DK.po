@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Vandrekalender Events 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/vandrekalender-events\n"
-"POT-Creation-Date: 2026-12-09T09:54:23+00:00\n"
+"POT-Creation-Date: 2026-12-11T10:25:44+00:00\n"
 "PO-Revision-Date: 2026-10-08 15:00+0200\n"
 "Last-Translator: Petya Ferreira\n"
 "Language-Team: Danish\n"
@@ -2102,8 +2102,8 @@ msgstr "Tidligere ture"
 
 #: blocks/past-walks/block.json build/blocks/past-walks/block.json
 msgctxt "block description"
-msgid "The results of the past walks page /tidligere-vandreture/: the walks of the last months that match the Event Filters, grouped by month, newest first, with \"Vis flere ture\"."
-msgstr "Resultaterne på siden med tidligere ture /tidligere-vandreture/: turene fra de seneste måneder, der matcher begivenhedsfiltrene, grupperet efter måned, nyeste først, med \"Vis flere ture\"."
+msgid "The results of the past walks page /tidligere-vandreture/: the walks of the last months that match the Event Filters, grouped by month, newest first, with \"Show more walks\"."
+msgstr "Resultaterne på siden med tidligere ture /tidligere-vandreture/: turene fra de seneste måneder, der matcher begivenhedsfiltrene, grupperet efter måned, nyeste først, med \"Vis flere vandreture\"."
 
 #: blocks/slider-slide/block.json build/blocks/slider-slide/block.json
 msgctxt "block title"
