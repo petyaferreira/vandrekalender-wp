@@ -7,7 +7,7 @@ The repo is set up so an agent can take an issue to a reviewed PR without someon
 1. The issue says what is wrong or wanted ([tasks-and-issues.md](tasks-and-issues.md)).
 2. Implement.
 3. `./validate.sh`, then test on the local stack ([pull-requests.md](pull-requests.md)).
-4. Capture what was learned in the repo: a doc, a check, a script. Chat history and one machine's local agent memory are lost to the next agent and invisible to the review bot.
+4. Capture what was learned in the repo: a doc, a check, a script. Chat history and one machine's local agent memory are lost to the next agent and invisible to the review bot. When Petya corrects how an agent works, put the rule in the page that owns it, in the same session, as a PR, without asking her first. Local agent memory keeps only what belongs to one machine or one piece of work in progress.
 5. When the same mistake or review comment comes up twice, turn it into the strongest cheap guardrail that works.
 
 ## Guardrails, strongest first

@@ -66,7 +66,9 @@ Whoever creates a worktree or a preview container removes it. Nobody else knows 
 
 The script gives every preview the same name, port and settings: the main stack's image and `WORDPRESS_*` settings, with the worktree's theme and plugin mounted over the main checkout's. It uses the **main database**, so anything it writes changes the main site too (the script says so when it starts one). Polylang caches the menu's home link and the language switcher's links in that database with the main site's address; the script mounts `preview/mu-plugin.php`, which gives the preview its own port when it reads that cache and the main site's address back when it saves it. Remove it in the same session, as soon as the check is done. Do not write the `docker run` by hand: the daily cleanup finds previews by the `vk-preview-` name. `validate.sh` runs the script's `--self-test` with a fake docker; starting a real container is only checked on this machine.
 
-**Worktrees.** When the PR is merged, remove the worktree and its local branch. Check the merge on GitHub first:
+**Worktrees.** Several sessions share the main checkout and switch its branch while others work, so do PR work in a worktree (`git worktree add -b <branch> ../vk-<issue> origin/main`), or run `git branch --show-current` before every edit and commit. In #176 another session switched the branch mid-task and an edit landed on the wrong PR. When the PR is ready, hand it over as [pull-requests.md → Review loop](pull-requests.md#review-loop) says.
+
+When the PR is merged, remove the worktree and its local branch. Check the merge on GitHub first:
 
 ```bash
 gh pr list --head <branch> --state merged   # must list the PR; otherwise keep the worktree
