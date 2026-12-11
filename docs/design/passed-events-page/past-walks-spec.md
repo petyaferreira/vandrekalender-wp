@@ -55,7 +55,7 @@ What removal does to SEO: an archived walk answers 410, so it drops out of Googl
 * **Delete later:** archived walks are deleted 3 years after they were archived, with their images and GPX files, but only files nothing else uses.
 * **Cleanup:** remove archived walks from the XML sitemap, the archive lists, the organiser pages' "Tidligere ture", and from the derived counts. Fix internal links to the removed URL.
 * **"Spring til måned"** only shows months inside the window.
-* **Organiser pages:** after removals, an organiser may have no upcoming and no past walks. Follow [the organiser page spec, section 6](../organiser-page/organiser-page-spec.md#6-indexing-rules): keep the page indexable when it has about text, show the zero state, and set noindex, follow when it has neither text nor walks.
+* **Organiser pages:** after removals, an organiser may have no upcoming and no past walks. The page stays indexable and shows its zero states ([the organiser page spec, section 6](../organiser-page/organiser-page-spec.md#6-indexing-rules)).
 * **Early removal:** private guides can ask for their walks to be removed earlier. Support a manual "fjern nu" action in the admin.
 * **Default decision:** no text only archive rows beyond 12 months. Add that later only if Search Console shows the old pages still matter.
 
