@@ -4,11 +4,11 @@
  * page (#176), below the Event Filters block set to Past.
  *
  * The count line, the walks grouped by month (newest first) and "Viser 10
- * af 212 ture" with "Vis flere ture". The filters are the calendar's, read
+ * af 212 ture" with "Vis flere vandreture". The filters are the calendar's, read
  * from the URL. Like Event Cards, the list is server-rendered and view.js
  * re-renders it through `@wordpress/interactivity-router` when the filters
- * change or "Vis flere ture" is clicked: ?side=N shows the first N times
- * PER_PAGE walks. "Vis flere ture" is a real link, so it works without
+ * change or "Vis flere vandreture" is clicked: ?side=N shows the first N times
+ * PER_PAGE walks. "Vis flere vandreture" is a real link, so it works without
  * JavaScript and crawlers can follow it. Design:
  * docs/design/passed-events-page/.
  *
@@ -46,7 +46,7 @@ $vk_wrapper_attributes = [
 	// data-wp-interactive repeats the wrapper's on purpose: the router only
 	// finds regions that carry it themselves
 	// ([data-wp-interactive][data-wp-router-region]); without it filter
-	// changes and "Vis flere ture" stop updating the list. Event Cards does
+	// changes and "Vis flere vandreture" stop updating the list. Event Cards does
 	// the same.
 	?>
 	<div
