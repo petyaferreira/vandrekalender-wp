@@ -56,11 +56,15 @@ It runs `composer install` (WordPress plugins, PHPCS, PHPUnit), `npm ci` in the 
 
 Whoever creates a worktree or a preview container removes it. Nobody else knows it is safe to delete.
 
-**Preview containers.** The main stack serves the main checkout. To check a worktree's branch in the browser, an agent may start a second WordPress container that mounts the worktree's plugin and theme (for example on port 8081). Name it `vk-preview-<issue>`. It uses the **main database**, so anything it writes changes the main site too. Remove it in the same session, as soon as the check is done:
+**Preview containers.** The main stack serves the main checkout. To check a worktree's branch in the browser, start a second WordPress container with the script, from the main checkout (the main stack must be running):
 
 ```bash
-docker rm -f -v vk-preview-<issue>   # -v also drops its /var/www/html volume
+./preview.sh <worktree> <issue>   # starts vk-preview-<issue> on http://localhost:9000+<issue>
+./preview.sh --list               # every preview container, leftovers too
+./preview.sh stop <issue>         # removes it, with its /var/www/html volume
 ```
+
+The script gives every preview the same name, port and settings: the main stack's image and `WORDPRESS_*` settings, with the worktree's theme and plugin mounted over the main checkout's. It uses the **main database**, so anything it writes changes the main site too (the script says so when it starts one). Polylang caches the menu's home link and the language switcher's links in that database with the main site's address; the script mounts `preview/mu-plugin.php`, which gives the preview its own port when it reads that cache and the main site's address back when it saves it. Remove it in the same session, as soon as the check is done. Do not write the `docker run` by hand: the daily cleanup finds previews by the `vk-preview-` name. `validate.sh` runs the script's `--self-test` with a fake docker; starting a real container is only checked on this machine.
 
 **Worktrees.** When the PR is merged, remove the worktree and its local branch. Check the merge on GitHub first:
 
