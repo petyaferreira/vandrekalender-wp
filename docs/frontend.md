@@ -116,8 +116,8 @@ The **Past Walks** block (`blocks/past-walks/`) renders the results, like Event 
 
 - Filters are the calendar's, from the URL (`Vandrekalender_Event_Rest_Api::filters_from_query()`): `region`, `organiser`, `length`, `date_from`, `date_to`, `is_free`. The dates only narrow the window, never widen it (`Vandrekalender_Past_Walks::date_range()`); "free" runs in PHP as in the calendar.
 - Count line ("212 afholdte ture matcher dine valg"), month groups (header with the month's total over the whole filtered list), and rows: date, walk (links to the walk), organiser (links to `get_term_link()`, the organiser page or the filtered calendar), place, length, region. Rows stack on mobile and become a five-column grid from 782px.
-- 10 walks, then 10 more with each "Vis flere ture", under "Viser 10 af 212 ture". `?side=N` shows the first N × 10 (the same cumulative parameter as Event Cards). "Vis flere ture" is a link to the next `?side`, so it works without JavaScript and crawlers can follow it.
-- `view.js` (Interactivity API module, as Event Cards) re-renders the list through `@wordpress/interactivity-router` on "Vis flere ture" and on `vk:filters-change` from Event Filters.
+- 10 walks, then 10 more with each "Vis flere vandreture", under "Viser 10 af 212 ture". `?side=N` shows the first N × 10 (the same cumulative parameter as Event Cards). "Vis flere vandreture" is a link to the next `?side`, so it works without JavaScript and crawlers can follow it.
+- `view.js` (Interactivity API module, as Event Cards) re-renders the list through `@wordpress/interactivity-router` on "Vis flere vandreture" and on `vk:filters-change` from Event Filters.
 - `Vandrekalender_Past_Walks` (`includes/class-past-walks.php`) sets `noindex, follow` on filtered and `?side=` URLs; the canonical stays the page itself. It finds the page by its slug `tidligere-vandreture` for the links to it; every link to the page, including the organiser page's, goes through `Vandrekalender_Past_Walks::url()`.
 - Links to the page: "Se alle tidligere vandreture" under a past event's "Denne tur har fundet sted" notice, and "Tidligere ture" in a past event's breadcrumb.
 

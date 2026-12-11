@@ -5,7 +5,7 @@ defined( 'ABSPATH' ) || exit;
 /**
  * The past walks page "Tidligere vandreture" at /tidligere-vandreture/ (#176):
  * walks of the last RETENTION_MONTHS months whose date has passed, newest
- * first, grouped by month, PER_PAGE more with each "Vis flere ture".
+ * first, grouped by month, PER_PAGE more with each "Vis flere vandreture".
  * Design and spec: docs/design/passed-events-page/.
  *
  * The page is a normal WordPress page (page-without-title) built like the

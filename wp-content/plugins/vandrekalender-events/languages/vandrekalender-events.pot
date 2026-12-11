@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-09T09:54:23+00:00\n"
+"POT-Creation-Date: 2026-12-11T10:25:44+00:00\n"
 "Project-Id-Version: Vandrekalender Events 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/vandrekalender-events\n"
 "X-Domain: vandrekalender-events\n"
@@ -2215,7 +2215,7 @@ msgstr ""
 #: blocks/past-walks/block.json
 #: build/blocks/past-walks/block.json
 msgctxt "block description"
-msgid "The results of the past walks page /tidligere-vandreture/: the walks of the last months that match the Event Filters, grouped by month, newest first, with \"Vis flere ture\"."
+msgid "The results of the past walks page /tidligere-vandreture/: the walks of the last months that match the Event Filters, grouped by month, newest first, with \"Show more walks\"."
 msgstr ""
 
 #: blocks/slider-slide/block.json
