@@ -64,9 +64,9 @@ class DvlScraperTest extends TestCase {
 	public function test_every_walk_is_seen_and_saved_pages_become_events(): void {
 		$this->assertSame( [ self::LUNTE, self::GROENT, self::PINSE, self::DRAGE ], array_keys( $this->events ) );
 
-		// 413 listed, minus 3 member meetings, 1 course and the general
-		// assembly typed as a walk.
-		$this->assertCount( 408, $this->scraper->seen_urls() );
+		// 413 listed, minus 3 member meetings, 1 course, the general
+		// assembly typed as a walk and the walk in Sydslesvig.
+		$this->assertCount( 407, $this->scraper->seen_urls() );
 	}
 
 	/**
@@ -79,6 +79,29 @@ class DvlScraperTest extends TestCase {
 		$this->assertNotContains( 'Outsitekurser', $titles, 'kursus' );
 		$this->assertNotContains( 'Generalforsamling 2027 i DVL Silkeborg', $titles, 'typed as a walk' );
 		$this->assertContains( 'Introduktionsmøde for nye medlemmer i Københavns afdlingen - TILMELDING', $titles, 'a meeting with a 6 km walk stays' );
+	}
+
+	/**
+	 * Walks abroad are not for the Danish calendar (#291): the walk in
+	 * Sydslesvig is not listed.
+	 */
+	public function test_walk_in_germany_is_skipped(): void {
+		$titles = array_column( Vandrekalender_Scraper_DVL::listed_tours( Test_Scraper_DVL::fixture( 'soeg.html' ) ), 'title' );
+
+		$this->assertNotContains( 'Marienhölzung og Stiftungsland Schäferhaus Süd, Sydslesvig', $titles );
+	}
+
+	/**
+	 * A walk is abroad by its pin or by the country in its meeting point.
+	 */
+	public function test_is_abroad(): void {
+		$this->assertTrue( Vandrekalender_Scraper_DVL::is_abroad( 54.768, 9.367, '' ), 'south of the border' );
+		$this->assertTrue( Vandrekalender_Scraper_DVL::is_abroad( 54.69, 8.5, '' ), 'Föhr' );
+		$this->assertTrue( Vandrekalender_Scraper_DVL::is_abroad( 56.1, 10.2, 'Havnen, 24983 Handewitt, Tyskland' ), 'country in the text' );
+		$this->assertFalse( Vandrekalender_Scraper_DVL::is_abroad( 54.9, 9.4, '' ), 'Danish Sønderjylland' );
+		$this->assertFalse( Vandrekalender_Scraper_DVL::is_abroad( 54.65, 11.35, '' ), 'Rødbyhavn' );
+		$this->assertFalse( Vandrekalender_Scraper_DVL::is_abroad( 55.05, 8.5, 'Rømø' ), 'Rømø' );
+		$this->assertFalse( Vandrekalender_Scraper_DVL::is_abroad( 0.0, 0.0, 'Stationen' ), 'no pin, no country' );
 	}
 
 	/**

@@ -39,6 +39,12 @@ class Vandrekalender_Scraper_DVL extends Vandrekalender_Scraper_Base {
 	const SAME_PIN = 0.0005;
 
 	/**
+	 * Countries a meeting point's text may name when the walk is abroad
+	 * (DVL lists walks in Sydslesvig and on Föhr, #291).
+	 */
+	const FOREIGN_COUNTRY = '/\b(Tyskland|Deutschland|Germany|Sverige|Sweden|Norge|Norway)\b/iu';
+
+	/**
 	 * Fetch the tour search page, which embeds the list of tours.
 	 *
 	 * @return string HTML, or empty string on failure.
@@ -72,13 +78,21 @@ class Vandrekalender_Scraper_DVL extends Vandrekalender_Scraper_Base {
 
 		$events = [];
 		foreach ( $tours as $tour ) {
-			// A page that fails to load is skipped, not treated as removed.
-			$this->mark_source_url_seen( $tour['url'] );
-
 			$page = $this->remote_get( $tour['url'] );
-			if ( '' !== $page ) {
-				$events[] = $this->build_event( $tour, $page );
+
+			// A page that fails to load is skipped, not treated as removed.
+			if ( '' === $page ) {
+				$this->mark_source_url_seen( $tour['url'] );
+				continue;
 			}
+
+			// A walk abroad is not seen, so one imported earlier is removed.
+			if ( self::is_abroad( $tour['lat'], $tour['lng'], self::meeting_point( $page ) ) ) {
+				continue;
+			}
+
+			$this->mark_source_url_seen( $tour['url'] );
+			$events[] = $this->build_event( $tour, $page );
 		}
 
 		return $events;
@@ -120,6 +134,12 @@ class Vandrekalender_Scraper_DVL extends Vandrekalender_Scraper_Base {
 				continue;
 			}
 
+			// A walk whose pin is abroad (Sydslesvig, Föhr) is not for this
+			// calendar (#291).
+			if ( self::is_abroad( (float) ( $item['lat'] ?? 0 ), (float) ( $item['lng'] ?? 0 ), '' ) ) {
+				continue;
+			}
+
 			$slug = sanitize_title( (string) ( $item['slug'] ?? '' ) );
 			$km   = (float) ( $item['km'] ?? 0 );
 			$date = (string) ( $item['dateYmd'] ?? '' );
@@ -142,6 +162,34 @@ class Vandrekalender_Scraper_DVL extends Vandrekalender_Scraper_Base {
 		}
 
 		return array_values( $tours );
+	}
+
+	/**
+	 * Whether a walk is outside Denmark: its meeting point names another
+	 * country, or its pin lies south of the German border (Jutland's border
+	 * is at about 54.8° N; the Danish islands are east of 10.6° E and reach
+	 * south to 54.56° N) or outside the Danish longitudes. A walk without a
+	 * pin is judged by the text alone.
+	 *
+	 * @param float  $lat           Pin latitude, 0 when missing.
+	 * @param float  $lng           Pin longitude, 0 when missing.
+	 * @param string $meeting_point Meeting-point text, '' when unknown.
+	 * @return bool
+	 */
+	public static function is_abroad( float $lat, float $lng, string $meeting_point ): bool {
+		if ( '' !== $meeting_point && preg_match( self::FOREIGN_COUNTRY, $meeting_point ) ) {
+			return true;
+		}
+
+		if ( 0.0 === $lat && 0.0 === $lng ) {
+			return false;
+		}
+
+		if ( $lat < 54.56 || $lat > 57.76 || $lng < 8.0 || $lng > 15.2 ) {
+			return true;
+		}
+
+		return $lat < 54.8 && $lng < 10.6;
 	}
 
 	/**
