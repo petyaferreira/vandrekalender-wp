@@ -4,6 +4,15 @@ Hand this file to Claude Code together with the design canvas (Main = mobile, De
 
 Items marked [FYLD UD] are facts I could not verify. Fill them in or delete the sentence. Never publish a bracket.
 
+**Where the design files differ from the build** (checked 11 December 2026, [#381](https://github.com/petyaferreira/vandrekalender-wp/issues/381)). The design files are not updated; sections 2 to 4, 8, 9 and 13 of this spec and [docs/frontend.md](../../frontend.md#organiser-page) describe the build:
+
+* `Main.dc.html` and `Desktop.dc.html` show "Arrangøren i tal" as its own section with four stats and "Næste tur". The build has the Organiser Stats panel beside the hero text: three rows, "Kommende ture", "Regioner" and "Distancer", and no "Næste tur".
+* They show walk dates in amber (#D97535). The build uses bark (#7A5230): amber failed contrast on white ([#96](https://github.com/petyaferreira/vandrekalender-wp/issues/96)).
+* "Kommende ture" in the build also has "Spring til måned" (Month Quick Filter, 6 months ahead) and list, calendar and map tabs, and has no "Arrangør" dropdown. The length labels are "Kort (0–10 km)", not "Kort (0 til 10 km)", and the button is "Vis flere vandreture", not "Vis flere ture".
+* The FAQ is a core Accordion, not `<details>`, and the "Om" column has an image under the text (the site-wide FAQ pattern).
+* The "Kilde: …, hentet …" line is not a block of its own: it is plain text an editor may write in the "Om" column.
+* `Kort.dc.html` variant B (round logo and organiser name as a line of its own) was not built. The cards follow `tur-kort-2a.html`: the organiser as plain text next to the date.
+
 ## 1. Goal
 
 One indexable page per organiser that ranks for searches like "Dansk Vandrelaug vandreture", "Mammutmarch Aarhus" and "vandreture arrangør". The page must have enough unique text and structure that Google does not treat it as a thin filter result.
@@ -63,53 +72,42 @@ Accessibility notes on the existing colors:
 
 ## 2. Page order (top to bottom)
 
-1. Header and breadcrumb (Kalender / Arrangører / Navn)
-2. Hero: logo (initials fallback), badge "Officiel arrangør" (only when flagged), H1 with the organiser name, short description, button "Besøg hjemmeside" (external link, rel="noopener", no nofollow needed for an editorial link, use rel="nofollow noopener" if the link is user supplied)
-3. "Arrangøren i tal": four derived stats and "Næste tur"
-4. "Kommende ture": filters and walk cards, same component as the front page
-5. Two column section. Left column: "Om [Navn]" with 150 to 250 words, then a short source line ("Kilde: dvl.dk, hentet 19. oktober 2026."). There is no facts box. Right column: "Ofte stillede spørgsmål" as native details and summary elements, rendered in the HTML so Google can read them. On mobile it is one column, in this order: Om, then Ofte stillede spørgsmål.
-6. Two column section below it. Left column: "Ture i hele landet" with regions and counts, each linking to the calendar filtered by region. Right column: "Tidligere ture" with the organiser's last 3 past walks and "Se flere tidligere ture ›", which goes to the past walks page filtered to the organiser ([past walks spec](../passed-events-page/past-walks-spec.md)). On mobile it is one column, in this order: Ture i hele landet, then Tidligere ture.
-7. "Andre arrangører": 6 related organisers, ordered by shared regions
-8. Footer
+Built from four locked section patterns, see [frontend.md](../../frontend.md#organiser-page).
 
-Layout notes for sections 5 and 6 on desktop: both columns are equal width (flex 1 1 480px with a 48px gap) and wrap to one column when the screen is too narrow for two. The columns sit inside the wide container (1376px max). Each column has its own H2 at the same level and size. The FAQ column starts level with the Om heading, and the Tidligere ture column starts level with the Ture i hele landet heading. Columns are top aligned, and the shorter one does not stretch.
+1. Header and breadcrumb (Kalender / Arrangører / Navn)
+2. Hero: logo (initials fallback), badge "Officiel arrangør" (only when flagged), H1 with the organiser name, short description (the page's excerpt), button "Besøg hjemmeside" (the editor sets the link). Beside it, from 860px, the stats panel: "Kommende ture", "Regioner" and "Distancer" (for example "30–100 km"), all derived from the walks. (Changed in the build: the design's separate stats section with four stats and "Næste tur" became this panel; design `arrangoer-header-1b.html`.)
+3. "Kommende ture" with the live count: the front page's filters without the "Arrangør" dropdown (the page already pins the organiser), "Spring til måned" (6 months ahead), and the list, calendar and map tabs, list first. Anchor `#kommende-ture`.
+4. Two column section (the site-wide FAQ pattern). Left column: "Om [Navn]" with 150 to 250 words and an image under the text. A source line ("Kilde: dvl.dk, hentet 19. oktober 2026.") is optional text in that column. There is no facts box. Right column: "Ofte stillede spørgsmål" as a core Accordion, rendered in the HTML so Google can read it. On mobile it is one column, in this order: Om, then Ofte stillede spørgsmål.
+5. Two column section below it. Left column: "Ture i hele landet" with regions and counts, each linking to this page filtered by the region (`?region=<slug>#kommende-ture`). Right column: "Tidligere ture" with the organiser's last 3 past walks and "Se flere tidligere ture ›", which goes to the past walks page filtered to the organiser ([past walks spec](../passed-events-page/past-walks-spec.md)). On mobile it is one column, in this order: Ture i hele landet, then Tidligere ture.
+6. "Andre arrangører": up to 6 other organisers with a page, those sharing the most regions first, then by number of walks, and "Se alle arrangører". Part of the page template, not the editable content.
+7. Footer
+
+Layout notes for sections 4 and 5 on desktop: both columns are equal width (flex 1 1 480px with a 48px gap) and wrap to one column when the screen is too narrow for two. The columns sit inside the wide container (1376px max). Each column has its own H2 at the same level and size. The FAQ column starts level with the Om heading, and the Tidligere ture column starts level with the Ture i hele landet heading. Columns are top aligned, and the shorter one does not stretch.
 
 ## 3. URL and routing
 
 * Pattern: /arrangoerer/{slug}/ for example /arrangoerer/dansk-vandrelaug/
 * Index page: /arrangoerer/ lists all organisers (also the target of "Se alle arrangører")
 * Slugs are ASCII (oe, ae, aa for æ, ø, å) and never change once published. If one changes, 301 from the old URL.
-* Suggested WordPress setup: custom post type "arrangoer" with archive at /arrangoerer/. Walks reference the organiser by post ID, not by name string. (Built: post type `organiser` for the page, but walks reference the `event_organiser` term, and the post links to the term; see the note under section 4.)
+* Built: post type `organiser` with its archive at /arrangoerer/. Walks reference the `event_organiser` term, not the post, and the post links to the term ([decision 0008](../../decisions/0008-organiser-pages-as-post-type.md)).
 * Past walks keep their own URLs and stay indexable.
 
 ## 4. Data model
 
 > **Changed in the build:** an organiser's page is a post (post type `organiser`) linked to its `event_organiser` term, edited in the block editor from locked section patterns, not the admin fields below. The facts and the generated summary are dropped. See [the plan's step 5](../../history/organisers-plan.md#step-5-organiser-pages) and [decision 0008](../../decisions/0008-organiser-pages-as-post-type.md).
 
-Stored per organiser (editable in WP admin):
+Stored per organiser page ([data-model.md](../../data-model.md#custom-post-type-organiser)):
 
-* name, slug
-* short_description (1 to 2 sentences, shown in hero and used in meta fallback)
-* about_text (150 to 250 words, rich text, 2 to 4 paragraphs)
-* logo (square, min 256 px), logo_alt
-* website_url
-* is_official (boolean, controls the badge)
-* source_url and source_checked_at (shows "Kilde: dvl.dk, hentet 19. oktober 2026")
-* faq (repeater of question and answer, 3 to 6 items)
+* title (the organiser's name) and slug
+* excerpt: the short description in the hero
+* featured image: the logo
+* `organiser_official`: controls the "Officiel arrangør" badge
+* the linked `event_organiser` term
+* in the content, written in the editor: the website link on "Besøg hjemmeside", the "Om" text and image, the FAQ questions, the regions intro
 
-Derived at render time from the walks (never typed by hand):
+Derived at render time from the linked term's upcoming walks (never typed by hand, never stored): the number of upcoming walks, the regions with counts, the shortest and longest route, and the last 3 past walks.
 
-* upcoming_count, region_count, regions with counts
-* min_km and max_km
-* free_count (walks with price 0)
-* next_walk (title, date, city)
-* past walks (latest 8)
-
-Auto paragraph, rendered at the end of the "Om" text so every page has unique, current text even when about_text is short:
-
-"{Navn} har {upcoming_count} kommende vandreture i {regions}. Turene er fra {min_km} til {max_km} km, og {free_count} af dem er gratis. Næste tur er {next_title} den {next_date} ved {next_city}."
-
-Handle singular and plural ("1 tur", "2 ture"). Omit the sentence parts that have no data.
+Dropped in the build: the facts, the auto paragraph at the end of the "Om" text ("{Navn} har {upcoming_count} kommende vandreture i …"), "Næste tur", free_count, and a separate source field.
 
 ## 5. Meta, headings and copy rules
 
@@ -145,23 +143,22 @@ Validate with the Rich Results Test and fix warnings about missing offers or ima
 
 ## 8. Event card change (see the Kort board)
 
-* Add an organiser line under the walk title: round logo (24 px, initials fallback) plus the organiser name. Variant B in the design.
-* The whole card still links to the walk. (Changed in the build: the organiser is plain text next to the date, without a logo, as in `tur-kort-2a.html`, so there is no second link or stretched link inside the card; see [the plan's step 6](../../history/organisers-plan.md#step-6-organiser-on-the-event-cards).)
-* On the walk's own page, add an "Arrangør" row to the facts box between "Sted" and the booking button. Hide it when the walk has no organiser.
+* The organiser is plain text next to the date, without a logo, as in `tur-kort-2a.html`. The whole card links to the walk, so there is no second link inside it. (Changed in the build: variant B, a line with a round logo under the title, was dropped; see [the plan's step 6](../../history/organisers-plan.md#step-6-organiser-on-the-event-cards).)
+* On the walk's own page, the info card has an "Arrangør" row: the organisation's name with an initials badge, linked to its page; without a page, the name as plain text. No organiser, no row.
 * Front page: make the names in the "Officielle arrangører" strip links to the organiser pages.
 * Region pages and the front page should link to organisers wherever an organiser name is shown.
 
 ## 9. Accessibility and performance
 
-* Real buttons and links only. Native details and summary for the FAQ.
+* Real buttons and links only. The FAQ is a core Accordion: each question is a button that opens its answer.
 * Text contrast at least 4.5 to 1 (the design colours were chosen for this).
-* Logo and walk images: width and height set, loading="lazy" below the fold, first walk image not lazy if it is above the fold on desktop.
-* Filters work without a full reload and the result count is announced (aria-live polite).
+* Logo and walk images: width and height set, loading="lazy" below the fold, first walk image not lazy if it is above the fold on desktop. (Not yet: the "Om" image loads with high priority, [#362](https://github.com/petyaferreira/vandrekalender-wp/issues/362).)
+* Filters work without a full reload and the result count is announced (the count has `role="status"`).
 * The page is fully readable without JavaScript: the walk cards and about text are in the server HTML.
 
 ## 10. Content: the seven organisers on the front page today
 
-Source of the list: the "Officielle arrangører" strip on allevandreture.dk. Texts below are drafts for you to correct. The "Facts" lines under each organiser are no longer shown as a box on the page. Use them only as source material for the about text or the FAQ.
+Source of the list: the "Officielle arrangører" strip on allevandreture.dk. Texts below are the drafts from October 2026; the pages' own text is written in the editor and may have changed since, so the page is the source, not this section. The "Facts" lines under each organiser are no longer shown as a box on the page. Use them only as source material for the about text or the FAQ.
 
 ### 10.1 DVL (Dansk Vandrelaug), slug dansk-vandrelaug
 
@@ -223,7 +220,7 @@ Nothing verified. Searches only returned general articles about wolves in Denmar
 
 * Short description: [FYLD UD: én til to sætninger om, hvad The Long Lonely Wolf Walk er]
 * Title and meta: use the templates in section 5
-* About text: fill in these four things, then write 2 or 3 paragraphs: hvem står bag, hvor går turene, hvor lange er de, hvorfor navnet. Keep the auto paragraph from section 4 at the end.
+* About text: fill in these four things, then write 2 or 3 paragraphs: hvem står bag, hvor går turene, hvor lange er de, hvorfor navnet.
 * FAQ: Hvor går turen? [FYLD UD]. Hvor lang er den? [FYLD UD, tag fra turene]. Hvordan tilmelder jeg mig? Følg linket på turens side til arrangørens egen side.
 
 ### 10.5 Amager Rundt, slug amager-rundt
@@ -231,7 +228,7 @@ Nothing verified. Searches only returned general articles about wolves in Denmar
 Nothing verified about the organiser. Context you may use after checking: Amager has a pilgrim route called Amarminoen (see lex.dk/Amarminoen), but do not link it to this organiser unless it is true.
 
 * Short description: [FYLD UD: én til to sætninger om, hvad Amager Rundt er]
-* About text: fill in: hvem står bag, hvor starter og slutter turen, hvor lang er runden, hvornår på året. Keep the auto paragraph at the end.
+* About text: fill in: hvem står bag, hvor starter og slutter turen, hvor lang er runden, hvornår på året.
 * FAQ: Hvor starter turen? [FYLD UD, tag fra turene]. Hvor lang er runden? [FYLD UD]. Hvordan kommer jeg dertil? [FYLD UD: nærmeste station]. Hvordan tilmelder jeg mig? Følg linket på turens side.
 
 ### 10.6 En GÅtur langs kysten, slug en-gatur-langs-kysten
@@ -239,7 +236,7 @@ Nothing verified about the organiser. Context you may use after checking: Amager
 Nothing verified. Searches returned other coastal routes, not this organiser.
 
 * Short description: [FYLD UD: én til to sætninger om, hvad En GÅtur langs kysten er]
-* About text: fill in: hvem står bag, hvilken kyststrækning, hvor lange er etaperne, hvordan hænger turene sammen (en serie eller enkeltture). Keep the auto paragraph at the end.
+* About text: fill in: hvem står bag, hvilken kyststrækning, hvor lange er etaperne, hvordan hænger turene sammen (en serie eller enkeltture).
 * FAQ: Hvilken kyststrækning går I? [FYLD UD]. Skal jeg gå alle etaper? [FYLD UD]. Hvordan tilmelder jeg mig? Følg linket på turens side.
 
 ### 10.7 Opdag Verden, slug opdag-verden
@@ -247,7 +244,7 @@ Nothing verified. Searches returned other coastal routes, not this organiser.
 Nothing verified. The name is generic and search returned unrelated travel operators, so make sure not to mix them up with this organiser.
 
 * Short description: [FYLD UD: én til to sætninger om, hvad Opdag Verden er]
-* About text: fill in: hvem står bag, hvilken slags ture (by, natur, tema), hvor, hvor ofte. Keep the auto paragraph at the end.
+* About text: fill in: hvem står bag, hvilken slags ture (by, natur, tema), hvor, hvor ofte.
 * FAQ: Hvilke ture arrangerer I? [FYLD UD]. Er turene gratis? Prisen står på hver tur. Hvordan tilmelder jeg mig? Følg linket på turens side.
 
 ## 11. Open questions for you
@@ -263,8 +260,8 @@ Moved to [the past walks spec](../passed-events-page/past-walks-spec.md).
 
 ## 13. Definition of done
 
-* Seven organiser pages render with the sections above, mobile first, tested at 360, 390 and 1280 px.
+* Each organiser page renders with the sections above, mobile first, tested at 360, 390 and 1280 px.
 * No bracketed [FYLD UD] text is visible on any live page.
 * Title, meta description, canonical, breadcrumb and JSON-LD validate.
-* Event cards show the organiser line.
+* Event cards show the organiser next to the date.
 * Pages are in the sitemap and the front page organiser names link to them.
