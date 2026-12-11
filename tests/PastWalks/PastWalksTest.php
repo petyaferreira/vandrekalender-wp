@@ -1,7 +1,7 @@
 <?php // phpcs:ignore WordPress.Files.FileName.NotHyphenatedLowercase -- PHPUnit needs the file named like the class.
 /**
  * The past walks page /tidligere-vandreture/ (#176): which dates it lists, how
- * many walks "Vis flere ture" shows, how it groups them, and which URLs are
+ * many walks "Vis flere vandreture" shows, how it groups them, and which URLs are
  * filtered.
  *
  * @package Vandrekalender
@@ -62,7 +62,7 @@ class PastWalksTest extends TestCase {
 	}
 
 	/**
-	 * 10 walks, then 10 more with each "Vis flere ture" (?side=N), never more
+	 * 10 walks, then 10 more with each "Vis flere vandreture" (?side=N), never more
 	 * than there are.
 	 */
 	public function test_shown_count(): void {
