@@ -62,7 +62,9 @@ Whoever creates a worktree or a preview container removes it. Nobody else knows 
 docker rm -f -v vk-preview-<issue>   # -v also drops its /var/www/html volume
 ```
 
-**Worktrees.** When the PR is merged, remove the worktree and its local branch. Check the merge on GitHub first:
+**Worktrees.** Several sessions share the main checkout and switch its branch while others work, so do PR work in a worktree (`git worktree add -b <branch> ../vk-<issue> origin/main`), or run `git branch --show-current` before every edit and commit. In #176 another session switched the branch mid-task and an edit landed on the wrong PR. When the PR is ready, hand it over as [pull-requests.md → Review loop](pull-requests.md#review-loop) says.
+
+When the PR is merged, remove the worktree and its local branch. Check the merge on GitHub first:
 
 ```bash
 gh pr list --head <branch> --state merged   # must list the PR; otherwise keep the worktree
