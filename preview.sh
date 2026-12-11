@@ -37,7 +37,7 @@ need_docker() {
 }
 
 start() {
-    local worktree=$1 issue=$2 name port project main_id main_dir image network var envfile
+    local worktree=$1 issue=$2 name port project main_id main_dir image network var envfile has_db=0
     local -a args=()
     is_issue "$issue" || die "issue must be a number, got '$issue'"
     [ -d "$worktree/wp-content/themes/vandrekalender-theme" ] || die "$worktree is not a worktree of this repo"
@@ -66,7 +66,9 @@ start() {
     # WORDPRESS_CONFIG_EXTRA has newlines, so the list is NUL-separated. The URL constants make
     # WordPress stay on the preview's port instead of redirecting to the main site.
     envfile=$(mktemp) || die "could not create a temp file"
-    trap 'rm -f "$envfile"' EXIT
+    # Expanded now: the trap runs after start() returns, when the local envfile is gone.
+    # shellcheck disable=SC2064
+    trap "rm -f '$envfile'" EXIT
     docker inspect "$main_id" | jq -j '.[0].Config.Env[] | select(startswith("WORDPRESS_")) | . + "\u0000"' >"$envfile" ||
         die "could not read the main container's WORDPRESS_* settings"
     while IFS= read -r -d '' var; do
@@ -75,10 +77,12 @@ start() {
 define( 'WP_HOME', 'http://localhost:$port' );
 define( 'WP_SITEURL', 'http://localhost:$port' );"
         fi
+        [[ "$var" == WORDPRESS_DB_HOST=* ]] && has_db=1
         args+=(-e "$var")
     done <"$envfile"
     # Without the database settings the container would start and then fail on every page.
-    [ ${#args[@]} -gt 0 ] && grep -aq '^WORDPRESS_DB_HOST=' "$envfile" || die "the main container has no WORDPRESS_DB_HOST setting"
+    # Checked per entry: the list is NUL-separated, so a line-anchored grep would only see the first one.
+    [ "$has_db" -eq 1 ] || die "the main container has no WORDPRESS_DB_HOST setting"
 
     docker run -d --name "$name" --network "$network" -p "$port:80" "${args[@]}" \
         -v "$main_dir/wp-content/themes:/var/www/html/wp-content/themes" \
@@ -138,7 +142,7 @@ inspect)
     *"{{.Config.Image}}"*) echo demo-wordpress ;;
     *working_dir*) echo "$FAKE/main" ;;
     *Networks*) echo demo_default ;;
-    *main123*) [ -f "$FAKE/noenv" ] && { echo '[{"Config":{"Env":["PATH=/x"]}}]'; exit 0; }; printf '%s\n' '[{"Config":{"Env":["PATH=/x","WORDPRESS_DB_HOST=db","WORDPRESS_CONFIG_EXTRA=define( '"'"'A'"'"', 1 );\ndefine( '"'"'B'"'"', 2 );"]}}]' ;;
+    *main123*) [ -f "$FAKE/noenv" ] && { echo '[{"Config":{"Env":["PATH=/x"]}}]'; exit 0; }; printf '%s\n' '[{"Config":{"Env":["PATH=/x","WORDPRESS_DB_USER=wp","WORDPRESS_CONFIG_EXTRA=define( '"'"'A'"'"', 1 );\ndefine( '"'"'B'"'"', 2 );","WORDPRESS_DB_HOST=db"]}}]' ;;
     *) [ -f "$FAKE/running" ] ;;
     esac ;;
 run) touch "$FAKE/running" ;;
@@ -158,6 +162,7 @@ FAKE_DOCKER
 
     out=$(cd "$tmp/main" && PATH="$tmp/bin:$PATH" "$script" "$tmp/wt" 7 2>&1)
     check "start should succeed and warn about the main database" '[[ "$out" == *"MAIN database"* && "$out" == *"localhost:9007"* ]]'
+    check "start should print no shell errors" '[[ "$out" != *"unbound variable"* && "$out" != *"command not found"* ]]'
     check "start should name the container vk-preview-7 on port 9007" 'grep -q -- "run -d --name vk-preview-7 --network demo_default -p 9007:80" "$tmp/calls"'
     check "start should mount the worktree theme and plugin" 'grep -q -- "-v $tmp/wt/wp-content/themes/vandrekalender-theme:" "$tmp/calls" && grep -q -- "-v $tmp/wt/wp-content/plugins/vandrekalender-events:" "$tmp/calls"'
     check "start should copy WORDPRESS_* settings only, and keep CONFIG_EXTRA's second line" 'grep -q -- "-e WORDPRESS_DB_HOST=db" "$tmp/calls" && ! grep -q -- "PATH=/x" "$tmp/calls" && grep -q "^define( .B., 2 );" "$tmp/calls"'

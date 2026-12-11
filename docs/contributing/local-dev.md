@@ -64,7 +64,7 @@ Whoever creates a worktree or a preview container removes it. Nobody else knows 
 ./preview.sh stop <issue>         # removes it, with its /var/www/html volume
 ```
 
-The script gives every preview the same name, port and settings: the main stack's image and `WORDPRESS_*` settings, with the worktree's theme and plugin mounted over the main checkout's. It uses the **main database**, so anything it writes changes the main site too (the script says so when it starts one). Remove it in the same session, as soon as the check is done. Do not write the `docker run` by hand: the daily cleanup finds previews by the `vk-preview-` name. `validate.sh` runs the script's `--self-test` with a fake docker; starting a real container is only checked on this machine.
+The script gives every preview the same name, port and settings: the main stack's image and `WORDPRESS_*` settings, with the worktree's theme and plugin mounted over the main checkout's. It uses the **main database**, so anything it writes changes the main site too (the script says so when it starts one). Links saved in the database with the main site's address, such as the menu's home link and the language switcher, still go to port 8080: open the preview's pages by typing the address. Remove it in the same session, as soon as the check is done. Do not write the `docker run` by hand: the daily cleanup finds previews by the `vk-preview-` name. `validate.sh` runs the script's `--self-test` with a fake docker; starting a real container is only checked on this machine.
 
 **Worktrees.** When the PR is merged, remove the worktree and its local branch. Check the merge on GitHub first:
 
