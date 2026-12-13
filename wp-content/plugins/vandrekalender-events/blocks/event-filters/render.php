@@ -9,13 +9,16 @@
  * lists only hold terms with a walk in the past walks window, and the date
  * inputs are limited to it. Either way the list never offers a filter that
  * shows nothing. Length options are the fixed kort/mellem/lang buckets. The
- * view script reads the controls, writes them to the URL query string, and
- * tells the results blocks to re-render.
+ * controls are bound with directives to the shared `vandrekalender/filters`
+ * store (store.js), which writes the filters to the URL query string and
+ * tells the results blocks to re-render; the first state comes from the URL.
  *
  * @package Vandrekalender
  */
 
 defined( 'ABSPATH' ) || exit;
+
+Vandrekalender_Event_Rest_Api::seed_filters_state();
 
 $vk_past = 'past' === ( $attributes['walks'] ?? 'upcoming' );
 
@@ -68,10 +71,10 @@ $vk_lengths = [
 	'lang'   => __( 'Long (25+ km)', 'vandrekalender-events' ),
 ];
 ?>
-<form <?php echo get_block_wrapper_attributes( [ 'class' => 'vk-filters' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+<form <?php echo get_block_wrapper_attributes( [ 'class' => 'vk-filters', 'data-wp-interactive' => 'vandrekalender/filters' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> data-wp-on--submit="actions.preventSubmit">
 	<div class="vk-filters__field">
 		<label class="vk-filters__label" for="vk-filter-region"><?php esc_html_e( 'Region', 'vandrekalender-events' ); ?></label>
-		<select class="vk-filters__select" id="vk-filter-region" data-filter="region">
+		<select class="vk-filters__select" id="vk-filter-region" data-filter="region" data-wp-bind--value="state.region" data-wp-on--change="actions.onChange">
 			<option value=""><?php esc_html_e( 'All regions', 'vandrekalender-events' ); ?></option>
 			<?php foreach ( $vk_regions as $vk_region ) : ?>
 				<option value="<?php echo esc_attr( $vk_region->slug ); ?>"><?php echo esc_html( $vk_region->name ); ?></option>
@@ -82,7 +85,7 @@ $vk_lengths = [
 	<?php if ( $vk_organisers ) : ?>
 		<div class="vk-filters__field">
 			<label class="vk-filters__label" for="vk-filter-organiser"><?php esc_html_e( 'Organiser', 'vandrekalender-events' ); ?></label>
-			<select class="vk-filters__select" id="vk-filter-organiser" data-filter="organiser">
+			<select class="vk-filters__select" id="vk-filter-organiser" data-filter="organiser" data-wp-bind--value="state.organiser" data-wp-on--change="actions.onChange">
 				<option value=""><?php esc_html_e( 'All organisers', 'vandrekalender-events' ); ?></option>
 				<?php foreach ( $vk_organisers as $vk_organiser ) : ?>
 					<option value="<?php echo esc_attr( $vk_organiser->slug ); ?>"><?php echo esc_html( $vk_organiser->name ); ?></option>
@@ -95,7 +98,7 @@ $vk_lengths = [
 		<span class="vk-filters__label"><?php esc_html_e( 'Length', 'vandrekalender-events' ); ?></span>
 		<div class="vk-filters__pills" role="group" aria-label="<?php esc_attr_e( 'Length', 'vandrekalender-events' ); ?>">
 			<?php foreach ( $vk_lengths as $vk_slug => $vk_label ) : ?>
-				<button type="button" class="vk-filters__pill" data-filter="length" data-value="<?php echo esc_attr( $vk_slug ); ?>" aria-pressed="false">
+				<button type="button" class="vk-filters__pill" data-filter="length" data-value="<?php echo esc_attr( $vk_slug ); ?>" aria-pressed="false" <?php echo wp_interactivity_data_wp_context( [ 'value' => $vk_slug ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the function. ?> data-wp-bind--aria-pressed="state.lengthPressed" data-wp-on--click="actions.toggleLength">
 					<?php echo esc_html( $vk_label ); ?>
 				</button>
 			<?php endforeach; ?>
@@ -105,23 +108,23 @@ $vk_lengths = [
 	<div class="vk-filters__date-range">
 		<div class="vk-filters__field">
 			<label class="vk-filters__label" for="vk-filter-from"><?php esc_html_e( 'From date', 'vandrekalender-events' ); ?></label>
-			<input class="vk-filters__input" type="date" id="vk-filter-from" data-filter="date_from" <?php echo $vk_date_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built. ?>/>
+			<input class="vk-filters__input" type="date" id="vk-filter-from" data-filter="date_from" data-wp-bind--value="state.date_from" data-wp-on--change="actions.onChange" <?php echo $vk_date_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built. ?>/>
 		</div>
 
 		<div class="vk-filters__field">
 			<label class="vk-filters__label" for="vk-filter-to"><?php esc_html_e( 'To date', 'vandrekalender-events' ); ?></label>
-			<input class="vk-filters__input" type="date" id="vk-filter-to" data-filter="date_to" <?php echo $vk_date_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built. ?>/>
+			<input class="vk-filters__input" type="date" id="vk-filter-to" data-filter="date_to" data-wp-bind--value="state.date_to" data-wp-on--change="actions.onChange" <?php echo $vk_date_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped where built. ?>/>
 		</div>
 	</div>
 
 	<div class="vk-filters__field vk-filters__field--check">
 		<label class="vk-filters__checkbox">
-			<input type="checkbox" data-filter="is_free" value="true" />
+			<input type="checkbox" data-filter="is_free" value="true" data-wp-bind--checked="state.is_free" data-wp-on--change="actions.onChange" />
 			<?php esc_html_e( 'Free only', 'vandrekalender-events' ); ?>
 		</label>
 	</div>
 
-	<button type="button" class="vk-filters__reset" data-filter-reset>
+	<button type="button" class="vk-filters__reset" data-wp-on--click="actions.reset">
 		<?php esc_html_e( 'Reset', 'vandrekalender-events' ); ?>
 	</button>
 </form>

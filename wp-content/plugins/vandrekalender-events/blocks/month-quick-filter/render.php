@@ -5,8 +5,9 @@
  * Six chips, worked out from today on every render. Each chip is a plain link
  * to this page with date_from and date_to set to the month (other filters
  * kept, `side` dropped); the view script turns the click into a filter change
- * without a reload. The chip whose month is in the URL is marked active, and
- * links to the page without the two dates.
+ * without a reload, through the shared `vandrekalender/filters` store. The
+ * chip whose month is in the URL is marked active (`aria-current`, kept in
+ * step by a directive), and links to the page without the two dates.
  *
  * @package Vandrekalender
  */
@@ -19,6 +20,8 @@ if ( ! $vk_months ) {
 	return;
 }
 
+Vandrekalender_Event_Rest_Api::seed_filters_state();
+
 $vk_page    = is_singular() ? (string) get_permalink() : home_url( '/' );
 $vk_current = Vandrekalender_Event_Rest_Api::filters_from_query();
 $vk_kept    = array_diff_key(
@@ -29,7 +32,7 @@ $vk_kept    = array_diff_key(
 	]
 );
 ?>
-<div <?php echo get_block_wrapper_attributes( [ 'class' => 'vk-months' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+<div <?php echo get_block_wrapper_attributes( [ 'class' => 'vk-months', 'data-wp-interactive' => 'vandrekalender/filters' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 	<span class="vk-months__heading"><?php esc_html_e( 'Jump to month', 'vandrekalender-events' ); ?></span>
 	<ul class="vk-months__list">
 		<?php
@@ -45,7 +48,7 @@ $vk_kept    = array_diff_key(
 			$vk_url    = $vk_args ? add_query_arg( array_map( 'rawurlencode', $vk_args ), $vk_page ) : $vk_page;
 			?>
 			<li>
-				<a class="vk-months__chip" href="<?php echo esc_url( $vk_url ); ?>" data-from="<?php echo esc_attr( $vk_month['from'] ); ?>" data-to="<?php echo esc_attr( $vk_month['to'] ); ?>"<?php echo $vk_active ? ' aria-current="true"' : ''; ?>>
+				<a class="vk-months__chip" href="<?php echo esc_url( $vk_url ); ?>"<?php echo $vk_active ? ' aria-current="true"' : ''; ?> <?php echo wp_interactivity_data_wp_context( [ 'from' => $vk_month['from'], 'to' => $vk_month['to'] ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the function. ?> data-wp-bind--aria-current="state.monthCurrent" data-wp-on--click="actions.selectMonth">
 					<?php echo esc_html( Vandrekalender_Month_Quick_Filter::label( $vk_month['label_time'] ) ); ?>
 				</a>
 			</li>

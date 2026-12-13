@@ -321,6 +321,34 @@ class Vandrekalender_Event_Rest_Api {
 	}
 
 	/**
+	 * The first state of the `vandrekalender/filters` Interactivity store,
+	 * from the filters in the URL: every key present, `length` a list,
+	 * `is_free` a boolean.
+	 *
+	 * @param array $filters Filters keyed by REST param name, as from filters_from_query().
+	 * @return array State for wp_interactivity_state().
+	 */
+	public static function filters_state( array $filters ): array {
+		return [
+			'region'    => (string) ( $filters['region'] ?? '' ),
+			'organiser' => (string) ( $filters['organiser'] ?? '' ),
+			'length'    => array_values( array_filter( explode( ',', (string) ( $filters['length'] ?? '' ) ) ) ),
+			'date_from' => (string) ( $filters['date_from'] ?? '' ),
+			'date_to'   => (string) ( $filters['date_to'] ?? '' ),
+			'is_free'   => 'true' === ( $filters['is_free'] ?? '' ),
+		];
+	}
+
+	/**
+	 * Set the first state of the `vandrekalender/filters` store from the URL.
+	 * Every block that uses the store calls this, so it has its first state
+	 * whichever of them is on the page.
+	 */
+	public static function seed_filters_state(): void {
+		wp_interactivity_state( 'vandrekalender/filters', self::filters_state( self::filters_from_query() ) );
+	}
+
+	/**
 	 * How many of $total walks the Event Cards block shows after $page steps
 	 * of CARDS_PER_PAGE (?side=N).
 	 *
