@@ -343,9 +343,14 @@ class Vandrekalender_Event_Rest_Api {
 	 * Set the first state of the `vandrekalender/filters` store from the URL.
 	 * Every block that uses the store calls this, so it has its first state
 	 * whichever of them is on the page.
+	 *
+	 * @return array The state that was set.
 	 */
-	public static function seed_filters_state(): void {
-		wp_interactivity_state( 'vandrekalender/filters', self::filters_state( self::filters_from_query() ) );
+	public static function seed_filters_state(): array {
+		$state = self::filters_state( self::filters_from_query() );
+		wp_interactivity_state( 'vandrekalender/filters', $state );
+
+		return $state;
 	}
 
 	/**

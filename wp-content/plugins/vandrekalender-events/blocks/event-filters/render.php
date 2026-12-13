@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-Vandrekalender_Event_Rest_Api::seed_filters_state();
+$vk_state = Vandrekalender_Event_Rest_Api::seed_filters_state();
 
 $vk_past = 'past' === ( $attributes['walks'] ?? 'upcoming' );
 
@@ -84,7 +84,7 @@ $vk_wrapper = get_block_wrapper_attributes(
 		<select class="vk-filters__select" id="vk-filter-region" data-filter="region" data-wp-bind--value="state.region" data-wp-on--change="actions.onChange">
 			<option value=""><?php esc_html_e( 'All regions', 'vandrekalender-events' ); ?></option>
 			<?php foreach ( $vk_regions as $vk_region ) : ?>
-				<option value="<?php echo esc_attr( $vk_region->slug ); ?>"><?php echo esc_html( $vk_region->name ); ?></option>
+				<option value="<?php echo esc_attr( $vk_region->slug ); ?>"<?php selected( $vk_state['region'], $vk_region->slug ); ?>><?php echo esc_html( $vk_region->name ); ?></option>
 			<?php endforeach; ?>
 		</select>
 	</div>
@@ -95,7 +95,7 @@ $vk_wrapper = get_block_wrapper_attributes(
 			<select class="vk-filters__select" id="vk-filter-organiser" data-filter="organiser" data-wp-bind--value="state.organiser" data-wp-on--change="actions.onChange">
 				<option value=""><?php esc_html_e( 'All organisers', 'vandrekalender-events' ); ?></option>
 				<?php foreach ( $vk_organisers as $vk_organiser ) : ?>
-					<option value="<?php echo esc_attr( $vk_organiser->slug ); ?>"><?php echo esc_html( $vk_organiser->name ); ?></option>
+					<option value="<?php echo esc_attr( $vk_organiser->slug ); ?>"<?php selected( $vk_state['organiser'], $vk_organiser->slug ); ?>><?php echo esc_html( $vk_organiser->name ); ?></option>
 				<?php endforeach; ?>
 			</select>
 		</div>
@@ -105,7 +105,7 @@ $vk_wrapper = get_block_wrapper_attributes(
 		<span class="vk-filters__label"><?php esc_html_e( 'Length', 'vandrekalender-events' ); ?></span>
 		<div class="vk-filters__pills" role="group" aria-label="<?php esc_attr_e( 'Length', 'vandrekalender-events' ); ?>">
 			<?php foreach ( $vk_lengths as $vk_slug => $vk_label ) : ?>
-				<button type="button" class="vk-filters__pill" data-filter="length" data-value="<?php echo esc_attr( $vk_slug ); ?>" aria-pressed="false" <?php echo wp_interactivity_data_wp_context( [ 'value' => $vk_slug ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the function. ?> data-wp-bind--aria-pressed="state.lengthPressed" data-wp-on--click="actions.toggleLength">
+				<button type="button" class="vk-filters__pill" data-filter="length" aria-pressed="<?php echo in_array( $vk_slug, $vk_state['length'], true ) ? 'true' : 'false'; ?>" <?php echo wp_interactivity_data_wp_context( [ 'value' => $vk_slug ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the function. ?> data-wp-bind--aria-pressed="state.lengthPressed" data-wp-on--click="actions.toggleLength">
 					<?php echo esc_html( $vk_label ); ?>
 				</button>
 			<?php endforeach; ?>
