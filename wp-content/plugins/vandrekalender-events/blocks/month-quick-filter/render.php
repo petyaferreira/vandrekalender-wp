@@ -31,24 +31,37 @@ $vk_kept    = array_diff_key(
 		'date_to'   => 1,
 	]
 );
+
+$vk_wrapper = get_block_wrapper_attributes(
+	[
+		'class'               => 'vk-months',
+		'data-wp-interactive' => 'vandrekalender/filters',
+	]
+);
 ?>
-<div <?php echo get_block_wrapper_attributes( [ 'class' => 'vk-months', 'data-wp-interactive' => 'vandrekalender/filters' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
+<div <?php echo $vk_wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by get_block_wrapper_attributes(). ?>>
 	<span class="vk-months__heading"><?php esc_html_e( 'Jump to month', 'vandrekalender-events' ); ?></span>
 	<ul class="vk-months__list">
 		<?php
 		foreach ( $vk_months as $vk_month ) :
-			$vk_active = ( $vk_current['date_from'] ?? '' ) === $vk_month['from'] && ( $vk_current['date_to'] ?? '' ) === $vk_month['to'];
-			$vk_args   = $vk_active ? $vk_kept : array_merge(
+			$vk_active  = ( $vk_current['date_from'] ?? '' ) === $vk_month['from'] && ( $vk_current['date_to'] ?? '' ) === $vk_month['to'];
+			$vk_args    = $vk_active ? $vk_kept : array_merge(
 				$vk_kept,
 				[
 					'date_from' => $vk_month['from'],
 					'date_to'   => $vk_month['to'],
 				]
 			);
-			$vk_url    = $vk_args ? add_query_arg( array_map( 'rawurlencode', $vk_args ), $vk_page ) : $vk_page;
+			$vk_context = wp_interactivity_data_wp_context(
+				[
+					'from' => $vk_month['from'],
+					'to'   => $vk_month['to'],
+				]
+			);
+			$vk_url     = $vk_args ? add_query_arg( array_map( 'rawurlencode', $vk_args ), $vk_page ) : $vk_page;
 			?>
 			<li>
-				<a class="vk-months__chip" href="<?php echo esc_url( $vk_url ); ?>"<?php echo $vk_active ? ' aria-current="true"' : ''; ?> <?php echo wp_interactivity_data_wp_context( [ 'from' => $vk_month['from'], 'to' => $vk_month['to'] ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by the function. ?> data-wp-bind--aria-current="state.monthCurrent" data-wp-on--click="actions.selectMonth">
+				<a class="vk-months__chip" href="<?php echo esc_url( $vk_url ); ?>"<?php echo $vk_active ? ' aria-current="true"' : ''; ?> <?php echo $vk_context; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by wp_interactivity_data_wp_context(). ?> data-wp-bind--aria-current="state.monthCurrent" data-wp-on--click="actions.selectMonth">
 					<?php echo esc_html( Vandrekalender_Month_Quick_Filter::label( $vk_month['label_time'] ) ); ?>
 				</a>
 			</li>

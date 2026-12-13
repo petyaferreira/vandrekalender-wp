@@ -70,8 +70,15 @@ $vk_lengths = [
 	'mellem' => __( 'Medium (10–25 km)', 'vandrekalender-events' ),
 	'lang'   => __( 'Long (25+ km)', 'vandrekalender-events' ),
 ];
+
+$vk_wrapper = get_block_wrapper_attributes(
+	[
+		'class'               => 'vk-filters',
+		'data-wp-interactive' => 'vandrekalender/filters',
+	]
+);
 ?>
-<form <?php echo get_block_wrapper_attributes( [ 'class' => 'vk-filters', 'data-wp-interactive' => 'vandrekalender/filters' ] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> data-wp-on--submit="actions.preventSubmit">
+<form <?php echo $vk_wrapper; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by get_block_wrapper_attributes(). ?> data-wp-on--submit="actions.preventSubmit">
 	<div class="vk-filters__field">
 		<label class="vk-filters__label" for="vk-filter-region"><?php esc_html_e( 'Region', 'vandrekalender-events' ); ?></label>
 		<select class="vk-filters__select" id="vk-filter-region" data-filter="region" data-wp-bind--value="state.region" data-wp-on--change="actions.onChange">
