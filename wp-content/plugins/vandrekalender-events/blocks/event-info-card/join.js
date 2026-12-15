@@ -15,7 +15,12 @@
  * the submit directive entirely when nobody is logged in.
  */
 
-import { store, getContext, getElement } from '@wordpress/interactivity';
+import {
+  store,
+  getContext,
+  getElement,
+  withSyncEvent,
+} from '@wordpress/interactivity';
 
 const { state } = store('vandrekalender/event-info-card', {
   state: {
@@ -29,7 +34,7 @@ const { state } = store('vandrekalender/event-info-card', {
      * cancelling. Which one depends on whether the visitor is already on the
      * list, exactly as the no-JS server handler decides it.
      */
-    *submit(event) {
+    submit: withSyncEvent(function* (event) {
       event.preventDefault();
 
       const context = getContext();
@@ -47,7 +52,7 @@ const { state } = store('vandrekalender/event-info-card', {
         attending: true,
         note: state.joinedNote,
       });
-    },
+    }),
     *confirmCancel() {
       const context = getContext();
 
