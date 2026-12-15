@@ -24,7 +24,7 @@ WordPress has no built-in concept of group ownership (every post has exactly one
 | Administrator | Full site management | Site admin only |
 | Event Author (`event_author`, Danish "Turopretter") | `edit_posts`, `publish_posts` on the `event` post type only | Assigned automatically to every new user. Restricted wp-admin: only the Events menu is visible. Called `event_organizer` until [#90](https://github.com/petyaferreira/vandrekalender-wp/issues/90); its users moved over automatically. Not the same as the organisation that runs a walk (the `event_organiser` taxonomy) |
 
-Role management via the Members plugin (as defined in the Sitemap document).
+Roles are registered in code by `Vandrekalender_Roles` (`wp-content/plugins/vandrekalender-events/includes/class-roles.php`), not through a role-management plugin.
 
 ## Login & Registration Methods
 
