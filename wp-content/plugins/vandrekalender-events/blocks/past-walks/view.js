@@ -12,7 +12,7 @@
  * parser rejects the colon in the event name.
  */
 
-import { store, getElement } from '@wordpress/interactivity';
+import { store, getElement, withSyncEvent } from '@wordpress/interactivity';
 
 /**
  * Navigations in flight; the loading style stays on until the last ends.
@@ -47,11 +47,11 @@ const { state, actions } = store('vandrekalender/past-walks', {
     isNavigating: false,
   },
   actions: {
-    *loadMore(event) {
+    loadMore: withSyncEvent(function* (event) {
       event.preventDefault();
       const url = new URL(getElement().ref.href);
       yield* navigate(`${url.pathname}${url.search}`);
-    },
+    }),
     *refresh() {
       yield* navigate(`${window.location.pathname}${window.location.search}`);
     },
