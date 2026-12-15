@@ -18,6 +18,10 @@ import { store, getElement, withSyncEvent } from '@wordpress/interactivity';
  * @param {string} url Path plus query string to navigate to.
  */
 function* navigate(url) {
+  // Like Event Cards: "Vis flere" is ignored while its own navigation runs.
+  if (state.navigating) {
+    return;
+  }
   state.navigating = true;
   try {
     const { actions } = yield import('@wordpress/interactivity-router');
