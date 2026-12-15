@@ -53,6 +53,7 @@ tests/                          ← PHPUnit without WordPress (docs/contributing
 └── Scrapers/                   ← one test per scraper (DVL, Mammut, Opdag Verden, Sportstiming so far)
 
 .github/workflows/
+├── check-slider.yml            ← daily check that the sliders start on production
 ├── ci.yml                      ← Validate on every push/PR; staging deploy on main after Validate
 └── deploy-to-nordicway.yml     ← reusable deploy workflow
 ```
