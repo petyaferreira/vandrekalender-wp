@@ -13,7 +13,7 @@ Plain JavaScript (`viewScript`) is only for self-contained widgets that share no
 
 Blocks talk to each other through a shared Interactivity API store, not custom DOM events (`document.dispatchEvent( new CustomEvent( 'vk:…' ) )`) and not by writing the URL with `history.replaceState` before the router navigates. The router changes the URL itself.
 
-Event Filters and Month Quick Filter now use the shared `vandrekalender/filters` store (step 1 of [#203](https://github.com/petyaferreira/vandrekalender-wp/issues/203)). Known exceptions until reworked: the results blocks (Event Cards, Event Calendar, Event Map, Past Walks, `[vk_filtered_count]`), which still listen for the store's `vk:filters-change` event until steps 2 and 3 of #203; the event page pair Event Info Card and Event Route Map, which talk through `vk:route-change`; and Tabs, whose `vk:tab-shown` tells an Event Map inside a tab to re-measure itself. When one is reworked, it moves to a shared store.
+Event Filters and Month Quick Filter now use the shared `vandrekalender/filters` store (step 1 of [#203](https://github.com/petyaferreira/vandrekalender-wp/issues/203)). Known exceptions until reworked: Event Map and `[vk_filtered_count]`, which still listen for the store's `vk:filters-change` event until step 3 of #203 (step 2 moved Event Cards, Event Calendar and Past Walks to the store's single router navigation); the event page pair Event Info Card and Event Route Map, which talk through `vk:route-change`; and Tabs, whose `vk:tab-shown` tells an Event Map inside a tab to re-measure itself. When one is reworked, it moves to a shared store.
 
 ## Why
 
