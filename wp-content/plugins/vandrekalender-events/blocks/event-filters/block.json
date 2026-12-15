@@ -7,7 +7,7 @@
     "description": "Filter controls for the event calendar, cards and map (Upcoming) or the Past Walks list (Past).",
     "textdomain": "vandrekalender-events",
     "editorScript": "file:./index.js",
-    "viewScript": "file:./view.js",
+    "viewScriptModule": "file:./view.js",
     "style": "file:./style-index.css",
     "render": "file:./render.php",
     "attributes": {
@@ -19,6 +19,7 @@
     },
     "supports": {
         "html": false,
-        "align": ["wide", "full"]
+        "align": ["wide", "full"],
+        "interactivity": true
     }
 }

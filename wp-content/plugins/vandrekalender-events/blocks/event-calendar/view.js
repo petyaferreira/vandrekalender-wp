@@ -15,17 +15,7 @@
  */
 
 import { store, getElement } from '@wordpress/interactivity';
-
-// The filter params the `vk:filters-change` event carries, as in the Event
-// Filters and Month Quick Filter blocks.
-const FILTER_KEYS = [
-  'region',
-  'organiser',
-  'length',
-  'date_from',
-  'date_to',
-  'is_free',
-];
+import { actions as filterActions } from '../event-filters/store.js';
 
 /**
  * Whether a date range covers exactly one calendar month.
@@ -44,22 +34,6 @@ function isWholeMonth(from, to) {
   // Day 0 of the next month is the last day of this one.
   const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
   return to === `${match[1]}-${match[2]}-${String(lastDay).padStart(2, '0')}`;
-}
-
-/**
- * The filters in a query string, keyed by REST param name.
- *
- * @param {URLSearchParams} params The URL's params.
- * @return {Object} Filter values.
- */
-function filtersFrom(params) {
-  const filters = {};
-  FILTER_KEYS.forEach(key => {
-    if (params.get(key)) {
-      filters[key] = params.get(key);
-    }
-  });
-  return filters;
 }
 
 /**
@@ -102,24 +76,19 @@ const { state, actions } = store('vandrekalender/event-calendar', {
 
       // A date range of exactly one month is a month picked with the Month
       // Quick Filter (or typed as such). Keeping it would leave every other
-      // month empty, so leaving the month drops the range, and the other
-      // blocks (cards, filter inputs, month chips) follow through the usual
-      // event. `refresh()` then navigates to this URL, so no second
-      // navigation here.
+      // month empty, so leaving the month drops the range through the
+      // filters store, which writes the URL (with this month) and tells the
+      // other blocks (cards, filter inputs, month chips). `refresh()` then
+      // navigates to this URL, so no second navigation here.
       if (
         isWholeMonth(
           url.searchParams.get('date_from'),
           url.searchParams.get('date_to')
         )
       ) {
-        url.searchParams.delete('date_from');
-        url.searchParams.delete('date_to');
-        url.searchParams.delete('side');
-        window.history.replaceState({}, '', `${url.pathname}${url.search}`);
-        document.dispatchEvent(
-          new CustomEvent('vk:filters-change', {
-            detail: filtersFrom(url.searchParams),
-          })
+        filterActions.setFilters(
+          { date_from: '', date_to: '' },
+          { maaned: month }
         );
         return;
       }

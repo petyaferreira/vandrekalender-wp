@@ -300,7 +300,7 @@ class Vandrekalender_Event_Rest_Api {
 	/**
 	 * Read the recognised filter params from the current URL query string.
 	 *
-	 * Filter state lives in the URL (see event-filters/view.js). Used by
+	 * Filter state lives in the URL (see event-filters/store.js). Used by
 	 * server renders — the Filtered Events Count block and shortcode — so the
 	 * number is correct on first paint before the view script takes over.
 	 *
@@ -318,6 +318,39 @@ class Vandrekalender_Event_Rest_Api {
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		return $filters;
+	}
+
+	/**
+	 * The first state of the `vandrekalender/filters` Interactivity store,
+	 * from the filters in the URL: every key present, `length` a list,
+	 * `is_free` a boolean.
+	 *
+	 * @param array $filters Filters keyed by REST param name, as from filters_from_query().
+	 * @return array State for wp_interactivity_state().
+	 */
+	public static function filters_state( array $filters ): array {
+		return [
+			'region'    => (string) ( $filters['region'] ?? '' ),
+			'organiser' => (string) ( $filters['organiser'] ?? '' ),
+			'length'    => array_values( array_filter( explode( ',', (string) ( $filters['length'] ?? '' ) ) ) ),
+			'date_from' => (string) ( $filters['date_from'] ?? '' ),
+			'date_to'   => (string) ( $filters['date_to'] ?? '' ),
+			'is_free'   => 'true' === ( $filters['is_free'] ?? '' ),
+		];
+	}
+
+	/**
+	 * Set the first state of the `vandrekalender/filters` store from the URL.
+	 * Every block that uses the store calls this, so it has its first state
+	 * whichever of them is on the page.
+	 *
+	 * @return array The state that was set.
+	 */
+	public static function seed_filters_state(): array {
+		$state = self::filters_state( self::filters_from_query() );
+		wp_interactivity_state( 'vandrekalender/filters', $state );
+
+		return $state;
 	}
 
 	/**

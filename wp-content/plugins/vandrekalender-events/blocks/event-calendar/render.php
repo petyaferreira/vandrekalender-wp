@@ -17,6 +17,10 @@
 
 defined( 'ABSPATH' ) || exit;
 
+// First state of the shared filters store, which the month arrows use to drop
+// a one-month date range (view.js).
+Vandrekalender_Event_Rest_Api::seed_filters_state();
+
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only view params.
 $vk_month_param = isset( $_GET['maaned'] ) ? sanitize_text_field( wp_unslash( $_GET['maaned'] ) ) : '';
 $vk_day_param   = isset( $_GET['dag'] ) ? sanitize_text_field( wp_unslash( $_GET['dag'] ) ) : '';
