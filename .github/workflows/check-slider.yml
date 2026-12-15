@@ -1,0 +1,29 @@
+name: Check slider on production
+
+# A WordPress update can stop the sliders without any change in this repo
+# (#397), and CI has no WordPress, so this looks at the live front page.
+# GitHub emails when a scheduled run fails.
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-slider:
+    name: Slider starts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check the front page
+        run: node check-slider.mjs https://allevandreture.dk/
