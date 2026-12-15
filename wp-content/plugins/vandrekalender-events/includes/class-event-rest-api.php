@@ -300,7 +300,7 @@ class Vandrekalender_Event_Rest_Api {
 	/**
 	 * Read the recognised filter params from the current URL query string.
 	 *
-	 * Filter state lives in the URL (see event-filters/view.js). Used by
+	 * Filter state lives in the URL (see event-filters/store.js). Used by
 	 * server renders — the Filtered Events Count block and shortcode — so the
 	 * number is correct on first paint before the view script takes over.
 	 *
