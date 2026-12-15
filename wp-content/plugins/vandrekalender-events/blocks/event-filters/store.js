@@ -10,7 +10,7 @@
  * are declared here.
  */
 
-import { store, getContext } from '@wordpress/interactivity';
+import { store, getContext, withSyncEvent } from '@wordpress/interactivity';
 
 const TEXT_KEYS = ['region', 'organiser', 'date_from', 'date_to'];
 
@@ -94,9 +94,9 @@ const { state, actions } = store('vandrekalender/filters', {
       });
     },
     // Avoid full-page submits if the form is ever wrapped in a submit context.
-    preventSubmit(event) {
+    preventSubmit: withSyncEvent(event => {
       event.preventDefault();
-    },
+    }),
     toggleLength() {
       const { value } = getContext();
       actions.setFilters({
@@ -117,7 +117,9 @@ const { state, actions } = store('vandrekalender/filters', {
     },
     // A Month Quick Filter chip: its month, or no dates when it is the
     // active one. Modified clicks keep the link's own behaviour.
-    selectMonth(event) {
+    // `withSyncEvent` because WordPress runs actions that need
+    // `preventDefault()` asynchronously without it.
+    selectMonth: withSyncEvent(event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey) {
         return;
       }
@@ -128,7 +130,7 @@ const { state, actions } = store('vandrekalender/filters', {
         date_from: active ? '' : from,
         date_to: active ? '' : to,
       });
-    },
+    }),
   },
 });
 
