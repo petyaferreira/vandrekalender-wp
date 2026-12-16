@@ -1,0 +1,11 @@
+# Used by ./site-test.sh on top of docker-compose.yml: uploads go into volumes
+# that are deleted afterwards, not into this checkout's wp-content/uploads.
+services:
+  wordpress:
+    volumes:
+      - uploads:/var/www/html/wp-content/uploads
+      - uploads-webpc:/var/www/html/wp-content/uploads-webpc
+
+volumes:
+  uploads:
+  uploads-webpc:

@@ -1,0 +1,65 @@
+name: Site test
+
+# Starts a new WordPress with this theme, plugin and the Composer plugins, and
+# checks it in a real browser: ./site-test.sh, see docs/contributing/site-test.md.
+#
+# On every pull request, Dependabot's included, so an update that breaks the
+# site is red before it is merged. Weekly on main with the newest WordPress,
+# because WordPress can break something when nothing changed here. GitHub emails
+# when a scheduled run fails. Needs no secrets.
+
+on:
+  pull_request:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site-test:
+    name: Site test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      # PHP 8.4, the version Nordicway and local Docker run (decision 0011).
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+          cache-dependency-path: '**/package-lock.json'
+
+      - name: Install and build
+        run: ./update.sh
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Site test
+        run: ./site-test.sh
+
+      # Screenshots and a step by step trace of each failed test.
+      - name: Keep the report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-test-report
+          path: playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore

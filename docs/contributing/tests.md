@@ -30,7 +30,7 @@ Code that needs a real database (`upsert_event()`, unpublishing, GPX sideloading
 
 A PR that changes PHP logic which can run on the stand-ins (input in, value out: parsing, mappings, building query args) adds or extends a test for it in the same PR. Write the test first or alongside, and break the code once on purpose to see it go red.
 
-Not covered yet, so no test is required: code that needs a database (see above), templates (`render.php`) and front-end JS. The PR description says how those were tested instead ([pull-requests.md](pull-requests.md#before-opening-a-pr)).
+Not covered yet, so no test is required: code that needs a database (see above), templates (`render.php`) and front-end JS. The [site test](site-test.md) opens those in a real browser; a new block is added there. The PR description says how those were tested instead ([pull-requests.md](pull-requests.md#before-opening-a-pr)).
 
 Moving the PR to a higher [risk category](pull-requests.md#risk-categories) because it touches `tests/` is not a reason to skip the test: the category only decides who merges. If the test really cannot be written now, file an issue ([tasks-and-issues.md](tasks-and-issues.md)) instead of only mentioning it in the PR.
 

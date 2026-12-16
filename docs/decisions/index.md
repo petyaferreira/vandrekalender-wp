@@ -31,7 +31,8 @@ Decisions already taken, so nobody proposes the opposite again without knowing w
 | [0025](0025-rank-math-page-list-via-watcher.md) | Rank Math Analytics' page list is kept current by calling Rank Math's own Watcher for every saved event and organiser page | 9 Dec 2026 |
 | [0026](0026-no-rank-math-score.md) | We do not chase the Rank Math score; walk titles and descriptions come from our own data | 7 Dec 2026 |
 | [0027](0027-keep-dvl-walks-abroad.md) | Walks abroad that DVL lists stay in the calendar; other scrapers still skip events abroad | 15 Dec 2026 |
-| [0028](0028-daily-slider-check-on-production.md) | A daily browser check on production watches the sliders, with a script of our own and no browser test library | 15 Dec 2026 |
+| [0028](0028-daily-slider-check-on-production.md) | A daily browser check on production watches the sliders, with a script of our own | 15 Dec 2026 |
+| [0029](0029-site-test-in-a-throwaway-wordpress.md) | A site test checks every PR in a throwaway WordPress with Playwright, outside `./validate.sh` | 16 Dec 2026 |
 
 ## Format
 

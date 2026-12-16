@@ -39,3 +39,7 @@ node_modules/
 
 # WP plugin test sandbox (disposable, not part of the project)
 wp-sandbox/
+
+# Site test (./site-test.sh)
+/playwright-report/
+/test-results/
