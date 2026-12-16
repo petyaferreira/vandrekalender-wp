@@ -139,13 +139,17 @@ function sanitize_title( string $title ): string {
 	return trim( (string) preg_replace( '/[^a-z0-9-]/', '', $slug ), '-' );
 }
 
+$GLOBALS['vandrekalender_test_get_posts_args'] = [];
+
 /**
- * Post query on an empty database: no posts match.
+ * Post query on an empty database: no posts match. The arguments are recorded
+ * in $GLOBALS['vandrekalender_test_get_posts_args'] for tests that check the query.
  *
  * @param array $args Query arguments.
  * @return array
  */
-function get_posts( array $args = [] ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- same signature as WordPress.
+function get_posts( array $args = [] ): array {
+	$GLOBALS['vandrekalender_test_get_posts_args'][] = $args;
 	return [];
 }
 

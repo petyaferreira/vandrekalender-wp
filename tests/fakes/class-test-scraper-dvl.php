@@ -64,4 +64,23 @@ class Test_Scraper_DVL extends Vandrekalender_Scraper_DVL {
 	public function seen_urls(): array {
 		return array_keys( $this->seen_source_urls );
 	}
+
+	/**
+	 * Mark a URL as listed, as parse() does for each tour.
+	 *
+	 * @param string $url Source URL.
+	 * @return void
+	 */
+	public function mark_seen_for_test( string $url ): void {
+		$this->mark_source_url_seen( $url );
+	}
+
+	/**
+	 * Run the removal sweep.
+	 *
+	 * @return void
+	 */
+	public function sweep_for_test(): void {
+		$this->unpublish_stale_events();
+	}
 }
