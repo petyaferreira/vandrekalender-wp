@@ -499,6 +499,10 @@ footer.wp-block-template-part nav.wp-block-navigation {
   margin-inline: auto;
 
   @media (min-width: 782px) {
-    max-width: clamp(260px, (100dvh - 630px) * 520 / 244, 520px);
+    max-width: clamp(
+      260px,
+      (100dvh - 630px - var(--wp-admin--admin-bar--height, 0px)) * 520 / 244,
+      520px
+    );
   }
 }
