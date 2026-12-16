@@ -8,6 +8,8 @@ Never push to `main`, never force push. Every PR goes through the [review loop](
 
 Before Petya tests or merges a PR, including one you only check out or explain, do its "not done" steps that need no input from her on the PR branch ([leftover steps](docs/contributing/pull-requests.md#review-loop)).
 
+Found a real problem outside the current task? File the issue yourself, with `agent-ready` when it qualifies (the daily agent never adds that label), and tell Petya the number. Never ask her first ([rules](docs/contributing/tasks-and-issues.md)).
+
 This file is a map, not the docs. Open the page the task needs:
 
 - Work starts from a GitHub issue; the board decides what is next: [docs/contributing/tasks-and-issues.md](docs/contributing/tasks-and-issues.md)
