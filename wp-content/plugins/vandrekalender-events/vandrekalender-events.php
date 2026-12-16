@@ -656,6 +656,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				if ( $same_day ) {
 					// Drafted by the removal sweep on the walk's own day (#350).
 					if ( 0.0 !== (float) $days_after ) {
+						WP_CLI::log( sprintf( 'Skipped %d: not drafted on its own day (event_date %s, modified %s)', $post_id, $event_date, $modified_date ) );
 						++$skipped_cancelled;
 						continue;
 					}
@@ -703,7 +704,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 
 			WP_CLI::success(
 				sprintf(
-					'%d events %s, %d skipped (cancelled), %d skipped (claimed).',
+					'%d events %s, %d skipped (not matching), %d skipped (claimed).',
 					$restored,
 					$dry_run ? 'would be restored' : 'restored',
 					$skipped_cancelled,
