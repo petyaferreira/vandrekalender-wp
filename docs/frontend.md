@@ -32,7 +32,7 @@ Every new block and pattern goes in the project category **Alle Vandreture** (sl
 
 ## Accessibility conventions
 
-**Tap targets: every standalone interactive control is at least 44px tall** (nav links, buttons, tabs, icon buttons, form inputs, standalone links). WCAG 2.2 AA only requires 24×24, but 44px is the house standard. Use `min-height: 44px` on the clickable element itself (with `display: inline-flex; align-items: center` for text links) rather than em-based padding — min-height holds at any font size. Links inside running text (paragraphs) are exempt per WCAG and must NOT get a min-height. Existing examples: `.header-login-button a` and the navigation rules in the theme's `screen.scss`, `__navigation-item` in the tabs block, `__nav` in the event-calendar block.
+**Tap targets: every standalone interactive control is at least 44px tall** (nav links, buttons, tabs, icon buttons, form inputs, standalone links). WCAG 2.2 AA only requires 24×24, but 44px is the house standard. Use `min-height: 44px` on the clickable element itself (with `display: inline-flex; align-items: center` for text links) rather than em-based padding — min-height holds at any font size. One exception: the footer menu links are 34px with a mouse (`pointer: fine`) and 44px on touch screens, because 44px left too much space between them (Petya, #404). Links inside running text (paragraphs) are exempt per WCAG and must NOT get a min-height. Existing examples: `.header-login-button a` and the navigation rules in the theme's `screen.scss`, `__navigation-item` in the tabs block, `__nav` in the event-calendar block.
 
 ---
 

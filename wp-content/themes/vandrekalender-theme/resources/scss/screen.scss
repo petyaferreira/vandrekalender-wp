@@ -439,8 +439,30 @@ body {
   outline-offset: 2px;
 }
 
-// Footer menu in two columns where the footer's own columns sit side by side,
-// so the footer is two links shorter. Below 782px everything stacks.
+// Footer menu. The links are 44px tall, which leaves 10px of air above the
+// first one; the menu moves up by that much, so its text sits as far below the
+// title as the email does in the next column.
+footer.wp-block-template-part nav.wp-block-navigation {
+  --vk-footer-link-height: 44px;
+
+  margin-block-start: calc(
+    var(--wp--preset--spacing--regular) -
+      (var(--vk-footer-link-height) - 1.5rem) / 2
+  );
+
+  .wp-block-navigation-item__content {
+    min-height: var(--vk-footer-link-height);
+  }
+
+  // With a mouse the links sit closer together. Touch screens of any size keep
+  // the 44px tap target.
+  @media (pointer: fine) {
+    --vk-footer-link-height: 34px;
+  }
+}
+
+// Two columns of links where the footer's own columns sit side by side. Below
+// 782px everything stacks.
 @media (min-width: 782px) {
   footer.wp-block-template-part .wp-block-navigation__container {
     display: grid;
