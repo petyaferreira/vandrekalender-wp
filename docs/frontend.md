@@ -102,7 +102,7 @@ All page templates share one skeleton — header part → `<main>` → footer pa
 | `single-organiser.html` | An organiser's page: breadcrumbs ("Kalender / Arrangører / Name", see `Vandrekalender_Breadcrumbs`), the post content and Organiser List ("Andre arrangører"). The page itself is built from the `organiser-*` section patterns, see [Organiser Page](#organiser-page). |
 | `archive-organiser.html` | The organiser overview `/arrangoerer/`: breadcrumbs ("Kalender / Arrangører"), heading and intro, and Organiser List with every organiser. The browser title is the post type's archives label "Arrangører" (`Organiser::filter_archive_title()`), not the admin's "Arrangørsider". |
 | `taxonomy.html` | Region (`/region/<slug>/`) and length (`/laengde/<slug>/`) pages, with breadcrumbs ("Kalender / Region"). |
-| `404.html` | An address that does not exist, and an archived walk (410). Only the `not-found.php` pattern: a template cannot run PHP, and the pattern inlines the drawing `assets/img/not-found.svg` and builds the links. |
+| `404.html` | An address that does not exist, and an archived walk (410). Only the `not-found.php` pattern: a template cannot run PHP, and the pattern inlines the drawing `assets/img/not-found.svg` and builds the links. It fits a 1440 × 780 window without scrolling (#404): the drawing shrinks on short windows, and on tall ones the footer stays at the bottom. The `630px` in `screen.scss` is the height of everything but the drawing; change it when the header, text or footer changes height. |
 | `search.html` | Search results (`/?s=…`): title and excerpt of each hit, or a message and a button to the calendar (the `search-no-results.php` pattern) when there are none. |
 | `index.html` | Archive fallback. |
 
