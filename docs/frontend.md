@@ -32,7 +32,7 @@ Every new block and pattern goes in the project category **Alle Vandreture** (sl
 
 ## Accessibility conventions
 
-**Tap targets: every standalone interactive control is at least 44px tall** (nav links, buttons, tabs, icon buttons, form inputs, standalone links). WCAG 2.2 AA only requires 24×24, but 44px is the house standard. Use `min-height: 44px` on the clickable element itself (with `display: inline-flex; align-items: center` for text links) rather than em-based padding — min-height holds at any font size. Links inside running text (paragraphs) are exempt per WCAG and must NOT get a min-height. Existing examples: `.header-login-button a` and the navigation rules in the theme's `screen.scss`, `__navigation-item` in the tabs block, `__nav` in the event-calendar block.
+**Tap targets: every standalone interactive control is at least 44px tall** (nav links, buttons, tabs, icon buttons, form inputs, standalone links). WCAG 2.2 AA only requires 24×24, but 44px is the house standard. Use `min-height: 44px` on the clickable element itself (with `display: inline-flex; align-items: center` for text links) rather than em-based padding — min-height holds at any font size. One exception: the footer menu links are 34px with a mouse (`pointer: fine`) and 44px on touch screens, because 44px left too much space between them (Petya, #404). Links inside running text (paragraphs) are exempt per WCAG and must NOT get a min-height. Existing examples: `.header-login-button a` and the navigation rules in the theme's `screen.scss`, `__navigation-item` in the tabs block, `__nav` in the event-calendar block.
 
 ---
 
@@ -102,7 +102,7 @@ All page templates share one skeleton — header part → `<main>` → footer pa
 | `single-organiser.html` | An organiser's page: breadcrumbs ("Kalender / Arrangører / Name", see `Vandrekalender_Breadcrumbs`), the post content and Organiser List ("Andre arrangører"). The page itself is built from the `organiser-*` section patterns, see [Organiser Page](#organiser-page). |
 | `archive-organiser.html` | The organiser overview `/arrangoerer/`: breadcrumbs ("Kalender / Arrangører"), heading and intro, and Organiser List with every organiser. The browser title is the post type's archives label "Arrangører" (`Organiser::filter_archive_title()`), not the admin's "Arrangørsider". |
 | `taxonomy.html` | Region (`/region/<slug>/`) and length (`/laengde/<slug>/`) pages, with breadcrumbs ("Kalender / Region"). |
-| `404.html` | An address that does not exist, and an archived walk (410). Only the `not-found.php` pattern: a template cannot run PHP, and the pattern inlines the drawing `assets/img/not-found.svg` and builds the links. |
+| `404.html` | An address that does not exist, and an archived walk (410). Only the `not-found.php` pattern: a template cannot run PHP, and the pattern inlines the drawing `assets/img/not-found.svg` and builds the links. It fits a 1440 × 780 window without scrolling (#404): the drawing shrinks on short windows, and on tall ones the footer stays at the bottom. The `630px` in `screen.scss` is the height of everything but the drawing; change it when the header, text or footer changes height. |
 | `search.html` | Search results (`/?s=…`): title and excerpt of each hit, or a message and a button to the calendar (the `search-no-results.php` pattern) when there are none. |
 | `index.html` | Archive fallback. |
 

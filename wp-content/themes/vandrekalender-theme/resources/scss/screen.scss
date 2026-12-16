@@ -439,12 +439,70 @@ body {
   outline-offset: 2px;
 }
 
-// 404 page (the not-found pattern): the inlined drawing follows the column's
-// width on phones.
+// Footer menu. The links are 44px tall, which leaves 10px of air above the
+// first one; the menu moves up by that much, so its text sits as far below the
+// title as the email does in the next column.
+footer.wp-block-template-part nav.wp-block-navigation {
+  --vk-footer-link-height: 44px;
+
+  margin-block-start: calc(
+    var(--wp--preset--spacing--regular) -
+      (var(--vk-footer-link-height) - 1.5rem) / 2
+  );
+
+  .wp-block-navigation-item__content {
+    min-height: var(--vk-footer-link-height);
+  }
+
+  // With a mouse the links sit closer together. Touch screens of any size keep
+  // the 44px tap target.
+  @media (pointer: fine) {
+    --vk-footer-link-height: 34px;
+  }
+}
+
+// Two columns of links where the footer's own columns sit side by side. Below
+// 782px everything stacks.
+@media (min-width: 782px) {
+  footer.wp-block-template-part .wp-block-navigation__container {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    column-gap: var(--wp--preset--spacing--extra-large);
+  }
+}
+
+// 404 page (404.html): at least as tall as the window, with the footer at the
+// bottom and the message centred in what is left.
+.error404 .wp-site-blocks {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - var(--wp-admin--admin-bar--height, 0px));
+
+  > * {
+    margin-block: 0;
+  }
+
+  > main {
+    margin-block: auto;
+  }
+}
+
+// The drawing follows the column's width on phones. On wider screens it gives
+// up height on short windows, so the footer fits without scrolling: 630px is
+// the rest of the page (header, text and footer), 520 / 244 the drawing's
+// shape.
 .vk-not-found__drawing svg {
   display: block;
   width: 100%;
   max-width: 520px;
   height: auto;
   margin-inline: auto;
+
+  @media (min-width: 782px) {
+    max-width: clamp(
+      260px,
+      (100dvh - 630px - var(--wp-admin--admin-bar--height, 0px)) * 520 / 244,
+      520px
+    );
+  }
 }
