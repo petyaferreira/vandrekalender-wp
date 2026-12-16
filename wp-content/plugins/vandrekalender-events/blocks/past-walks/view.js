@@ -4,20 +4,13 @@
  * The list is server-rendered (see render.php); this module only re-renders
  * it through `@wordpress/interactivity-router`, as Event Cards does. "Vis
  * flere ture" is a link to ?side=N+1: with JavaScript it navigates in place
- * instead of loading a new page. A `vk:filters-change` event from the Event
- * Filters block re-navigates to the URL the filters just wrote (which has no
- * `side`, so the list starts again at the first PER_PAGE walks).
- *
- * The filters listener is attached in `callbacks.init`, because the directive
- * parser rejects the colon in the event name.
+ * instead of loading a new page. A filter change needs nothing here: the
+ * filters store navigates the router once (to a URL without `side`, so the
+ * list starts again at the first PER_PAGE walks) and the router swaps this
+ * block's router region too.
  */
 
 import { store, getElement, withSyncEvent } from '@wordpress/interactivity';
-
-/**
- * Navigations in flight; the loading style stays on until the last ends.
- */
-let pending = 0;
 
 /**
  * Fetch and morph a URL's router region into the page.
@@ -25,26 +18,32 @@ let pending = 0;
  * @param {string} url Path plus query string to navigate to.
  */
 function* navigate(url) {
-  pending += 1;
-  state.isNavigating = true;
+  // Like Event Cards: "Vis flere" is ignored while its own navigation runs.
+  if (state.navigating) {
+    return;
+  }
+  state.navigating = true;
   try {
     const { actions } = yield import('@wordpress/interactivity-router');
-    // force: always fetch. The router module loads on the first navigation,
-    // after the Event Filters block has already written the new filters
-    // into the URL, and caches the page on screen under that URL: without
-    // force it would "navigate" to that stale copy and change nothing. A
-    // newer navigation makes the router drop an older one, so every filter
-    // change is followed, never skipped.
+    // force: always fetch, never replay a page the router cached under this
+    // URL. A newer navigation makes the router drop an older one.
     yield actions.navigate(url, { force: true });
   } finally {
-    pending -= 1;
-    state.isNavigating = pending > 0;
+    state.navigating = false;
   }
 }
 
-const { state, actions } = store('vandrekalender/past-walks', {
+const { state } = store('vandrekalender/past-walks', {
   state: {
-    isNavigating: false,
+    navigating: false,
+    // Own navigation or a filter change (the filters store navigates once for
+    // all result blocks). Used by the loading style.
+    get isNavigating() {
+      return (
+        state.navigating ||
+        Boolean(store('vandrekalender/filters').state?.isNavigating)
+      );
+    },
   },
   actions: {
     loadMore: withSyncEvent(function* (event) {
@@ -52,16 +51,5 @@ const { state, actions } = store('vandrekalender/past-walks', {
       const url = new URL(getElement().ref.href);
       yield* navigate(`${url.pathname}${url.search}`);
     }),
-    *refresh() {
-      yield* navigate(`${window.location.pathname}${window.location.search}`);
-    },
-  },
-  callbacks: {
-    init() {
-      const onFiltersChange = () => actions.refresh();
-      document.addEventListener('vk:filters-change', onFiltersChange);
-      return () =>
-        document.removeEventListener('vk:filters-change', onFiltersChange);
-    },
   },
 });

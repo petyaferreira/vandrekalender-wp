@@ -4,14 +4,10 @@
  * The month grid and the selected day's events are fully server-rendered (see
  * render.php). This module only triggers re-renders through
  * `@wordpress/interactivity-router`: month navigation writes the `maaned` URL
- * param, clicking a day toggles the `dag` param, and a `vk:filters-change`
- * event from the Event Filters block re-navigates with the new filters. The
- * router fetches the page and swaps this block's router region, so the
- * calendar markup lives in one place — render.php.
- *
- * The filters listener is attached in `callbacks.init` rather than a
- * `data-wp-on-document--` directive because the directive parser rejects the
- * colon in the event name.
+ * param and clicking a day toggles the `dag` param. A filter change needs
+ * nothing here: the filters store navigates the router once and the router
+ * swaps this block's router region too, so the calendar markup lives in one
+ * place — render.php.
  */
 
 import { store, getElement } from '@wordpress/interactivity';
@@ -42,26 +38,34 @@ function isWholeMonth(from, to) {
  * @param {string} url Path plus query string to navigate to.
  */
 function* navigate(url) {
-  if (state.isNavigating) {
+  if (state.navigating) {
     return;
   }
-  state.isNavigating = true;
+  state.navigating = true;
   try {
     const { actions } = yield import('@wordpress/interactivity-router');
-    // `force` skips the router's page cache. The filters block rewrites the
-    // URL (history.replaceState) before it dispatches, so if the router module
+    // `force` skips the router's page cache. The filters store rewrites the
+    // URL (history.replaceState) before it navigates, so if the router module
     // happens to initialise after that — it is imported lazily, on the first
     // navigation — it caches the current, unfiltered DOM under the new URL and
     // a plain navigate would replay that stale page instead of fetching.
     yield actions.navigate(url, { force: true });
   } finally {
-    state.isNavigating = false;
+    state.navigating = false;
   }
 }
 
-const { state, actions } = store('vandrekalender/event-calendar', {
+const { state } = store('vandrekalender/event-calendar', {
   state: {
-    isNavigating: false,
+    navigating: false,
+    // Own navigation or a filter change (the filters store navigates once for
+    // all result blocks). Used by the loading style and the disabled buttons.
+    get isNavigating() {
+      return (
+        state.navigating ||
+        Boolean(store('vandrekalender/filters').state?.isNavigating)
+      );
+    },
   },
   actions: {
     // The clicked button carries its payload in a plain data attribute (not
@@ -77,16 +81,15 @@ const { state, actions } = store('vandrekalender/event-calendar', {
       // A date range of exactly one month is a month picked with the Month
       // Quick Filter (or typed as such). Keeping it would leave every other
       // month empty, so leaving the month drops the range through the
-      // filters store, which writes the URL (with this month) and tells the
-      // other blocks (cards, filter inputs, month chips). `refresh()` then
-      // navigates to this URL, so no second navigation here.
+      // filters store, which writes the URL (with this month) and navigates
+      // once, so every block follows (cards, filter inputs, month chips).
       if (
         isWholeMonth(
           url.searchParams.get('date_from'),
           url.searchParams.get('date_to')
         )
       ) {
-        filterActions.setFilters(
+        yield filterActions.setFilters(
           { date_from: '', date_to: '' },
           { maaned: month }
         );
@@ -104,22 +107,6 @@ const { state, actions } = store('vandrekalender/event-calendar', {
         url.searchParams.set('dag', day);
       }
       yield* navigate(`${url.pathname}${url.search}`);
-    },
-    *refresh() {
-      // The filters block writes the new filter state into the URL (dropping
-      // `maaned` and `dag`) before dispatching, so this resets the calendar
-      // to the current month — deliberately the same URL the Event Cards
-      // block navigates to, so the two concurrent navigations cannot land on
-      // different pages.
-      yield* navigate(`${window.location.pathname}${window.location.search}`);
-    },
-  },
-  callbacks: {
-    init() {
-      const onFiltersChange = () => actions.refresh();
-      document.addEventListener('vk:filters-change', onFiltersChange);
-      return () =>
-        document.removeEventListener('vk:filters-change', onFiltersChange);
     },
   },
 });
