@@ -438,3 +438,13 @@ body {
   outline: 1.5px solid var(--wp--preset--color--fern);
   outline-offset: 2px;
 }
+
+// 404 page (the not-found pattern): the inlined drawing follows the column's
+// width on phones.
+.vk-not-found__drawing svg {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  margin-inline: auto;
+}
