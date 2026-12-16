@@ -416,6 +416,7 @@ One key serves all three of our environments.
 
 - `ci.yml` — on every push and pull request, the Validate job runs `./validate.sh` (PHPCS, Prettier, unit tests, theme + plugin build). On push to `main` (or a manual run) it also calls the reusable deploy workflow targeting staging, but only after Validate passes (`needs: validate`).
 - `deploy-to-nordicway.yml` — reusable workflow: builds assets, rsyncs, SCPs to Nordicway
+- `site-test.yml` — on every pull request and every Monday: checks a temporary WordPress in a real browser ([site-test.md](contributing/site-test.md)). Needs no secrets and deploys nothing; the staging deploy does not wait for it.
 - `check-slider.yml` — daily (and by hand): opens the production front page in headless Chrome with `check-slider.mjs` and fails when a slider does not start or the marquee stands still, for example after a WordPress update. GitHub emails about a failed run. By hand against any site: `node check-slider.mjs http://localhost:8080/`
 
 ### Deploy Steps

@@ -50,9 +50,11 @@ tests/                          ← PHPUnit without WordPress (docs/contributing
 ├── wp-stubs.php                ← stand-ins for the WordPress functions the tests reach
 ├── fakes/                      ← fake geocoder, scrapers that read fixtures
 ├── fixtures/                   ← saved copies of source sites
+├── site/                       ← browser checks for ./site-test.sh
 └── Scrapers/                   ← one test per scraper (DVL, Mammut, Opdag Verden, Sportstiming so far)
 
 .github/workflows/
+├── site-test.yml               ← every PR and weekly: a temporary WordPress checked in a browser (docs/contributing/site-test.md)
 ├── check-slider.yml            ← daily check that the sliders start on production
 ├── ci.yml                      ← Validate on every push/PR; staging deploy on main after Validate
 └── deploy-to-nordicway.yml     ← reusable deploy workflow
