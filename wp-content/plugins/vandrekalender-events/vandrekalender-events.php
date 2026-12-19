@@ -600,13 +600,19 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
  * is on or after its own post_modified date was drafted for a different
  * reason (cancelled at the source, via unpublish_stale_events()) and is
  * left alone.
+ *
+ * With `--same-day` it instead takes the drafts that sweep made on the walk's
+ * own day (post_modified date equals event_date): the sweep used to draft a
+ * walk the day it happened, because sources drop it from the listing that
+ * day (#350). Those are republished; every other draft is left alone.
  */
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	WP_CLI::add_command(
 		'vandrekalender restore-past-drafts',
 		function ( $args, $assoc_args ) {
-			$dry_run = isset( $assoc_args['dry-run'] );
-			$today   = current_time( 'Y-m-d' );
+			$dry_run  = isset( $assoc_args['dry-run'] );
+			$same_day = isset( $assoc_args['same-day'] );
+			$today    = current_time( 'Y-m-d' );
 
 			$candidates = get_posts(
 				[
@@ -647,10 +653,18 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 				$modified_date = substr( $post->post_modified, 0, 10 );
 				$days_after    = ( strtotime( $modified_date ) - strtotime( $event_date ) ) / DAY_IN_SECONDS;
 
-				// Cleanup drafted 7+ days after the event. A draft whose event_date
-				// is on or after its own last-modified date wasn't touched by
-				// cleanup — it was drafted as cancelled — so leave it alone.
-				if ( $days_after < 6 ) {
+				if ( $same_day ) {
+					// Drafted by the removal sweep on the walk's own day (#350).
+					if ( 0.0 !== (float) $days_after ) {
+						WP_CLI::log( sprintf( 'Skipped %d: not drafted on its own day (event_date %s, modified %s)', $post_id, $event_date, $modified_date ) );
+						++$skipped_cancelled;
+						continue;
+					}
+					WP_CLI::log( sprintf( 'Same day %d: event_date %s', $post_id, $event_date ) );
+				} elseif ( $days_after < 6 ) {
+					// Cleanup drafted 7+ days after the event. A draft whose event_date
+					// is on or after its own last-modified date wasn't touched by
+					// cleanup — it was drafted as cancelled — so leave it alone.
 					WP_CLI::log( sprintf( 'Skipped %d: cancelled, not cleanup (event_date %s, modified %s)', $post_id, $event_date, $modified_date ) );
 					++$skipped_cancelled;
 					continue;
@@ -690,7 +704,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 
 			WP_CLI::success(
 				sprintf(
-					'%d events %s, %d skipped (cancelled), %d skipped (claimed).',
+					'%d events %s, %d skipped (not matching), %d skipped (claimed).',
 					$restored,
 					$dry_run ? 'would be restored' : 'restored',
 					$skipped_cancelled,

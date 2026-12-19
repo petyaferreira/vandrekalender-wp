@@ -148,9 +148,11 @@ abstract class Vandrekalender_Scraper_Base {
 	 * the source-URL dedup in upsert_event() matches drafts, so a re-listed
 	 * event is republished by the next run instead of duplicated.
 	 *
-	 * Past events are left alone — they drop out of "upcoming" listings
-	 * naturally — and claimed events stay under organiser control. If the run
-	 * saw no URLs at all (failed fetch or empty listing), nothing is drafted.
+	 * Events dated today and past events are left alone: a source may drop a
+	 * walk from its listing on the day itself, and one that is not listed any
+	 * more is not necessarily cancelled (#350). Claimed events
+	 * stay under organiser control. If the run saw no URLs at all (failed
+	 * fetch or empty listing), nothing is drafted.
 	 *
 	 * @return void
 	 */
@@ -177,7 +179,7 @@ abstract class Vandrekalender_Scraper_Base {
 					[
 						'key'     => \Vandrekalender\Event::META_DATE,
 						'value'   => current_time( 'Y-m-d' ),
-						'compare' => '>=',
+						'compare' => '>',
 					],
 				],
 			]
