@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "34244ab7b5106b37c83604e9208bb184",
+    "content-hash": "8ccdca01081f43d9cc1a58894e0cd0ec",
     "packages": [
         {
             "name": "composer/installers",
@@ -206,15 +206,15 @@
         },
         {
             "name": "wpackagist-plugin/fluentform",
-            "version": "6.2.18",
+            "version": "7.0.1",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/fluentform/",
-                "reference": "tags/6.2.18"
+                "reference": "tags/7.0.1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/fluentform.6.2.18.zip"
+                "url": "https://downloads.wordpress.org/plugin/fluentform.7.0.1.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
