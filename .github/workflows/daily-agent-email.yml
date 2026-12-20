@@ -1,0 +1,43 @@
+name: Daily agent email
+
+# Emails the daily agent's report to kontakt@allevandreture.dk. The agent starts
+# it at the end of every run with `./gh-rest.sh report`
+# (docs/contributing/daily-agent.md). The mailbox password stays here, out of
+# the agent's sandbox: docs/decisions/0030-daily-agent-report-by-email.md.
+#
+# Needs the repository secrets SMTP_HOST and SMTP_PASSWORD
+# (docs/contributing/project-setup.md). Only someone with write access can start it.
+on:
+  workflow_dispatch:
+    inputs:
+      subject:
+        description: 'Subject'
+        required: true
+        type: string
+      body:
+        description: 'The report, plain text'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    name: Send the report
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      # Inputs go through the environment, never into the command line.
+      - name: Send
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SUBJECT: ${{ inputs.subject }}
+          BODY: ${{ inputs.body }}
+        run: python3 .github/daily-agent-email.py

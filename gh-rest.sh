@@ -10,6 +10,8 @@
 #   ./gh-rest.sh pr-review <PR>               last claude[bot] summary, then the inline comments
 #   ./gh-rest.sh pr-create <title> <body-file>  open a PR from the current branch to main
 #   ./gh-rest.sh comment <issue-or-PR> <body-file>  post the file's text as a comment
+#   ./gh-rest.sh blocked <issue> <body-file>  post the comment, then remove agent-ready
+#   ./gh-rest.sh report <subject> <body-file>  email the text to kontakt@allevandreture.dk
 #
 # A failed API call stops the script with a non-zero exit. No call here uses
 # the word "merge": .claude/settings.json denies `gh api *merge*`.
@@ -19,7 +21,7 @@ set -euo pipefail
 REPO=petyaferreira/vandrekalender-wp
 
 usage() {
-    echo "usage: ./gh-rest.sh agent-ready | pr-checks <PR> | pr-review <PR> | pr-create <title> <body-file> | comment <issue-or-PR> <body-file>" >&2
+    echo "usage: ./gh-rest.sh agent-ready | pr-checks <PR> | pr-review <PR> | pr-create <title> <body-file> | comment <issue-or-PR> <body-file> | blocked <issue> <body-file> | report <subject> <body-file>" >&2
     exit 2
 }
 
@@ -79,11 +81,30 @@ comment() {
     gh api -X POST "repos/$REPO/issues/$1/comments" -F body=@"$body_file" --jq '.html_url'
 }
 
+# The comment first: if it fails, the script stops and the label stays, so an
+# issue never leaves the queue without a reason.
+blocked() {
+    comment "${1:-}" "${2:-}"
+    gh api -X DELETE "repos/$REPO/issues/$1/labels/agent-ready" --silent
+    echo "agent-ready removed from #$1"
+}
+
+# Starts .github/workflows/daily-agent-email.yml, which holds the mailbox password.
+report() {
+    local subject="${1:-}" body_file="${2:-}"
+    [ -n "$subject" ] && [ -s "$body_file" ] || usage
+    gh api -X POST "repos/$REPO/actions/workflows/daily-agent-email.yml/dispatches" --silent \
+        -f ref=main -f "inputs[subject]=$subject" -F "inputs[body]=@$body_file"
+    echo "Email workflow started"
+}
+
 case "${1:-}" in
     agent-ready) agent_ready ;;
     pr-checks) pr_number "${2:-}" && pr_checks "$2" ;;
     pr-review) pr_number "${2:-}" && pr_review "$2" ;;
     pr-create) pr_create "${2:-}" "${3:-}" ;;
     comment) comment "${2:-}" "${3:-}" ;;
+    blocked) blocked "${2:-}" "${3:-}" ;;
+    report) report "${2:-}" "${3:-}" ;;
     *) usage ;;
 esac
