@@ -54,11 +54,8 @@ class Vandrekalender_Event_Schema {
 			return;
 		}
 
-		// wp_json_encode escapes correctly for a <script> context. Running the
-		// result through esc_html()/wp_kses() would corrupt the JSON, so the
-		// output is intentionally left unescaped here.
 		echo '<script type="application/ld+json">'
-			. wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_json_encode escapes for a script context; further escaping breaks the JSON.
+			. \Vandrekalender\Organiser_Schema::to_json( $schema ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped for a script context by to_json(); further escaping breaks the JSON.
 			. '</script>' . "\n";
 	}
 
