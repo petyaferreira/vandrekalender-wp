@@ -557,7 +557,7 @@ class Vandrekalender_Scraper_Sportstiming extends Vandrekalender_Scraper_Base {
 				}
 				continue;
 			}
-			if ( '' === $km || isset( $seen[ $km ] ) ) {
+			if ( isset( $seen[ $km ] ) ) {
 				continue;
 			}
 			$seen[ $km ] = true;
