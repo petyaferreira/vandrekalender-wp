@@ -1,6 +1,6 @@
 # Two-way and one-way doors
 
-A two-way door is cheap to reverse: ship it and change it if it is wrong. A one-way door is expensive to undo once it reaches production: a public URL, a stored data shape, deleted data. Spend the review there, and ask Petya before walking through one.
+Some changes can be undone with one more PR (two-way). Others cannot be undone once they reach production, or only at a high price (one-way). Review time goes to the second kind, and Petya says yes before we do one. Every PR description says which kind it is.
 
 ## Example
 

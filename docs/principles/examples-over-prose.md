@@ -1,6 +1,6 @@
 # Examples over prose
 
-Show one example that matches the current code. When a procedure has several steps, make it a script. A page about a procedure keeps three things: when it applies, the command, and what failure looks like.
+A short, real example teaches faster than a paragraph and is easier to keep correct. Take it from the code as it is today. If someone has to follow more than two or three steps, write a script and document the script: when to run it, the command, and how it looks when it fails.
 
 ## Example
 
