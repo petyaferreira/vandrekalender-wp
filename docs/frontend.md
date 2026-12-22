@@ -2,7 +2,7 @@
 
 > Source of truth for blocks, templates, filters, and the calendar UI.
 
-Design references: [design/](design/index.md).
+Which colour, font size or component to use: [design-system.md](design/design-system.md). Designs of single pages: [design/](design/index.md).
 
 ---
 
