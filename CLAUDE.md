@@ -16,4 +16,5 @@ This file is a map, not the docs. Open the page the task needs:
 - How we work (PRs and review loop, code standards, local dev): [docs/contributing/](docs/contributing/index.md)
 - How we build (cleanup, source of truth, failing loudly, one-way doors): [docs/principles/](docs/principles/index.md)
 - Decisions already taken; check before proposing a change to how the project is set up: [docs/decisions/](docs/decisions/index.md)
+- Before choosing a colour, font size or button style, or building a block, pattern or template: [docs/design/design-system.md](docs/design/design-system.md)
 - How the product works (data model, scrapers, frontend, deployment, i18n) and a code map: [docs/](docs/index.md)
