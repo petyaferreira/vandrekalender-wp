@@ -30,10 +30,7 @@ for (const [name, path, status] of paths) {
   test(`page loads without errors: ${name}`, async ({ page }) => {
     const problems = watchProblems(page);
     await open(page, path, status);
-    // The "not found" page has no content yet (#401), only a header and footer.
-    await expect(
-      page.locator(status === 404 ? 'header' : 'main').first()
-    ).toBeVisible();
+    await expect(page.locator('main').first()).toBeVisible();
     await page.waitForLoadState('networkidle');
     expect(problems()).toEqual([]);
   });
