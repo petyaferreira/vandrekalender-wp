@@ -85,7 +85,7 @@ Why: in #176 a preview container (`vk-worktree`) kept serving the merged `past-t
 
 ### Daily cleanup
 
-`./cleanup-merged.sh` applies the rules above to every worktree and preview container on this machine. It removes a worktree and its local branch only when GitHub has a merged PR from the branch, the worktree has no commits after that PR, and `git status` shows nothing but `node_modules/` and `vendor/`. It keeps everything else and logs why. It removes a `vk-preview-*` container when a folder it mounts is gone. `--dry-run` only logs what it would do. `validate.sh` runs its `--self-test`.
+`./cleanup-merged.sh` applies the rules above to every worktree and preview container on this machine. It removes a worktree and its local branch only when GitHub has a merged PR from the branch, the worktree has no commits after that PR, and `git status` shows nothing but `node_modules/` and `vendor/`. After the worktrees it goes through the local branches that no worktree has checked out (never `main`) and removes one with the same two checks: a merged PR from the branch on GitHub, and the branch's tip in that PR. An open PR, a PR closed without merging, no PR and commits after the PR keep it. It keeps everything else and logs why. It removes a `vk-preview-*` container when a folder it mounts is gone. `--dry-run` only logs what it would do. `validate.sh` runs its `--self-test`.
 
 The first Claude Code session of the day runs it, from the `SessionStart` hook in `.claude/settings.json` (`--session-start`). Nothing to set up. The hook:
 

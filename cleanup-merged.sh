@@ -1,6 +1,7 @@
 #!/bin/bash
 # Removes what agents leave behind on this machine once their work is merged:
-# worktrees and their local branches, and vk-preview-* containers. The first
+# worktrees and their local branches, local branches without a worktree, and
+# vk-preview-* containers. The first
 # Claude Code session of the day runs it from a SessionStart hook
 # (docs/contributing/local-dev.md → Daily cleanup), or run it by hand.
 #
@@ -17,10 +18,15 @@
 # The main checkout, detached and locked worktrees are always kept, and so is
 # $KEEP_WORKTREE (the hook sets it to the worktree the new session works in).
 #
+# After the worktrees, a local branch that no worktree has checked out (never main,
+# never the branch of the main checkout) is removed with the same two PR checks:
+# a merged PR from it, and its tip in that PR. An open PR, a closed one, no PR and
+# commits after the PR keep it, and the log says which.
+#
 # A vk-preview-* container is removed when a folder it mounts is gone, i.e. the
 # worktree it served was removed (by this script or by hand).
 #
-# One line per worktree and container. Exits 1 if anything could not be checked
+# One line per worktree, branch and container. Exits 1 if anything could not be checked
 # or removed, so a failing run shows up in the log instead of passing quietly.
 # Safe to run again: a second run finds nothing left to do.
 
@@ -60,24 +66,23 @@ prs_for_branch() {
         jq -r '.[] | "\(.number) \(.state) \(if .merged_at then "yes" else "no" end) \(.head.sha)"'
 }
 
-# check_worktree <path> <branch> → removes it or logs why it stays
-check_worktree() {
-    local path="$1" branch="$2" name prs number state merged sha merged_pr="" open_pr="" closed_pr="" changes
-    name=$(basename "$path")
+# pr_status <branch> <dir> → sets merged_pr, open_pr and closed_pr (the reason it is
+# neither merged nor open, if any) from GitHub's PRs for the branch. <dir> is where the
+# branch's tip is read: HEAD must be part of a merged PR, a commit after it is new work.
+# Returns 1 when GitHub could not be asked.
+pr_status() {
+    local branch="$1" dir="$2" prs number state merged sha
+    merged_pr="" open_pr="" closed_pr=""
 
-    if ! prs=$(prs_for_branch "$branch"); then
-        error "kept $name ($branch): could not ask GitHub for its PR"
-        return
-    fi
+    prs=$(prs_for_branch "$branch") || return 1
 
     while read -r number state merged sha; do
         [ -z "$number" ] && continue
         if [ "$merged" = yes ]; then
-            # Its HEAD must be part of the merged PR: a commit after the merge is new work.
-            if git -C "$path" merge-base --is-ancestor HEAD "$sha" 2>/dev/null; then
+            if git -C "$dir" merge-base --is-ancestor "$branch" "$sha" 2>/dev/null; then
                 merged_pr=$number
             elif [ -z "$merged_pr" ]; then
-                closed_pr="$number merged, but the worktree has commits after it"
+                closed_pr="$number merged, but the branch has commits after it"
             fi
         elif [ "$state" = open ]; then
             open_pr=$number
@@ -85,17 +90,32 @@ check_worktree() {
             closed_pr="$number closed without merging"
         fi
     done <<<"$prs"
+}
 
+# Prints why a branch stays, from the variables pr_status set. Returns 0 when it stays.
+keep_reason() {
     if [ -n "$open_pr" ]; then
-        log "kept $name (PR #$open_pr open)"
+        echo "PR #$open_pr open"
+    elif [ -n "$merged_pr" ]; then
+        return 1
+    elif [ -n "$closed_pr" ]; then
+        echo "PR #$closed_pr"
+    else
+        echo "no PR from $1"
+    fi
+}
+
+# check_worktree <path> <branch> → removes it or logs why it stays
+check_worktree() {
+    local path="$1" branch="$2" name merged_pr open_pr closed_pr reason changes
+    name=$(basename "$path")
+
+    if ! pr_status "$branch" "$path"; then
+        error "kept $name ($branch): could not ask GitHub for its PR"
         return
     fi
-    if [ -z "$merged_pr" ]; then
-        if [ -n "$closed_pr" ]; then
-            log "kept $name (PR #$closed_pr)"
-        else
-            log "kept $name (no PR from $branch)"
-        fi
+    if reason=$(keep_reason "$branch"); then
+        log "kept $name ($reason)"
         return
     fi
 
@@ -149,6 +169,41 @@ check_worktrees() {
     done < <(git worktree list --porcelain; echo)
 }
 
+# check_branch <branch> → removes a local branch no worktree has checked out, or logs why not
+check_branch() {
+    local branch="$1" merged_pr open_pr closed_pr reason
+
+    if ! pr_status "$branch" .; then
+        error "kept branch $branch: could not ask GitHub for its PR"
+        return
+    fi
+    if reason=$(keep_reason "$branch"); then
+        log "kept branch $branch ($reason)"
+        return
+    fi
+    if [ "$DRY_RUN" -eq 1 ]; then
+        log "would remove branch $branch (PR #$merged_pr merged)"
+    elif git branch -D -q "$branch"; then
+        log "removed branch $branch (PR #$merged_pr merged)"
+    else
+        error "could not remove branch $branch, PR #$merged_pr merged"
+    fi
+}
+
+# Local branches that no worktree has checked out (the main checkout counts as one), never main.
+check_branches() {
+    local checked_out branch
+    checked_out=$(git worktree list --porcelain | sed -n 's|^branch refs/heads/||p')
+    while IFS= read -r branch; do
+        [ -z "$branch" ] && continue
+        [ "$branch" = main ] && continue
+        if grep -qxF -- "$branch" <<<"$checked_out"; then
+            continue
+        fi
+        check_branch "$branch"
+    done < <(git for-each-ref --format='%(refname:short)' refs/heads)
+}
+
 check_previews() {
     local name sources source missing
 
@@ -192,6 +247,7 @@ run() {
 
     log "cleanup-merged: start in $top$([ "$DRY_RUN" -eq 1 ] && echo ' (dry run)')"
     check_worktrees
+    check_branches
     check_previews
     log "cleanup-merged: done"
     exit "$ERRORS"
@@ -327,6 +383,18 @@ EOF
     wt fix/10-session wt-session
     pr fix/10-session 10 closed '"2026-01-01"' "$(g rev-parse fix/10-session)"
 
+    # Branches without a worktree.
+    g branch b/merged; pr b/merged 20 closed '"2026-01-01"' "$(g rev-parse b/merged)"
+    g branch b/later; sha_merged=$(g rev-parse b/later)
+    g -c user.name=test -c user.email=test@example.com worktree add -q --detach "$tmp/wt-later" b/later
+    git -C "$tmp/wt-later" -c user.name=test -c user.email=test@example.com commit -q --allow-empty -m later
+    g update-ref refs/heads/b/later "$(git -C "$tmp/wt-later" rev-parse HEAD)"
+    g worktree remove --force "$tmp/wt-later"
+    pr b/later 21 closed '"2026-01-01"' "$sha_merged"
+    g branch b/closed; pr b/closed 22 closed null "$(g rev-parse b/closed)"
+    g branch b/open; pr b/open 23 open null "$(g rev-parse b/open)"
+    g branch b/nopr
+
     printf 'vk-preview-1\nvk-preview-4\n' >"$fake/containers"
     printf '%s\n' "$tmp/wt-clean/wp-content/plugins" >"$fake/mounts/vk-preview-1"
     printf '%s\n' "$tmp/wt-open/wp-content" >"$fake/mounts/vk-preview-4"
@@ -354,6 +422,12 @@ EOF
     check "detached worktree should stay" '[ -d "$tmp/wt-detached" ]'
     check "locked worktree should stay" '[ -d "$tmp/wt-locked" ]'
     check "the worktree of the session that started the run should stay" '[ -d "$tmp/wt-session" ]'
+    check "merged branch without a worktree should be removed" '! g rev-parse -q --verify b/merged >/dev/null'
+    check "merged branch with a later commit should stay" 'g rev-parse -q --verify b/later >/dev/null'
+    check "branch whose PR was closed unmerged should stay" 'g rev-parse -q --verify b/closed >/dev/null'
+    check "branch with an open PR should stay" 'g rev-parse -q --verify b/open >/dev/null'
+    check "branch without a PR should stay" 'g rev-parse -q --verify b/nopr >/dev/null'
+    check "the log should say why a branch stayed" 'grep -q "kept branch b/later (PR #21 merged, but the branch has commits after it)" <<<"$out"'
     check "main checkout should stay" '[ -d "$repo/.git" ] && g rev-parse -q --verify main >/dev/null'
     check "preview of a removed worktree should be removed, the other kept" \
         '[ "$(cat "$fake/docker-rm.log" 2>/dev/null)" = vk-preview-1 ]'
