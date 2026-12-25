@@ -28,13 +28,14 @@ Currently installed via Composer:
 | `wpackagist-plugin/safe-svg` | Plugin | Safe SVG uploads |
 | `wpackagist-plugin/polylang` | Plugin | Multilingual — see `docs/i18n.md` |
 | `wpackagist-plugin/webp-converter-for-media` | Plugin | Serves WebP instead of JPG/PNG — see *Image conversion (WebP)* below |
-| `wpackagist-theme/ipsum` | Theme | Default WP theme (kept as fallback) |
+| `wpackagist-theme/ipsum` | Theme | Fallback theme, see [decision 0031](decisions/0031-ipsum-fallback-theme.md) |
 
 ### Bundled core plugins & themes are stripped from the image seed
 
 The official `wordpress` Docker image ships extras we don't use — the **Hello
 Dolly** (`hello.php`) and **Akismet** plugins, plus the **twentytwentythree**,
-**twentytwentyfour** and **twentytwentyfive** default themes — inside the image at `/usr/src/wordpress`.
+**twentytwentyfour** and **twentytwentyfive** default themes — inside the image
+at `/usr/src/wordpress`.
 On every container start, the image's entrypoint copies anything missing from
 that pristine copy into the bind-mounted `wp-content/` folders. That's why
 deleting them from wp-admin or disk never stuck: the next `./start.sh` copied

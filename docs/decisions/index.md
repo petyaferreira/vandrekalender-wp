@@ -34,6 +34,7 @@ Decisions already taken, so nobody proposes the opposite again without knowing w
 | [0028](0028-daily-slider-check-on-production.md) | A daily browser check on production watches the sliders, with a script of our own | 15 Dec 2026 |
 | [0029](0029-site-test-in-a-throwaway-wordpress.md) | A site test checks every PR in a throwaway WordPress with Playwright, outside `./validate.sh` | 16 Dec 2026 |
 | [0030](0030-daily-agent-report-by-email.md) | The daily agent reports by email, sent by a GitHub workflow | 20 Dec 2026 |
+| [0031](0031-ipsum-fallback-theme.md) | Ipsum is the fallback theme, and no Twenty Twenty-* theme is installed | 25 Dec 2026 |
 
 ## Format
 
