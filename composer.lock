@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "8ccdca01081f43d9cc1a58894e0cd0ec",
+    "content-hash": "76a665ec9d71ea1bd875a7f540cddca3",
     "packages": [
         {
             "name": "composer/installers",
@@ -331,22 +331,22 @@
             "homepage": "https://wordpress.org/plugins/webp-converter-for-media/"
         },
         {
-            "name": "wpackagist-theme/twentytwentyfive",
-            "version": "1.5",
+            "name": "wpackagist-theme/ipsum",
+            "version": "1.0",
             "source": {
                 "type": "svn",
-                "url": "https://themes.svn.wordpress.org/twentytwentyfive/",
-                "reference": "1.5"
+                "url": "https://themes.svn.wordpress.org/ipsum/",
+                "reference": "1.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/theme/twentytwentyfive.1.5.zip"
+                "url": "https://downloads.wordpress.org/theme/ipsum.1.0.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
             },
             "type": "wordpress-theme",
-            "homepage": "https://wordpress.org/themes/twentytwentyfive/"
+            "homepage": "https://wordpress.org/themes/ipsum/"
         }
     ],
     "packages-dev": [

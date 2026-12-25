@@ -30,7 +30,7 @@
         "phpcbf": "./vendor/bin/phpcbf",
         "format": "./node_modules/.bin/prettier --write",
         "setup-hooks": "bash setup-hooks.sh",
-        "remove-default-themes": "rm -rf wp-content/themes/twentytwentyfour wp-content/themes/twentytwentythree",
+        "remove-default-themes": "rm -rf wp-content/themes/twentytwentyfive wp-content/themes/twentytwentyfour wp-content/themes/twentytwentythree",
         "post-install-cmd": [
             "@setup-hooks",
             "@remove-default-themes"
@@ -43,7 +43,7 @@
     "require": {
         "php": ">=8.4",
         "composer/installers": "^2.3",
-        "wpackagist-theme/twentytwentyfive": "^1.0",
+        "wpackagist-theme/ipsum": "^1.0",
         "wpackagist-plugin/safe-svg": "^2.4",
         "djuric/responsive-block-controls": "^1.2",
         "wpackagist-plugin/seo-by-rank-math": "^1.0",

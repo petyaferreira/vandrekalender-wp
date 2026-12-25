@@ -52,7 +52,7 @@ Composer-managed packages are **not committed** — they are installed fresh on 
 
 ```bash
 composer require wpackagist-plugin/akismet        # plugin from wordpress.org
-composer require wpackagist-theme/twentytwentyfive # theme from wordpress.org
+composer require wpackagist-theme/ipsum # theme from wordpress.org
 ```
 
 **Update a specific package:**

@@ -28,7 +28,7 @@ Currently installed via Composer:
 | `wpackagist-plugin/safe-svg` | Plugin | Safe SVG uploads |
 | `wpackagist-plugin/polylang` | Plugin | Multilingual — see `docs/i18n.md` |
 | `wpackagist-plugin/webp-converter-for-media` | Plugin | Serves WebP instead of JPG/PNG — see *Image conversion (WebP)* below |
-| `wpackagist-theme/twentytwentyfive` | Theme | Default WP theme (kept as fallback) |
+| `wpackagist-theme/ipsum` | Theme | Default WP theme (kept as fallback) |
 
 ### Bundled core plugins & themes are stripped from the image seed
 
