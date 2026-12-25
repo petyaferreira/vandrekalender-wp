@@ -592,7 +592,7 @@ class Vandrekalender_Scraper_Sportstiming extends Vandrekalender_Scraper_Base {
 
 	/**
 	 * Hours of a timed (lap) walk: the road row is in metres and the panel
-	 * heading reads "N timer".
+	 * heading starts with "N timer" ("12 timer - Gå så langt du kan").
 	 *
 	 * @param string $segment Panel body markup.
 	 * @param string $heading Panel heading text.
@@ -602,7 +602,7 @@ class Vandrekalender_Scraper_Sportstiming extends Vandrekalender_Scraper_Base {
 		if ( ! preg_match( '#fa fa-road.*?<td[^>]*>\s*[\d.,]+\s*meter#is', $segment ) ) {
 			return '';
 		}
-		if ( ! preg_match( '#^(\d+)\s*timer$#i', $heading, $match ) || 0 === (int) $match[1] ) {
+		if ( ! preg_match( '#^(\d+)\s*timer\b#i', $heading, $match ) || 0 === (int) $match[1] ) {
 			return '';
 		}
 
