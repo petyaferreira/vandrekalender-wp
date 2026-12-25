@@ -136,6 +136,12 @@ $vk_format_distance = function ( array $vk_route ) use ( $vk_format_cutoff ) {
 
 $vk_first_route = $vk_routes ? $vk_routes[0] : [];
 
+// A single route with neither distance nor duration would only say "Route",
+// which tells the reader nothing. With several routes the chips switch between them.
+$vk_show_chips = count( $vk_routes ) > 1
+	|| ! empty( $vk_first_route['distance_km'] )
+	|| ! empty( $vk_first_route['cutoff_time'] );
+
 $vk_wrapper_attributes = [ 'class' => 'vk-info-card' ];
 
 $vk_logged_in    = is_user_logged_in();
@@ -198,7 +204,7 @@ if ( $vk_joinable && ! $vk_is_organiser ) {
 		</div>
 	<?php endif; ?>
 
-	<?php if ( $vk_routes ) : ?>
+	<?php if ( $vk_show_chips ) : ?>
 		<div class="vk-info-card__tabs" role="tablist">
 			<?php foreach ( $vk_routes as $vk_key => $vk_route ) : ?>
 				<button
