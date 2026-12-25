@@ -31,6 +31,9 @@ function vandrekalender_enqueue_assets() {
 }
 add_action( 'wp_enqueue_scripts', 'vandrekalender_enqueue_assets' );
 
+require_once __DIR__ . '/inc/faq-image.php';
+add_filter( 'render_block_core/image', 'vandrekalender_faq_image_lazy', 10, 2 );
+
 /**
  * Register the project's pattern category.
  *

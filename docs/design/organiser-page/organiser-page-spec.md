@@ -148,7 +148,7 @@ Left out on purpose: FAQPage (Google shows FAQ rich results for very few sites; 
 
 * Real buttons and links only. The FAQ is a core Accordion: each question is a button that opens its answer.
 * Text contrast at least 4.5 to 1 (the design colours were chosen for this).
-* Logo and walk images: width and height set, loading="lazy" below the fold, first walk image not lazy if it is above the fold on desktop. (Not yet: the "Om" image loads with high priority, [#362](https://github.com/petyaferreira/vandrekalender-wp/issues/362).)
+* Logo and walk images: width and height set, loading="lazy" below the fold, first walk image not lazy if it is above the fold on desktop.
 * Filters work without a full reload and the result count is announced (the count has `role="status"`).
 * The page is fully readable without JavaScript: the walk cards and about text are in the server HTML.
 
