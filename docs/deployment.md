@@ -33,8 +33,8 @@ Currently installed via Composer:
 ### Bundled core plugins & themes are stripped from the image seed
 
 The official `wordpress` Docker image ships extras we don't use — the **Hello
-Dolly** (`hello.php`) and **Akismet** plugins, plus the **twentytwentythree** and
-**twentytwentyfour** default themes — inside the image at `/usr/src/wordpress`.
+Dolly** (`hello.php`) and **Akismet** plugins, plus the **twentytwentythree**,
+**twentytwentyfour** and **twentytwentyfive** default themes — inside the image at `/usr/src/wordpress`.
 On every container start, the image's entrypoint copies anything missing from
 that pristine copy into the bind-mounted `wp-content/` folders. That's why
 deleting them from wp-admin or disk never stuck: the next `./start.sh` copied
@@ -48,13 +48,14 @@ copy and they never reappear:
 RUN rm -f /usr/src/wordpress/wp-content/plugins/hello.php \
  && rm -rf /usr/src/wordpress/wp-content/plugins/akismet
 RUN rm -rf /usr/src/wordpress/wp-content/themes/twentytwentythree \
- && rm -rf /usr/src/wordpress/wp-content/themes/twentytwentyfour
+ && rm -rf /usr/src/wordpress/wp-content/themes/twentytwentyfour \
+ && rm -rf /usr/src/wordpress/wp-content/themes/twentytwentyfive
 ```
 
 The container command is left as the image default (`apache2-foreground`) so the
 entrypoint's core-copy still runs and repopulates `/var/www/html` after a
 `docker compose down`. The Composer `remove-default-themes` script deletes the
-same two themes at install/update time, covering non-Docker checkouts.
+same three themes at install/update time, covering non-Docker checkouts.
 
 **Because the strip happens at build time, it only applies after the image is
 rebuilt.** This is why `start.sh` runs `docker compose up --build` rather than
@@ -71,7 +72,7 @@ Two gotchas when changing what gets stripped:
 - **Files already on the host bind-mount are not removed by the rebuild.** The
   entrypoint only *adds* missing files, it never deletes. Anything already sitting
   in `wp-content/themes/` or `wp-content/plugins/` must be deleted from disk once:
-  `rm -rf wp-content/themes/twentytwentythree wp-content/themes/twentytwentyfour`.
+  `rm -rf wp-content/themes/twentytwentythree wp-content/themes/twentytwentyfour wp-content/themes/twentytwentyfive`.
 
 ---
 
