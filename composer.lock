@@ -188,15 +188,15 @@
         },
         {
             "name": "wpackagist-plugin/fluent-smtp",
-            "version": "2.5.0",
+            "version": "2.6.0",
             "source": {
                 "type": "svn",
                 "url": "https://plugins.svn.wordpress.org/fluent-smtp/",
-                "reference": "tags/2.5.0"
+                "reference": "tags/2.6.0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://downloads.wordpress.org/plugin/fluent-smtp.2.5.0.zip"
+                "url": "https://downloads.wordpress.org/plugin/fluent-smtp.2.6.0.zip"
             },
             "require": {
                 "composer/installers": "^1.0 || ^2.0"
