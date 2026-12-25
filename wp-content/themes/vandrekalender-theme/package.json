@@ -9,7 +9,7 @@
         "build": "wp-scripts build"
     },
     "devDependencies": {
-        "@wordpress/scripts": "^37.3.0"
+        "@wordpress/scripts": "^38.0.1"
     },
     "overrides": {
         "serialize-javascript": "^7.1.3",
