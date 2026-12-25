@@ -527,17 +527,37 @@ class Vandrekalender_Scraper_Sportstiming extends Vandrekalender_Scraper_Base {
 		// Each distance panel body starts at its own distanceCollapse id, so
 		// splitting on those ids yields one segment per distance (the first
 		// segment is the markup before the first panel and is dropped).
-		$segments = preg_split( '#id=["\']distanceCollapse\d+["\']#i', substr( $html, $pos ) );
-		if ( ! is_array( $segments ) || count( $segments ) < 2 ) {
+		$accordion = substr( $html, $pos );
+		$segments  = preg_split( '#id=["\']distanceCollapse(\d+)["\']#i', $accordion, -1, PREG_SPLIT_DELIM_CAPTURE );
+		if ( ! is_array( $segments ) || count( $segments ) < 3 ) {
 			return [];
 		}
 		array_shift( $segments );
 
-		$routes = [];
-		$seen   = [];
-		foreach ( $segments as $segment ) {
-			$km = $this->panel_distance( $segment );
-			if ( '' === $km || isset( $seen[ $km ] ) ) {
+		// Headings ("24 timer") sit above their panel, so they are read by panel number.
+		$headings = $this->panel_headings( $accordion );
+
+		$routes        = [];
+		$seen          = [];
+		$segment_count = count( $segments );
+		for ( $i = 0; $i + 1 < $segment_count; $i += 2 ) {
+			$segment = $segments[ $i + 1 ];
+			$km      = $this->panel_distance( $segment );
+			if ( '' === $km ) {
+				$hours = $this->panel_timed_hours( $segment, $headings[ $segments[ $i ] ] ?? '' );
+				if ( '' !== $hours && ! isset( $seen[ 'h' . $hours ] ) ) {
+					$seen[ 'h' . $hours ] = true;
+					$routes[]             = [
+						'id'          => 'timed-' . $hours,
+						'distance_km' => '',
+						'start_time'  => $this->panel_start_time( $segment ),
+						'cutoff_time' => $hours,
+						'price'       => $this->panel_price( $segment ),
+					];
+				}
+				continue;
+			}
+			if ( isset( $seen[ $km ] ) ) {
 				continue;
 			}
 			$seen[ $km ] = true;
@@ -551,6 +571,42 @@ class Vandrekalender_Scraper_Sportstiming extends Vandrekalender_Scraper_Base {
 		}
 
 		return $routes;
+	}
+
+	/**
+	 * Read each panel's heading text, keyed by its distanceCollapse number.
+	 *
+	 * @param string $accordion Page HTML from the accordion on.
+	 * @return array<string,string> Heading by panel number.
+	 */
+	private function panel_headings( string $accordion ): array {
+		$headings = [];
+		if ( preg_match_all( '#href=["\']\#distanceCollapse(\d+)["\'][^>]*>(.*?)</a>#is', $accordion, $matches, PREG_SET_ORDER ) ) {
+			foreach ( $matches as $match ) {
+				$headings[ $match[1] ] = trim( wp_strip_all_tags( $match[2] ) );
+			}
+		}
+
+		return $headings;
+	}
+
+	/**
+	 * Hours of a timed (lap) walk: the road row is in metres and the panel
+	 * heading starts with "N timer" ("12 timer - Gå så langt du kan").
+	 *
+	 * @param string $segment Panel body markup.
+	 * @param string $heading Panel heading text.
+	 * @return string Hours, or empty string when this is not a timed panel.
+	 */
+	private function panel_timed_hours( string $segment, string $heading ): string {
+		if ( ! preg_match( '#fa fa-road.*?<td[^>]*>\s*[\d.,]+\s*meter#is', $segment ) ) {
+			return '';
+		}
+		if ( ! preg_match( '#^(\d+)\s*timer\b#i', $heading, $match ) || 0 === (int) $match[1] ) {
+			return '';
+		}
+
+		return (string) (int) $match[1];
 	}
 
 	/**

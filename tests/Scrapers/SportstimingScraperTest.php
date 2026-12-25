@@ -13,6 +13,10 @@
  * - 17291, 17622 and 19828 (fetched 2026-12-07) are organiser cases: panel
  *   without a JSON-LD organiser, panel without a website, and a name with a
  *   trailing space. 99002 is event-19828 without the panel.
+ * - 20280 Over stok og sten – 24 timer (fetched 2026-12-20): a timed lap
+ *   walk, the distance panel reads "5666 meter" under the heading "24 timer".
+ * - 19965 Over stok og sten - Brahetrolleborg 12 timer (fetched 2026-12-25):
+ *   a timed lap walk with text after the hours in the heading.
  * - 99001 is event-17385 with its address changed to Ostseebad Binz,
  *   Tyskland (an edited copy, not a real event): it is outside Denmark and
  *   must be skipped.
@@ -348,6 +352,48 @@ class SportstimingScraperTest extends TestCase {
 		// JSON-LD: Place "Ringvej 24", Ringvej 24, Roslev.
 		$this->assertSame( 'Ringvej 24', $event[ Event::META_PLACE_NAME ] );
 		$this->assertSame( 'Ringvej 24, Roslev', $event[ Event::META_ADDRESS ] );
+	}
+
+	/**
+	 * A timed lap walk (#352): the road row is a lap in metres, the heading
+	 * says "24 timer". One route with no distance and cutoff_time 24; the
+	 * lap length is not stored.
+	 */
+	public function test_timed_walk_has_duration_not_distance(): void {
+		$event = $this->parse_pages( [ 20280 => 'event-20280.html' ] )[20280];
+
+		$this->assertSame(
+			[
+				[
+					'id'          => 'timed-24',
+					'distance_km' => '',
+					'start_time'  => '10:00',
+					'cutoff_time' => '24',
+					'price'       => '595',
+				],
+			],
+			$event[ Event::META_ROUTES ]
+		);
+	}
+
+	/**
+	 * The heading can go on after the hours: "12 timer - Gå så langt du kan".
+	 */
+	public function test_timed_walk_heading_with_text_after_the_hours(): void {
+		$event = $this->parse_pages( [ 19965 => 'event-19965.html' ] )[19965];
+
+		$this->assertSame(
+			[
+				[
+					'id'          => 'timed-12',
+					'distance_km' => '',
+					'start_time'  => '07:00',
+					'cutoff_time' => '12',
+					'price'       => '475',
+				],
+			],
+			$event[ Event::META_ROUTES ]
+		);
 	}
 
 	/**

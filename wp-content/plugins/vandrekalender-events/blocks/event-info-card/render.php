@@ -112,13 +112,19 @@ $vk_format_cutoff = function ( array $vk_route ) {
 };
 
 /**
- * Format a route's distance as "N km", trimming trailing zeroes.
+ * Format a route's chip label: "N km" (trailing zeroes trimmed), else the
+ * duration "N hours" of a timed walk, else "Route".
  *
  * @param array $vk_route Route data.
  * @return string
  */
-$vk_format_distance = function ( array $vk_route ) {
+$vk_format_distance = function ( array $vk_route ) use ( $vk_format_cutoff ) {
 	if ( empty( $vk_route['distance_km'] ) ) {
+		// A timed walk has no distance, only its duration ("24 timer").
+		if ( ! empty( $vk_route['cutoff_time'] ) ) {
+			return $vk_format_cutoff( $vk_route );
+		}
+
 		return __( 'Route', 'vandrekalender-events' );
 	}
 
@@ -129,6 +135,12 @@ $vk_format_distance = function ( array $vk_route ) {
 };
 
 $vk_first_route = $vk_routes ? $vk_routes[0] : [];
+
+// A single route with neither distance nor duration would only say "Route",
+// which tells the reader nothing. With several routes the chips switch between them.
+$vk_show_chips = count( $vk_routes ) > 1
+	|| ! empty( $vk_first_route['distance_km'] )
+	|| ! empty( $vk_first_route['cutoff_time'] );
 
 $vk_wrapper_attributes = [ 'class' => 'vk-info-card' ];
 
@@ -192,7 +204,7 @@ if ( $vk_joinable && ! $vk_is_organiser ) {
 		</div>
 	<?php endif; ?>
 
-	<?php if ( count( $vk_routes ) > 1 ) : ?>
+	<?php if ( $vk_show_chips ) : ?>
 		<div class="vk-info-card__tabs" role="tablist">
 			<?php foreach ( $vk_routes as $vk_key => $vk_route ) : ?>
 				<button

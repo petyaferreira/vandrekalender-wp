@@ -65,6 +65,8 @@ Example:
 ]
 ```
 
+A timed walk (Sportstiming "24 timer", laps of a fixed length) has a route with an empty `distance_km` and `cutoff_time` set to the hours. The info card shows one chip per route, also for a single route; its label is "N km" from `distance_km`, otherwise "N hours" ("24 timer") from `cutoff_time`, otherwise "Route". A single route with neither gets no chip.
+
 Route display name is derived at render time — never stored: `{post_title} {distance_km} km` e.g. "Mammutmarch 50 km".
 
 ### `is_free` (derived — **not** a stored meta field)
