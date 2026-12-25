@@ -32,6 +32,8 @@ A PR that changes PHP logic which can run on the stand-ins (input in, value out:
 
 Not covered yet, so no test is required: code that needs a database (see above), templates (`render.php`) and front-end JS. The [site test](site-test.md) opens those in a real browser; a new block is added there. The PR description says how those were tested instead ([pull-requests.md](pull-requests.md#before-opening-a-pr)).
 
+A fix for a bug the tests can reach gets one test that fails without the fix. Production code has nothing that exists only for tests: no "am I in a test" check, no function or endpoint only a test uses. If a test needs that, change how the test reaches the code.
+
 Moving the PR to a higher [risk category](pull-requests.md#risk-categories) because it touches `tests/` is not a reason to skip the test: the category only decides who merges. If the test really cannot be written now, file an issue ([tasks-and-issues.md](tasks-and-issues.md)) instead of only mentioning it in the PR.
 
 ## Fixtures
