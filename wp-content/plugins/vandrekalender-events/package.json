@@ -14,7 +14,7 @@
     },
     "devDependencies": {
         "@wordpress/icons": "^21.1.0",
-        "@wordpress/scripts": "^37.3.0"
+        "@wordpress/scripts": "^38.0.1"
     },
     "dependencies": {
         "leaflet": "1.9.4",
