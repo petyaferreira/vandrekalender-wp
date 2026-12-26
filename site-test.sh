@@ -17,9 +17,12 @@ cd "$(dirname "$0")"
 ENV_FILE=tests/site/site-test.env
 PROJECT=$(grep '^PROJECT_NAME=' "$ENV_FILE" | cut -d '=' -f2)
 PORT=$(grep '^WORDPRESS_PORT=' "$ENV_FILE" | cut -d '=' -f2)
+MAIL_PORT=$(grep '^MAILPIT_PORT=' "$ENV_FILE" | cut -d '=' -f2)
 
 # For the throwaway site only.
 export SITE_URL="http://localhost:$PORT" SITE_USER=admin SITE_PASSWORD=site-test
+# Mailpit catches the emails the site sends, and the tests read them there.
+export SITE_MAIL_URL="http://localhost:$MAIL_PORT"
 
 compose() {
     docker compose --env-file "$ENV_FILE" -p "$PROJECT" \

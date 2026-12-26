@@ -22,12 +22,14 @@ It checks that:
   - each filter, several together and reset show the right walks and the right count, also after a reload, and quick changes of organiser end on the last one
   - the month chips, the calendar's month arrows and choosing a day show the right walks, also after a filter change
   - "Vis flere vandreture" adds walks, also after a filter change
+  - the map (`tests/site/map.spec.mjs`) has a marker for each walk with coordinates, follows the filters, works in a tab that was hidden on load, and a click or a tap on a marker opens its walk
+  - "Jeg kommer" (`tests/site/join.spec.mjs`) signs you up and off, also after a reload; logged out, you log in first and come back signed up; the organiser's email says how many people come; the organiser and a past walk have no button
 
-It does not see changes in spacing or colour, or anything that needs real content, settings or an outside service (forms, email, Google login). The site is in Danish only; the English checks come with [#296](https://github.com/petyaferreira/vandrekalender-wp/issues/296). The map and "Jeg kommer" are only loaded; using them is [#454](https://github.com/petyaferreira/vandrekalender-wp/issues/454).
+It does not see changes in spacing or colour, or anything that needs real content, settings or an outside service (forms, email delivery, Google login). The map's background comes from OpenStreetMap, so the map checks leave it out. The site is in Danish only; the English checks come with [#296](https://github.com/petyaferreira/vandrekalender-wp/issues/296).
 
 ## The made-up walks
 
-`tests/site/setup.php` makes the same ten walks in each of the three months before and the three months after the current one, and in one month that is too old to be listed. No walk is in the current month, so the result is the same on any day of the month. The tests get the list of walks and work out from it what each filter should show. When you need another kind of walk, change one of the ten or add to them there.
+`tests/site/setup.php` makes the same ten walks in each of the three months before and the three months after the current one, and in one month that is too old to be listed. No walk is in the current month, so the result is the same on any day of the month. The tests get the list of walks and work out from it what each filter should show. When you need another kind of walk, change one of the ten or add to them there. It also makes the users: one who runs all the walks and two who can sign up. The emails the site sends are caught by its own Mailpit.
 
 Our own texts are in Danish. WordPress's own (month names, for example) are in English, because its Danish would have to come from wordpress.org on every run.
 
