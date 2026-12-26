@@ -18,8 +18,10 @@ import { store, getElement, withSyncEvent } from '@wordpress/interactivity';
  * @param {string} url Path plus query string to navigate to.
  */
 function* navigate(url) {
-  // Like Event Cards: "Vis flere" is ignored while its own navigation runs.
-  if (state.navigating) {
+  // Like Event Cards: "Vis flere" is ignored while its own navigation or a
+  // filter change runs. Its link was rendered with the old filters, so
+  // following it would replace the filter navigation with the old filters.
+  if (state.isNavigating) {
     return;
   }
   state.navigating = true;
