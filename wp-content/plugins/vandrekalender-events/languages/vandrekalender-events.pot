@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-11T10:25:44+00:00\n"
+"POT-Creation-Date: 2026-12-26T22:15:16+00:00\n"
 "Project-Id-Version: Vandrekalender Events 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/vandrekalender-events\n"
 "X-Domain: vandrekalender-events\n"
@@ -34,86 +34,86 @@ msgstr ""
 msgid "Petya Ferreira"
 msgstr ""
 
-#: blocks/event-calendar/render.php:123
-#: build/blocks/event-calendar/render.php:123
-msgid "Mon"
-msgstr ""
-
-#: blocks/event-calendar/render.php:124
-#: build/blocks/event-calendar/render.php:124
-msgid "Tue"
-msgstr ""
-
-#: blocks/event-calendar/render.php:125
-#: build/blocks/event-calendar/render.php:125
-msgid "Wed"
-msgstr ""
-
-#: blocks/event-calendar/render.php:126
-#: build/blocks/event-calendar/render.php:126
-msgid "Thu"
-msgstr ""
-
 #: blocks/event-calendar/render.php:127
 #: build/blocks/event-calendar/render.php:127
-msgid "Fri"
+msgid "Mon"
 msgstr ""
 
 #: blocks/event-calendar/render.php:128
 #: build/blocks/event-calendar/render.php:128
-msgid "Sat"
+msgid "Tue"
 msgstr ""
 
 #: blocks/event-calendar/render.php:129
 #: build/blocks/event-calendar/render.php:129
+msgid "Wed"
+msgstr ""
+
+#: blocks/event-calendar/render.php:130
+#: build/blocks/event-calendar/render.php:130
+msgid "Thu"
+msgstr ""
+
+#: blocks/event-calendar/render.php:131
+#: build/blocks/event-calendar/render.php:131
+msgid "Fri"
+msgstr ""
+
+#: blocks/event-calendar/render.php:132
+#: build/blocks/event-calendar/render.php:132
+msgid "Sat"
+msgstr ""
+
+#: blocks/event-calendar/render.php:133
+#: build/blocks/event-calendar/render.php:133
 msgid "Sun"
 msgstr ""
 
-#: blocks/event-calendar/render.php:158
-#: build/blocks/event-calendar/render.php:158
+#: blocks/event-calendar/render.php:162
+#: build/blocks/event-calendar/render.php:162
 msgid "Previous month"
 msgstr ""
 
-#: blocks/event-calendar/render.php:167
-#: build/blocks/event-calendar/render.php:167
+#: blocks/event-calendar/render.php:171
+#: build/blocks/event-calendar/render.php:171
 msgid "Next month"
-msgstr ""
-
-#: blocks/event-calendar/render.php:235
-#: build/blocks/event-calendar/render.php:235
-msgid "Few"
 msgstr ""
 
 #: blocks/event-calendar/render.php:239
 #: build/blocks/event-calendar/render.php:239
+msgid "Few"
+msgstr ""
+
+#: blocks/event-calendar/render.php:243
+#: build/blocks/event-calendar/render.php:243
 msgid "Many walks"
 msgstr ""
 
 #. translators: 1: long date, 2: number of events.
-#: blocks/event-calendar/render.php:249
-#: build/blocks/event-calendar/render.php:249
+#: blocks/event-calendar/render.php:253
+#: build/blocks/event-calendar/render.php:253
 #, php-format
 msgid "%1$s — %2$d walk"
 msgid_plural "%1$s — %2$d walks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: blocks/event-calendar/render.php:269
+#: blocks/event-calendar/render.php:273
 #: blocks/event-cards/render.php:110
 #: blocks/event-info-card/render.php:73
 #: blocks/event-map/render.php:44
-#: build/blocks/event-calendar/render.php:269
+#: build/blocks/event-calendar/render.php:273
 #: build/blocks/event-cards/render.php:110
 #: build/blocks/event-info-card/render.php:73
 #: build/blocks/event-map/render.php:44
 msgid "Price not listed"
 msgstr ""
 
-#: blocks/event-calendar/render.php:271
+#: blocks/event-calendar/render.php:275
 #: blocks/event-cards/render.php:112
 #: blocks/event-info-card/render.php:77
 #: blocks/event-map/render.php:43
-#: build/blocks/event-calendar/render.php:271
+#: build/blocks/event-calendar/render.php:275
 #: build/blocks/event-cards/render.php:112
 #: build/blocks/event-info-card/render.php:77
 #: build/blocks/event-map/render.php:43
@@ -122,10 +122,10 @@ msgstr ""
 
 #. translators: %d: lowest route price in kroner.
 #. translators: %d: lowest price in kroner.
-#: blocks/event-calendar/render.php:274
+#: blocks/event-calendar/render.php:278
 #: blocks/event-cards/render.php:115
 #: blocks/event-map/render.php:46
-#: build/blocks/event-calendar/render.php:274
+#: build/blocks/event-calendar/render.php:278
 #: build/blocks/event-cards/render.php:115
 #: build/blocks/event-map/render.php:46
 #, php-format
@@ -168,38 +168,38 @@ msgstr ""
 msgid "Show more walks"
 msgstr ""
 
-#: blocks/event-filters/render.php:66
-#: build/blocks/event-filters/render.php:66
+#: blocks/event-filters/render.php:69
+#: build/blocks/event-filters/render.php:69
 msgid "Short (0–10 km)"
 msgstr ""
 
-#: blocks/event-filters/render.php:67
-#: build/blocks/event-filters/render.php:67
+#: blocks/event-filters/render.php:70
+#: build/blocks/event-filters/render.php:70
 msgid "Medium (10–25 km)"
 msgstr ""
 
-#: blocks/event-filters/render.php:68
-#: build/blocks/event-filters/render.php:68
+#: blocks/event-filters/render.php:71
+#: build/blocks/event-filters/render.php:71
 msgid "Long (25+ km)"
 msgstr ""
 
-#: blocks/event-filters/render.php:73
+#: blocks/event-filters/render.php:83
 #: blocks/past-walks/render.php:99
-#: build/blocks/event-filters/render.php:73
+#: build/blocks/event-filters/render.php:83
 #: build/blocks/past-walks/render.php:99
 #: includes/event/class-event.php:732
 msgid "Region"
 msgstr ""
 
-#: blocks/event-filters/render.php:75
-#: build/blocks/event-filters/render.php:75
+#: blocks/event-filters/render.php:85
+#: build/blocks/event-filters/render.php:85
 msgid "All regions"
 msgstr ""
 
-#: blocks/event-filters/render.php:84
-#: blocks/event-info-card/render.php:270
-#: build/blocks/event-filters/render.php:84
-#: build/blocks/event-info-card/render.php:270
+#: blocks/event-filters/render.php:94
+#: blocks/event-info-card/render.php:282
+#: build/blocks/event-filters/render.php:94
+#: build/blocks/event-info-card/render.php:282
 #: includes/event/class-event.php:803
 #: build/resources/event-meta-fields/index.js:1
 #: build/resources/organiser-fields/index.js:1
@@ -208,38 +208,38 @@ msgstr ""
 msgid "Organiser"
 msgstr ""
 
-#: blocks/event-filters/render.php:86
-#: build/blocks/event-filters/render.php:86
+#: blocks/event-filters/render.php:96
+#: build/blocks/event-filters/render.php:96
 msgid "All organisers"
 msgstr ""
 
-#: blocks/event-filters/render.php:95
-#: blocks/event-filters/render.php:96
+#: blocks/event-filters/render.php:105
+#: blocks/event-filters/render.php:106
 #: blocks/past-walks/render.php:98
-#: build/blocks/event-filters/render.php:95
-#: build/blocks/event-filters/render.php:96
+#: build/blocks/event-filters/render.php:105
+#: build/blocks/event-filters/render.php:106
 #: build/blocks/past-walks/render.php:98
 #: includes/event/class-event.php:767
 msgid "Length"
 msgstr ""
 
-#: blocks/event-filters/render.php:107
-#: build/blocks/event-filters/render.php:107
+#: blocks/event-filters/render.php:117
+#: build/blocks/event-filters/render.php:117
 msgid "From date"
 msgstr ""
 
-#: blocks/event-filters/render.php:112
-#: build/blocks/event-filters/render.php:112
+#: blocks/event-filters/render.php:122
+#: build/blocks/event-filters/render.php:122
 msgid "To date"
 msgstr ""
 
-#: blocks/event-filters/render.php:120
-#: build/blocks/event-filters/render.php:120
+#: blocks/event-filters/render.php:130
+#: build/blocks/event-filters/render.php:130
 msgid "Free only"
 msgstr ""
 
-#: blocks/event-filters/render.php:125
-#: build/blocks/event-filters/render.php:125
+#: blocks/event-filters/render.php:135
+#: build/blocks/event-filters/render.php:135
 msgid "Reset"
 msgstr ""
 
@@ -268,10 +268,10 @@ msgid_plural "%s hours"
 msgstr[0] ""
 msgstr[1] ""
 
-#: blocks/event-info-card/render.php:122
-#: blocks/event-info-card/render.php:236
-#: build/blocks/event-info-card/render.php:122
-#: build/blocks/event-info-card/render.php:236
+#: blocks/event-info-card/render.php:128
+#: blocks/event-info-card/render.php:248
+#: build/blocks/event-info-card/render.php:128
+#: build/blocks/event-info-card/render.php:248
 #: build/resources/event-meta-fields/index.js:1
 #: resources/event-meta-fields/index.js:796
 msgid "Route"
@@ -279,129 +279,129 @@ msgstr ""
 
 #. translators: %s: distance in kilometres
 #. translators: %s: distance in kilometres, e.g. 8
-#: blocks/event-info-card/render.php:128
+#: blocks/event-info-card/render.php:134
 #: blocks/organiser-stats/render.php:31
-#: build/blocks/event-info-card/render.php:128
+#: build/blocks/event-info-card/render.php:134
 #: build/blocks/organiser-stats/render.php:31
 #: includes/class-event-seo-meta.php:217
 #, php-format
 msgid "%s km"
 msgstr ""
 
-#: blocks/event-info-card/render.php:145
-#: build/blocks/event-info-card/render.php:145
+#: blocks/event-info-card/render.php:157
+#: build/blocks/event-info-card/render.php:157
 msgid "I'm going"
 msgstr ""
 
-#: blocks/event-info-card/render.php:146
-#: build/blocks/event-info-card/render.php:146
+#: blocks/event-info-card/render.php:158
+#: build/blocks/event-info-card/render.php:158
 msgid "Attending"
 msgstr ""
 
-#: blocks/event-info-card/render.php:147
-#: build/blocks/event-info-card/render.php:147
+#: blocks/event-info-card/render.php:159
+#: build/blocks/event-info-card/render.php:159
 msgid "You are signed up — we have emailed you a confirmation."
 msgstr ""
 
-#: blocks/event-info-card/render.php:155
-#: build/blocks/event-info-card/render.php:155
+#: blocks/event-info-card/render.php:167
+#: build/blocks/event-info-card/render.php:167
 msgid "Sign-up failed. Please try again."
-msgstr ""
-
-#: blocks/event-info-card/render.php:156
-#: build/blocks/event-info-card/render.php:156
-msgid "Cancellation failed. Please try again."
-msgstr ""
-
-#: blocks/event-info-card/render.php:166
-#: build/blocks/event-info-card/render.php:166
-msgid "You are signed up for this walk."
 msgstr ""
 
 #: blocks/event-info-card/render.php:168
 #: build/blocks/event-info-card/render.php:168
+msgid "Cancellation failed. Please try again."
+msgstr ""
+
+#: blocks/event-info-card/render.php:178
+#: build/blocks/event-info-card/render.php:178
+msgid "You are signed up for this walk."
+msgstr ""
+
+#: blocks/event-info-card/render.php:180
+#: build/blocks/event-info-card/render.php:180
 msgid "You need an account to sign up. We will bring you straight back here."
 msgstr ""
 
-#: blocks/event-info-card/render.php:191
-#: build/blocks/event-info-card/render.php:191
+#: blocks/event-info-card/render.php:203
+#: build/blocks/event-info-card/render.php:203
 msgid "per participant"
 msgstr ""
 
-#: blocks/event-info-card/render.php:219
+#: blocks/event-info-card/render.php:231
 #: blocks/past-walks/render.php:95
-#: build/blocks/event-info-card/render.php:219
+#: build/blocks/event-info-card/render.php:231
 #: build/blocks/past-walks/render.php:95
 msgid "Date"
 msgstr ""
 
-#: blocks/event-info-card/render.php:226
-#: build/blocks/event-info-card/render.php:226
+#: blocks/event-info-card/render.php:238
+#: build/blocks/event-info-card/render.php:238
 msgid "Start time"
 msgstr ""
 
-#: blocks/event-info-card/render.php:231
-#: build/blocks/event-info-card/render.php:231
+#: blocks/event-info-card/render.php:243
+#: build/blocks/event-info-card/render.php:243
 msgid "Cutoff time"
 msgstr ""
 
-#: blocks/event-info-card/render.php:244
+#: blocks/event-info-card/render.php:256
 #: blocks/event-route-map/render.php:109
-#: build/blocks/event-info-card/render.php:244
+#: build/blocks/event-info-card/render.php:256
 #: build/blocks/event-route-map/render.php:109
 msgid "Download GPX"
 msgstr ""
 
-#: blocks/event-info-card/render.php:252
+#: blocks/event-info-card/render.php:264
 #: blocks/past-walks/render.php:97
-#: build/blocks/event-info-card/render.php:252
+#: build/blocks/event-info-card/render.php:264
 #: build/blocks/past-walks/render.php:97
 msgid "Place"
 msgstr ""
 
-#: blocks/event-info-card/render.php:261
-#: build/blocks/event-info-card/render.php:261
+#: blocks/event-info-card/render.php:273
+#: build/blocks/event-info-card/render.php:273
 msgid "Show directions"
 msgstr ""
 
-#: blocks/event-info-card/render.php:287
-#: build/blocks/event-info-card/render.php:287
+#: blocks/event-info-card/render.php:299
+#: build/blocks/event-info-card/render.php:299
 msgid "You are the organiser of this walk"
 msgstr ""
 
-#: blocks/event-info-card/render.php:290
-#: build/blocks/event-info-card/render.php:290
+#: blocks/event-info-card/render.php:302
+#: build/blocks/event-info-card/render.php:302
 #: includes/class-event-past-events.php:372
 msgid "This walk has taken place."
 msgstr ""
 
-#: blocks/event-info-card/render.php:331
-#: build/blocks/event-info-card/render.php:331
+#: blocks/event-info-card/render.php:343
+#: build/blocks/event-info-card/render.php:343
 msgid "Cancel your sign-up?"
-msgstr ""
-
-#: blocks/event-info-card/render.php:332
-#: build/blocks/event-info-card/render.php:332
-msgid "You will be taken off the list for this walk. You can sign up again later if you change your mind."
-msgstr ""
-
-#: blocks/event-info-card/render.php:336
-#: build/blocks/event-info-card/render.php:336
-msgid "No, keep my place"
 msgstr ""
 
 #: blocks/event-info-card/render.php:344
 #: build/blocks/event-info-card/render.php:344
+msgid "You will be taken off the list for this walk. You can sign up again later if you change your mind."
+msgstr ""
+
+#: blocks/event-info-card/render.php:348
+#: build/blocks/event-info-card/render.php:348
+msgid "No, keep my place"
+msgstr ""
+
+#: blocks/event-info-card/render.php:356
+#: build/blocks/event-info-card/render.php:356
 msgid "Yes, cancel"
 msgstr ""
 
-#: blocks/event-info-card/render.php:351
-#: build/blocks/event-info-card/render.php:351
+#: blocks/event-info-card/render.php:363
+#: build/blocks/event-info-card/render.php:363
 msgid "Book your place"
 msgstr ""
 
-#: blocks/event-info-card/render.php:353
-#: build/blocks/event-info-card/render.php:353
+#: blocks/event-info-card/render.php:365
+#: build/blocks/event-info-card/render.php:365
 msgid "Registration is handled by the organiser"
 msgstr ""
 
@@ -459,8 +459,8 @@ msgstr ""
 msgid "Download GPX (%s km)"
 msgstr ""
 
-#: blocks/month-quick-filter/render.php:33
-#: build/blocks/month-quick-filter/render.php:33
+#: blocks/month-quick-filter/render.php:43
+#: build/blocks/month-quick-filter/render.php:43
 #: blocks/month-quick-filter/edit.js:49
 #: build/blocks/month-quick-filter/index.js:1
 msgid "Jump to month"
@@ -993,40 +993,40 @@ msgstr ""
 msgid "Saturday"
 msgstr ""
 
-#: includes/class-facebook-importer.php:46
-#: includes/class-facebook-importer.php:47
-#: includes/class-facebook-importer.php:66
+#: includes/class-facebook-importer.php:54
+#: includes/class-facebook-importer.php:55
+#: includes/class-facebook-importer.php:74
 msgid "Add from Facebook"
 msgstr ""
 
-#: includes/class-facebook-importer.php:70
+#: includes/class-facebook-importer.php:78
 msgid "Paste one or more public Facebook event URLs, one per line (e.g. https://www.facebook.com/events/1234567890). Each new URL becomes a draft event prefilled with whatever Facebook exposes (title, date, organiser, cover image); you complete the routes and address in the editor and publish. URLs that were imported before are skipped, so it is safe to re-paste a whole list."
 msgstr ""
 
-#: includes/class-facebook-importer.php:76
+#: includes/class-facebook-importer.php:84
 msgid "Facebook event URLs, one per line"
 msgstr ""
 
 #. translators: %d: maximum number of URLs per import.
-#: includes/class-facebook-importer.php:80
+#: includes/class-facebook-importer.php:88
 #, php-format
 msgid "Up to %d links per import. Each event is fetched from Facebook, so a large batch takes a little while."
 msgstr ""
 
-#: includes/class-facebook-importer.php:82
+#: includes/class-facebook-importer.php:90
 msgid "Create draft events"
 msgstr ""
 
-#: includes/class-facebook-importer.php:104
+#: includes/class-facebook-importer.php:113
 msgid "You are not allowed to import events."
 msgstr ""
 
-#: includes/class-facebook-importer.php:418
+#: includes/class-facebook-importer.php:431
 msgid "Facebook event (untitled import)"
 msgstr ""
 
 #. translators: %d: number of drafts.
-#: includes/class-facebook-importer.php:569
+#: includes/class-facebook-importer.php:582
 #, php-format
 msgid "%d draft created with details from Facebook"
 msgid_plural "%d drafts created with details from Facebook"
@@ -1034,7 +1034,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of drafts.
-#: includes/class-facebook-importer.php:573
+#: includes/class-facebook-importer.php:586
 #, php-format
 msgid "%d empty draft created (Facebook exposed no details — fill in manually)"
 msgid_plural "%d empty drafts created (Facebook exposed no details — fill in manually)"
@@ -1042,7 +1042,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of events.
-#: includes/class-facebook-importer.php:577
+#: includes/class-facebook-importer.php:590
 #, php-format
 msgid "%d already imported and left untouched"
 msgid_plural "%d already imported and left untouched"
@@ -1050,7 +1050,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of URLs.
-#: includes/class-facebook-importer.php:581
+#: includes/class-facebook-importer.php:594
 #, php-format
 msgid "%d line was not a Facebook event URL"
 msgid_plural "%d lines were not Facebook event URLs"
@@ -1058,60 +1058,169 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of events.
-#: includes/class-facebook-importer.php:585
+#: includes/class-facebook-importer.php:598
 #, php-format
 msgid "%d draft could not be created"
 msgid_plural "%d drafts could not be created"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-facebook-importer.php:592
+#: includes/class-facebook-importer.php:605
 msgid "The new drafts are listed below — complete and publish each one."
 msgstr ""
 
-#: includes/class-facebook-importer.php:613
+#: includes/class-facebook-importer.php:626
 msgid "Collect links from a Facebook group"
 msgstr ""
 
-#: includes/class-facebook-importer.php:614
+#: includes/class-facebook-importer.php:627
 msgid "Group event lists are only visible when you are logged in to Facebook, so they cannot be fetched automatically. Instead, drag this button to your browser's bookmarks bar once:"
 msgstr ""
 
-#: includes/class-facebook-importer.php:615
+#: includes/class-facebook-importer.php:628
 msgid "Drag this button to your bookmarks bar instead of clicking it. Then use it while viewing a Facebook events page."
 msgstr ""
 
-#: includes/class-facebook-importer.php:615
+#: includes/class-facebook-importer.php:628
 msgid "★ Collect Facebook event links"
 msgstr ""
 
-#: includes/class-facebook-importer.php:616
+#: includes/class-facebook-importer.php:629
 msgid "Then, whenever you want to import: open the group's events page on Facebook (e.g. facebook.com/groups/…/events), scroll so the events you want are loaded, click the bookmarklet, and paste the copied links into the field above."
 msgstr ""
 
-#: includes/class-facebook-importer.php:643
+#: includes/class-facebook-importer.php:656
 msgid "Recent Facebook imports"
 msgstr ""
 
-#: includes/class-facebook-importer.php:646
+#: includes/class-facebook-importer.php:659
 #: includes/event/class-event.php:123
 msgid "Event"
 msgstr ""
 
-#: includes/class-facebook-importer.php:647
+#: includes/class-facebook-importer.php:660
 msgid "Status"
 msgstr ""
 
-#: includes/class-facebook-importer.php:648
+#: includes/class-facebook-importer.php:661
 msgid "Event date"
 msgstr ""
 
-#: includes/class-facebook-importer.php:649
+#: includes/class-facebook-importer.php:662
 msgid "Source"
 msgstr ""
 
-#: includes/class-facebook-importer.php:669
+#: includes/class-facebook-importer.php:682
 msgid "View on Facebook"
+msgstr ""
+
+#: includes/class-facebook-reminder.php:276
+msgid "Time to add walks from your Facebook groups. Open each group's events:"
+msgstr ""
+
+#: includes/class-facebook-reminder.php:283
+msgid "Steps:"
+msgstr ""
+
+#: includes/class-facebook-reminder.php:284
+msgid "Open the group's events on Facebook."
+msgstr ""
+
+#: includes/class-facebook-reminder.php:285
+msgid "Scroll so the events you want are loaded."
+msgstr ""
+
+#: includes/class-facebook-reminder.php:286
+msgid "Click the bookmarklet \"Collect Facebook event links\"."
+msgstr ""
+
+#: includes/class-facebook-reminder.php:287
+msgid "Paste the links into Add from Facebook."
+msgstr ""
+
+#: includes/class-facebook-reminder.php:288
+msgid "Complete the drafts and publish them."
+msgstr ""
+
+#. translators: %s: URL of the Add from Facebook admin screen.
+#: includes/class-facebook-reminder.php:292
+#, php-format
+msgid "Add from Facebook: %s"
+msgstr ""
+
+#: includes/class-facebook-reminder.php:297
+#, php-format
+msgid "Last import: %s"
+msgstr ""
+
+#: includes/class-facebook-reminder.php:298
+msgid "Last import: none yet"
+msgstr ""
+
+#. translators: %d: number of drafts.
+#: includes/class-facebook-reminder.php:300
+#, php-format
+msgid "Facebook drafts waiting: %d"
+msgid_plural "Facebook drafts waiting: %d"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of walks.
+#: includes/class-facebook-reminder.php:302
+#, php-format
+msgid "Walks from Facebook published in the last 14 days: %d"
+msgid_plural "Walks from Facebook published in the last 14 days: %d"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: number of walks, 2: date.
+#: includes/class-facebook-reminder.php:304
+#, php-format
+msgid "Walks from Facebook published since the reminders started (%2$s): %1$d"
+msgstr ""
+
+#: includes/class-facebook-reminder.php:306
+msgid "You get this email on a Monday when two weeks have passed since the last reminder and the last import. This is a trial: the email shows whether the routine is worth keeping."
+msgstr ""
+
+#: includes/class-facebook-reminder.php:309
+msgid "Facebook scraper: time to add walks from your groups"
+msgstr ""
+
+#: includes/class-facebook-reminder.php:321
+msgid "You are not allowed to change the Facebook groups."
+msgstr ""
+
+#. translators: %d: number of groups.
+#: includes/class-facebook-reminder.php:358
+#, php-format
+msgid "%d group saved."
+msgid_plural "%d groups saved."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of lines.
+#: includes/class-facebook-reminder.php:361
+#, php-format
+msgid "%d line was skipped: it was not a https://www.facebook.com/groups/… link."
+msgid_plural "%d lines were skipped: they were not https://www.facebook.com/groups/… links."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-facebook-reminder.php:367
+msgid "Facebook groups for the reminder"
+msgstr ""
+
+#: includes/class-facebook-reminder.php:368
+msgid "Every second Monday an email reminds you to collect walks from these groups, unless you imported walks in the last two weeks. One group per line: a name and its link (https://www.facebook.com/groups/…). No groups, no email."
+msgstr ""
+
+#: includes/class-facebook-reminder.php:372
+msgid "Facebook groups, one per line"
+msgstr ""
+
+#: includes/class-facebook-reminder.php:374
+msgid "Save groups"
 msgstr ""
 
 #: includes/class-geocoder.php:144
@@ -1336,13 +1445,13 @@ msgid "The source loaded, but no events were found in it. Its site may have chan
 msgstr ""
 
 #. translators: 1: GPX file URL, 2: error message.
-#: includes/class-scraper-base.php:508
+#: includes/class-scraper-base.php:510
 #, php-format
 msgid "Could not download the GPX file %1$s: %2$s"
 msgstr ""
 
 #. translators: 1: GPX file URL, 2: error message.
-#: includes/class-scraper-base.php:531
+#: includes/class-scraper-base.php:533
 #, php-format
 msgid "Could not add the GPX file %1$s: %2$s"
 msgstr ""

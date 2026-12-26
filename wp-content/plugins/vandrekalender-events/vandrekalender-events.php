@@ -47,6 +47,7 @@ require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-scraper-scheduler.php';
 require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-archive-job.php';
 require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-purge-job.php';
 require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-scraper-admin.php';
+require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-facebook-reminder.php';
 require_once VANDREKALENDER_EVENTS_DIR . 'includes/class-facebook-importer.php';
 require_once VANDREKALENDER_EVENTS_DIR . 'includes/scrapers/class-scraper-mammut.php';
 require_once VANDREKALENDER_EVENTS_DIR . 'includes/scrapers/class-scraper-sportstiming.php';
