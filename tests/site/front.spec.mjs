@@ -5,7 +5,10 @@ import { open, pages, watchProblems } from './helpers.mjs';
 const root = new URL('../../', import.meta.url);
 
 test('blocks.html has every block of the plugin', () => {
-  const blocks = new URL('wp-content/plugins/vandrekalender-events/blocks/', root);
+  const blocks = new URL(
+    'wp-content/plugins/vandrekalender-events/blocks/',
+    root
+  );
   const content = readFileSync(new URL('blocks.html', import.meta.url), 'utf8');
   const missing = readdirSync(blocks, { withFileTypes: true })
     .filter(entry => entry.isDirectory())
@@ -35,6 +38,19 @@ for (const [name, path, status] of paths) {
     expect(problems()).toEqual([]);
   });
 }
+
+test('header and footer each show their own menu', async ({ page }) => {
+  await open(page, '/');
+  for (const [part, label] of [
+    ['header', 'Header link'],
+    ['footer', 'Footer link'],
+  ]) {
+    await expect(
+      page.locator(`${part} .wp-block-navigation-item__label`),
+      `the menus in setup.php must have the IDs in parts/${part}.html`
+    ).toHaveText([label]);
+  }
+});
 
 test.describe('blocks', () => {
   test.beforeEach(async ({ page }) => {
@@ -76,7 +92,9 @@ test.describe('blocks', () => {
   });
 
   test('hero slider: arrows move the counter', async ({ page }) => {
-    const slider = page.locator('.wp-block-vandrekalender-slider.is-hero-progress');
+    const slider = page.locator(
+      '.wp-block-vandrekalender-slider.is-hero-progress'
+    );
     const counter = slider.locator('.swiper-page-counter');
     await expect(counter).toHaveText('1 / 5');
     await slider.locator('.swiper-button-next').click();
