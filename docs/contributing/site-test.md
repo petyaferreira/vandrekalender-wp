@@ -25,7 +25,7 @@ It checks that:
   - the map (`tests/site/map.spec.mjs`) has a marker for each walk with coordinates, follows the filters, works in a tab that was hidden on load, and a click or a tap on a marker opens its walk
   - "Jeg kommer" (`tests/site/join.spec.mjs`) signs you up and off, also after a reload; logged out, you log in first and come back signed up; the organiser's email says how many people come; the organiser and a past walk have no button
 
-It does not see changes in spacing or colour, or anything that needs real content, settings or an outside service (forms, email delivery, Google login). The map's background comes from OpenStreetMap, so the map checks leave it out. The site is in Danish only; the English checks come with [#296](https://github.com/petyaferreira/vandrekalender-wp/issues/296).
+It does not see changes in spacing or colour, or anything that needs real content, settings or an outside service (forms, email delivery, Google login). The browser cannot reach any other site, so another site being slow or down does not fail the test. That is why the map has no background there. The site is in Danish only; the English checks come with [#296](https://github.com/petyaferreira/vandrekalender-wp/issues/296).
 
 ## The made-up walks
 

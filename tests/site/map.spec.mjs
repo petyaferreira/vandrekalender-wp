@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { openWalks, walks, watchProblems } from './helpers.mjs';
 
 // The map in its tab on the page with upcoming walks, as a visitor uses it.
+// Its background comes from another site, which playwright.config.mjs blocks.
 
 const onMap = walks.filter(walk => walk.month > 0 && walk.onMap);
 const by = organiser => walk => walk.organiser === organiser;
@@ -9,10 +10,8 @@ const count = (list, municipality) =>
   list.filter(walk => walk.municipality === municipality).length;
 
 let problems;
-test.beforeEach(async ({ page }) => {
+test.beforeEach(({ page }) => {
   problems = watchProblems(page);
-  // The background comes from another site. The map must work without it.
-  await page.route(/tile\.openstreetmap\.org/, route => route.abort());
 });
 test.afterEach(() => {
   expect(problems()).toEqual([]);
