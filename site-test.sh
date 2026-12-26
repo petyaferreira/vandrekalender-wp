@@ -81,6 +81,14 @@ wp core install --url="$SITE_URL" --title="Site test" --admin_user="$SITE_USER" 
 # The Docker image can be some days behind a WordPress release.
 wp core update
 wp core update-db
+# WordPress must not update itself, or add a language, while the tests run.
+wp config set AUTOMATIC_UPDATER_DISABLED true --raw
+# Our own texts in Danish, as visitors see them. WordPress accepts the language
+# when it has a file for it. An empty one: the real one comes from wordpress.org,
+# and the tests must not need that. So month names stay English.
+compose exec -T wordpress sh -c 'mkdir -p wp-content/languages && echo "<?php return [ \"messages\" => [] ];" >wp-content/languages/da_DK.l10n.php'
+wp site switch-language da_DK
+wp option update timezone_string Europe/Copenhagen
 wp rewrite structure '/%postname%/'
 wp theme activate vandrekalender-theme
 wp plugin activate --all
@@ -88,8 +96,8 @@ echo "WordPress $(wp core version), with:"
 # Without loading them: a plugin's welcome redirect after activation ends WP-CLI.
 wp plugin list --status=active --fields=name,version --skip-plugins --skip-themes
 
-SITE_PAGES=$(wp eval-file - "$(base64 <tests/site/blocks.html | tr -d '\n')" <tests/site/setup.php)
-export SITE_PAGES
+SITE_CONTENT=$(wp eval-file - "$(base64 <tests/site/blocks.html | tr -d '\n')" <tests/site/setup.php)
+export SITE_CONTENT
 
 echo "==> Testing"
 failed=0
