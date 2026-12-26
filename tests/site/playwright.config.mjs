@@ -20,6 +20,12 @@ export default defineConfig({
   use: {
     ...devices['Desktop Chrome'],
     baseURL,
+    // No other site can be reached. The map's background, for example, comes from
+    // OpenStreetMap, and slow answers from there kept a test waiting until it
+    // failed.
+    launchOptions: {
+      args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost'],
+    },
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },

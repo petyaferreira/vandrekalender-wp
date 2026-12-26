@@ -23,7 +23,7 @@ It checks that:
   - the month chips, the calendar's month arrows and choosing a day show the right walks, also after a filter change
   - "Vis flere vandreture" adds walks, also after a filter change
 
-It does not see changes in spacing or colour, or anything that needs real content, settings or an outside service (forms, email, Google login). The site is in Danish only; the English checks come with [#296](https://github.com/petyaferreira/vandrekalender-wp/issues/296). The map and "Jeg kommer" are only loaded; using them is [#454](https://github.com/petyaferreira/vandrekalender-wp/issues/454).
+It does not see changes in spacing or colour, or anything that needs real content, settings or an outside service (forms, email, Google login). The browser cannot reach any other site, so another site being slow or down does not fail the test. That is why the map has no background there. The site is in Danish only; the English checks come with [#296](https://github.com/petyaferreira/vandrekalender-wp/issues/296). The map and "Jeg kommer" are only loaded; using them is [#454](https://github.com/petyaferreira/vandrekalender-wp/issues/454).
 
 ## The made-up walks
 

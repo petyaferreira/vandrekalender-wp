@@ -15,8 +15,8 @@ export const watchProblems = page => {
   const problems = [];
   page.on('pageerror', error => problems.push(`JavaScript: ${error.message}`));
   page.on('response', response => {
-    // Only this site's own files, the plugins' included: another site being
-    // down (Gravatar, for example) is not an update that broke something.
+    // Only this site's own files, the plugins' included: other sites cannot be
+    // reached here (playwright.config.mjs).
     if (
       response.url().startsWith(process.env.SITE_URL) &&
       response.status() >= 400 &&
