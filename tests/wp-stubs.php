@@ -332,3 +332,122 @@ function maybe_unserialize( $data ) {
 	}
 	return $data;
 }
+
+/*
+ * A minimal post store for tests that run upsert_event(): inserts are recorded
+ * in $GLOBALS['vandrekalender_test_inserts'], meta in 'vandrekalender_test_meta'.
+ */
+$GLOBALS['vandrekalender_test_inserts'] = [];
+$GLOBALS['vandrekalender_test_meta']    = [];
+
+/**
+ * Records the insert and returns a new post ID.
+ *
+ * @param array $postarr  Post fields.
+ * @param bool  $wp_error Whether to return a WP_Error on failure.
+ * @return int Post ID.
+ */
+function wp_insert_post( array $postarr, bool $wp_error = false ): int { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- same signature as WordPress.
+	$GLOBALS['vandrekalender_test_inserts'][] = $postarr;
+	return 1000 + count( $GLOBALS['vandrekalender_test_inserts'] );
+}
+
+/**
+ * Stores a meta value in the test store.
+ *
+ * @param int    $post_id Post ID.
+ * @param string $key     Meta key.
+ * @param mixed  $value   Value.
+ * @return bool
+ */
+function update_post_meta( int $post_id, string $key, $value ): bool {
+	$GLOBALS['vandrekalender_test_meta'][ $post_id ][ $key ] = $value;
+	return true;
+}
+
+/**
+ * Reads a meta value from the test store.
+ *
+ * @param int    $post_id Post ID.
+ * @param string $key     Meta key.
+ * @param bool   $single  Ignored.
+ * @return mixed
+ */
+function get_post_meta( int $post_id, string $key = '', bool $single = false ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- same signature as WordPress.
+	return $GLOBALS['vandrekalender_test_meta'][ $post_id ][ $key ] ?? '';
+}
+
+/**
+ * No bot user in the test store.
+ *
+ * @param string $field Field.
+ * @param string $value Value.
+ * @return false
+ */
+function get_user_by( string $field, string $value ): bool { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	return false;
+}
+
+/**
+ * User creation fails in the test store, so the author ID is 0.
+ *
+ * @param array $userdata User fields.
+ * @return int
+ */
+function wp_insert_user( array $userdata ): int { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	return 0;
+}
+
+/**
+ * Password stand-in.
+ *
+ * @param int  $length        Length.
+ * @param bool $special_chars Ignored.
+ * @param bool $extra         Ignored.
+ * @return string
+ */
+function wp_generate_password( int $length = 12, bool $special_chars = true, bool $extra = false ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	return str_repeat( 'x', $length );
+}
+
+/**
+ * Content filter stand-in.
+ *
+ * @param string $data Content.
+ * @return string
+ */
+function wp_kses_post( string $data ): string {
+	return $data;
+}
+
+/**
+ * Text field sanitiser stand-in.
+ *
+ * @param string $str Text.
+ * @return string
+ */
+function sanitize_textarea_field( string $str ): string {
+	return trim( $str );
+}
+
+/**
+ * Term assignment is ignored.
+ *
+ * @param int          $post_id  Post ID.
+ * @param string|array $terms    Terms.
+ * @param string       $taxonomy Taxonomy.
+ * @return array
+ */
+function wp_set_object_terms( int $post_id, $terms, string $taxonomy ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	return [];
+}
+
+/**
+ * No post has a thumbnail in the test store.
+ *
+ * @param int $post_id Post ID.
+ * @return bool
+ */
+function has_post_thumbnail( int $post_id ): bool { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	return false;
+}

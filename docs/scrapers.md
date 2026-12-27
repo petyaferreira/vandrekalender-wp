@@ -94,19 +94,19 @@ The free/paid state (`is_free`) and the `event_length` taxonomy are **not scrape
 
 Pattern extraction runs after direct mapping. If a pattern matches, the field is populated; if not, the field is left null and passed to Layer 3.
 
-### Layer 3 — Leave empty, hold as draft, or reject
+### Layer 3 — Leave empty, publish without a pin, or skip
 
-Some fields cannot be extracted from some sources. Rather than guessing or silently publishing incomplete data, missing fields are handled explicitly by severity:
+Some fields cannot be extracted from some sources. Rather than guessing, missing fields are handled explicitly by severity. Nothing is held as a draft:
 
 | Missing field | Behaviour |
 |---|---|
 | Optional field (e.g. a route's `start_time`) | Field left null. Event still published. Card shows no badge for that field |
 | `event_routes` distance | Route left without distance, event published. Card shows no distance badge ([no enrichment queue](decisions/0014-no-enrichment-queue.md)) |
-| `event_lat` / `event_lng` (geocoding failed) | Event held as **draft** — coordinates required for the map view. Admin must resolve |
-| `event_date` | Event held as **draft** — date is a required field |
-| `post_title` | Event **rejected** entirely — not created |
+| `event_lat` / `event_lng` (geocoding failed) | Event **published** without a pin. It is missing from the map but still in the list and calendar (on 26 Dec 2026 that was 31 of 589 upcoming walks; holding them as drafts would hide real walks). `wp vandrekalender regeocode` can repair them later |
+| `event_date` | Event **skipped** — not created, and an existing post is left untouched. `upsert_event()` records the warning `Skipped a walk without a date: <source URL>` in the Scraper Log |
+| `post_title` | The same, with the warning `Skipped a walk without a title: <source URL>` |
 
-This replaces the confidence-scoring system from the original plan. These Layer 3 rules alone decide publish vs draft vs reject.
+This replaces the confidence-scoring system from the original plan. These Layer 3 rules alone decide publish vs skip. A skipped walk's URL is still marked as seen, so the [removal sweep](#removal-events-cancelled-at-the-source) does not draft an existing post for it.
 
 ### Field mapping reference
 
@@ -126,9 +126,9 @@ This replaces the confidence-scoring system from the original plan. These Layer 
 | `is_free` | — | Computed at read time | From `event_routes` prices — not stored, not scraped |
 | `event_length` | — | Derived on save | Taxonomy auto-assigned from route distances — not scraped |
 | `event_region` | — | Derived on save | Taxonomy assigned from `event_municipality` — not scraped |
-| `event_lat` / `event_lng` | 3 | Draft if missing | Required for map view |
-| `event_date` | 3 | Draft if missing | Required field |
-| `post_title` | 3 | Reject if missing | Event not created |
+| `event_lat` / `event_lng` | 3 | Publish without a pin if missing | The walk is not on the map |
+| `event_date` | 3 | Skip if missing | Event not created, warning in the Scraper Log |
+| `post_title` | 3 | Skip if missing | Event not created, warning in the Scraper Log |
 
 ---
 
@@ -180,7 +180,7 @@ Results are cached for a month per ~10 m. `Geocoder::municipality_from_coords()`
 
 **Place names: not built.** There is no lookup for landmark names ("Stevns Klint"); Opdag Verden no longer needs one (see its row above). See `docs/history/dawa-migration-plan.md` → Place names.
 
-**Scraper Log.** Problems do not stop a scraper but are collected per run (`Geocoder::take_issues()`, plus the scraper's own `take_warnings()`, e.g. a failed GPX download) and shown under the run's row in **Events → Scraper Log**, and as warnings in `./scrape.sh`: a missing token, failed requests (with the HTTP status or error), unknown municipality codes, and the two lookups above.
+**Scraper Log.** Problems do not stop a scraper but are collected per run (`Geocoder::take_issues()`, plus the scraper's own `take_warnings()`, e.g. a failed GPX download) and shown under the run's row in **Events → Scraper Log**, and as warnings in `./scrape.sh`: a missing token, failed requests (with the HTTP status or error), unknown municipality codes, the two lookups above, and a walk skipped for a missing date or title (`Skipped a walk without a date: <URL>`).
 
 **Repairing events from the outage.** `wp vandrekalender regeocode [--since=2026-10-01] [--dry-run]` repairs scraped events created since the given date: an address but no coordinates gets geocoded, and coordinates but no municipality (DVL) gets the reverse lookup. Locally it fixed 164 of 165 DVL events; the miss was a trip in Germany. It ran on production on 9 Oct 2026 (25 events fixed, 1 without a match). The command is kept on purpose: it only touches events missing coordinates or a municipality, so it is safe to run again after any future geocoder outage.
 
