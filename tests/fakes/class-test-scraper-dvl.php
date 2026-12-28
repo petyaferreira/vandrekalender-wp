@@ -83,4 +83,15 @@ class Test_Scraper_DVL extends Vandrekalender_Scraper_DVL {
 	public function sweep_for_test(): void {
 		$this->unpublish_stale_events();
 	}
+
+	/**
+	 * Download a featured image.
+	 *
+	 * @param int    $post_id Post ID.
+	 * @param string $url     Image URL.
+	 * @return bool
+	 */
+	public function sideload_image_for_test( int $post_id, string $url ): bool {
+		return $this->set_featured_image_from_url( $post_id, $url );
+	}
 }

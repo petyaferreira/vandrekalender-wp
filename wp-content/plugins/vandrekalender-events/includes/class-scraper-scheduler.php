@@ -11,7 +11,8 @@ defined( 'ABSPATH' ) || exit;
  * `wp vandrekalender scrape`). Every run, automatic or manual, is recorded via
  * Vandrekalender_Scraper_Log so the Scraper Log admin page shows its history.
  * Automatic runs also email an alert when a source stops or starts working
- * again (Vandrekalender_Scraper_Alerts).
+ * again, or when 5 or more of its images fail to download
+ * (Vandrekalender_Scraper_Alerts).
  *
  * @package Vandrekalender
  */
@@ -123,6 +124,7 @@ class Vandrekalender_Scraper_Scheduler {
 
 		$started = microtime( true );
 		$results = [];
+		$images  = [];
 		$total   = 0;
 
 		// Start clean, so nothing from before this run is blamed on a scraper.
@@ -152,6 +154,7 @@ class Vandrekalender_Scraper_Scheduler {
 			// Geocoding and GPX download problems do not stop a scraper, but
 			// leave events without a map pin, region or route map — show them
 			// on this scraper's row.
+			$images[ $name ]    = $scraper->take_image_failures();
 			$result['warnings'] = array_merge( Vandrekalender_Geocoder::take_issues(), $scraper->take_warnings() );
 			$results[]          = $result;
 		}
@@ -169,7 +172,7 @@ class Vandrekalender_Scraper_Scheduler {
 		// Only the nightly run on production emails; a manual run prints its
 		// problems in the terminal.
 		if ( 'cron' === $entry['trigger'] ) {
-			Vandrekalender_Scraper_Alerts::notify( $entry );
+			Vandrekalender_Scraper_Alerts::notify( $entry, $images );
 		}
 
 		return $entry;
