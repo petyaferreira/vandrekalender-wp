@@ -221,6 +221,7 @@ class DvlScraperTest extends TestCase {
 			'image'        => '',
 		];
 		$page = Test_Scraper_DVL::fixture( '22-kilometer-gennem-moelleaadalen.html' );
+		$page = str_replace( 'Farum Station', 'Farum Station. Tog fra Hillerød', $page );
 
 		Vandrekalender_Geocoder::$addresses   = [];
 		Vandrekalender_Geocoder::$lookups     = [];
@@ -228,9 +229,9 @@ class DvlScraperTest extends TestCase {
 		$event                                = $this->scraper->build_event( $tour, $page );
 		Vandrekalender_Geocoder::$approximate = false;
 
-		$this->assertSame( 'Farum Station', $event[ Event::META_ADDRESS ] );
+		$this->assertSame( 'Farum Station. Tog fra Hillerød', $event[ Event::META_ADDRESS ] );
 		$this->assertSame( 'Farum Station', $event[ Event::META_PLACE_NAME ] );
-		$this->assertSame( [ 'Farum Station' ], Vandrekalender_Geocoder::$addresses );
+		$this->assertSame( [ 'Farum Station' ], Vandrekalender_Geocoder::$addresses, 'without the transit note' );
 		$this->assertSame( Vandrekalender_Geocoder::TEST_LAT, $event[ Event::META_LAT ] );
 		$this->assertSame( Vandrekalender_Geocoder::TEST_LNG, $event[ Event::META_LNG ] );
 		$this->assertSame( Vandrekalender_Geocoder::TEST_MUNICIPALITY, $event[ Event::META_MUNICIPALITY ] );

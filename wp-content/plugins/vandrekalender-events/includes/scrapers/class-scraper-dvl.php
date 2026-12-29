@@ -10,7 +10,8 @@ defined( 'ABSPATH' ) || exit;
  * id, title, slug, local date and start time, distance, chapter, exact
  * meeting-point coordinates and image. That list is the index; each tour
  * page (/ture/<id>/<slug>) is then fetched for the meeting point (its
- * schema.org Event JSON-LD, else the "Mødested" line), the description and the free note in "Om turen".
+ * schema.org Event JSON-LD, else the "Mødested" line), the description and
+ * the free note in "Om turen".
  *
  * Every date of a repeating tour is its own tour with its own id, so the id
  * is part of the source URL. Meeting points are often station or landmark
@@ -212,11 +213,11 @@ class Vandrekalender_Scraper_DVL extends Vandrekalender_Scraper_Base {
 			if ( '' !== $municipality ) {
 				$event[ \Vandrekalender\Event::META_MUNICIPALITY ] = $municipality;
 			}
-		} elseif ( '' !== $address ) {
+		} elseif ( '' !== $place ) {
 			// A tour without a pin (lat/lng 0 in the list): try the meeting
-			// point as an address. Station and landmark names often do not
+			// point's place name (without transit notes) as an address. Station and landmark names often do not
 			// geocode; then the coordinates stay unset (#387).
-			$geo = ( new Vandrekalender_Geocoder() )->geocode( $address );
+			$geo = ( new Vandrekalender_Geocoder() )->geocode( $place );
 			if ( null !== $geo ) {
 				$event[ \Vandrekalender\Event::META_LAT ]                  = $geo['lat'];
 				$event[ \Vandrekalender\Event::META_LNG ]                  = $geo['lng'];
