@@ -1,5 +1,10 @@
 // Fluent Forms overrides — plugin ships its own styles, so !important where needed.
 .fluentform {
+  .ff-el-form-control,
+  .ff-btn-submit {
+    font-family: inherit;
+  }
+
   .ff-el-form-control {
     background-color: var(--wp--preset--color--cream);
 
@@ -18,6 +23,7 @@
     background-color: var(--wp--preset--color--forest) !important;
     color: var(--wp--preset--color--white) !important;
     border: none !important;
+    border-radius: 999px !important;
     transition: filter 0.15s ease;
 
     &:hover {
