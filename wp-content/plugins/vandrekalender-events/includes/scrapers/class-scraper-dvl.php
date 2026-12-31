@@ -10,7 +10,8 @@ defined( 'ABSPATH' ) || exit;
  * id, title, slug, local date and start time, distance, chapter, exact
  * meeting-point coordinates and image. That list is the index; each tour
  * page (/ture/<id>/<slug>) is then fetched for the meeting point (its
- * schema.org Event JSON-LD), the description and the free note in "Om turen".
+ * schema.org Event JSON-LD, else the "Mødested" line), the description and
+ * the free note in "Om turen".
  *
  * Every date of a repeating tour is its own tour with its own id, so the id
  * is part of the source URL. Meeting points are often station or landmark
@@ -212,6 +213,17 @@ class Vandrekalender_Scraper_DVL extends Vandrekalender_Scraper_Base {
 			if ( '' !== $municipality ) {
 				$event[ \Vandrekalender\Event::META_MUNICIPALITY ] = $municipality;
 			}
+		} elseif ( '' !== $place ) {
+			// A tour without a pin (lat/lng 0 in the list): try the meeting
+			// point's place name (without transit notes) as an address. Station and landmark names often do not
+			// geocode; then the coordinates stay unset (#387).
+			$geo = ( new Vandrekalender_Geocoder() )->geocode( $place );
+			if ( null !== $geo ) {
+				$event[ \Vandrekalender\Event::META_LAT ]                  = $geo['lat'];
+				$event[ \Vandrekalender\Event::META_LNG ]                  = $geo['lng'];
+				$event[ \Vandrekalender\Event::META_MUNICIPALITY ]         = $geo['municipality'];
+				$event[ \Vandrekalender\Event::META_LOCATION_APPROXIMATE ] = $geo['approximate'];
+			}
 		}
 
 		return $event;
@@ -233,22 +245,29 @@ class Vandrekalender_Scraper_DVL extends Vandrekalender_Scraper_Base {
 
 	/**
 	 * The meeting point: the location name in the tour page's schema.org
-	 * Event JSON-LD.
+	 * Event JSON-LD. A tour without a pin has no `location` there (#387), so
+	 * the "Mødested" value in the page's practical info block is the fallback.
 	 *
 	 * @param string $page HTML of the tour page.
 	 * @return string
 	 */
 	private static function meeting_point( string $page ): string {
-		if ( ! preg_match_all( '#<script type="application/ld\+json">(.*?)</script>#s', $page, $matches ) ) {
-			return '';
+		if ( preg_match_all( '#<script type="application/ld\+json">(.*?)</script>#s', $page, $matches ) ) {
+			foreach ( $matches[1] as $json ) {
+				$data = json_decode( $json, true );
+				if ( is_array( $data ) && 'Event' === ( $data['@type'] ?? '' ) ) {
+					$name = $data['location']['name'] ?? '';
+					$name = is_string( $name ) ? trim( (string) preg_replace( '/\s+/u', ' ', $name ) ) : '';
+					if ( '' !== $name ) {
+						return $name;
+					}
+					break;
+				}
+			}
 		}
 
-		foreach ( $matches[1] as $json ) {
-			$data = json_decode( $json, true );
-			if ( is_array( $data ) && 'Event' === ( $data['@type'] ?? '' ) ) {
-				$name = $data['location']['name'] ?? '';
-				return is_string( $name ) ? trim( (string) preg_replace( '/\s+/u', ' ', $name ) ) : '';
-			}
+		if ( preg_match( '#<dt[^>]*>(?:(?!</dt>).)*?M\x{00F8}dested\s*</dt>\s*<dd[^>]*>(.*?)</dd>#su', $page, $match ) ) {
+			return self::clean_text( $match[1] );
 		}
 
 		return '';

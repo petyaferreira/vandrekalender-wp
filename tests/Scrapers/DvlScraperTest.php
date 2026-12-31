@@ -202,6 +202,44 @@ class DvlScraperTest extends TestCase {
 	}
 
 	/**
+	 * A tour without a pin (lat/lng 0, no `location` in the JSON-LD, #387)
+	 * takes its place from the "Mødested" line and is geocoded from it.
+	 */
+	public function test_tour_without_pin_uses_meeting_point_and_geocodes_it(): void {
+		$tour = [
+			'id'           => '5d4bf435-9bbc-40d3-977a-d6d44a4551b8',
+			'slug'         => '22-kilometer-gennem-moelleaadalen',
+			'url'          => 'https://www.dvl.dk/ture/5d4bf435-9bbc-40d3-977a-d6d44a4551b8/22-kilometer-gennem-moelleaadalen',
+			'title'        => '22 kilometer gennem Mølleådalen',
+			'date'         => '2026-12-13',
+			'start_time'   => '09:30',
+			'distance'     => '22',
+			'chapter'      => '',
+			'chapter_slug' => '',
+			'lat'          => 0.0,
+			'lng'          => 0.0,
+			'image'        => '',
+		];
+		$page = Test_Scraper_DVL::fixture( '22-kilometer-gennem-moelleaadalen.html' );
+		$page = str_replace( 'Farum Station', 'Farum Station. Tog fra Hillerød', $page );
+
+		Vandrekalender_Geocoder::$addresses   = [];
+		Vandrekalender_Geocoder::$lookups     = [];
+		Vandrekalender_Geocoder::$approximate = true;
+		$event                                = $this->scraper->build_event( $tour, $page );
+		Vandrekalender_Geocoder::$approximate = false;
+
+		$this->assertSame( 'Farum Station. Tog fra Hillerød', $event[ Event::META_ADDRESS ] );
+		$this->assertSame( 'Farum Station', $event[ Event::META_PLACE_NAME ] );
+		$this->assertSame( [ 'Farum Station' ], Vandrekalender_Geocoder::$addresses, 'without the transit note' );
+		$this->assertSame( Vandrekalender_Geocoder::TEST_LAT, $event[ Event::META_LAT ] );
+		$this->assertSame( Vandrekalender_Geocoder::TEST_LNG, $event[ Event::META_LNG ] );
+		$this->assertSame( Vandrekalender_Geocoder::TEST_MUNICIPALITY, $event[ Event::META_MUNICIPALITY ] );
+		$this->assertTrue( $event[ Event::META_LOCATION_APPROXIMATE ], 'postcode centre only' );
+		$this->assertSame( [], Vandrekalender_Geocoder::$lookups, 'no reverse lookup without a list pin' );
+	}
+
+	/**
 	 * A page without the embedded list gives no events and no seen URLs, so
 	 * the run is reported as broken and nothing is drafted.
 	 */
