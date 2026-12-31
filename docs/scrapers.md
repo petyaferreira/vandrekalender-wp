@@ -180,7 +180,7 @@ Results are cached for a month per ~10 m. `Geocoder::municipality_from_coords()`
 
 **Place names: not built.** There is no lookup for landmark names ("Stevns Klint"); Opdag Verden no longer needs one (see its row above). See `docs/history/dawa-migration-plan.md` → Place names.
 
-**Scraper Log.** Problems do not stop a scraper but are collected per run (`Geocoder::take_issues()`, plus the scraper's own `take_warnings()`, e.g. a failed GPX download) and shown under the run's row in **Events → Scraper Log**, and as warnings in `./scrape.sh`: a missing token, failed requests (with the HTTP status or error), unknown municipality codes, and the two lookups above.
+**Scraper Log.** Problems do not stop a scraper but are collected per run (`Geocoder::take_issues()`, plus the scraper's own `take_warnings()`, e.g. a failed GPX download or a failed image download) and shown under the run's row in **Events → Scraper Log**, and as warnings in `./scrape.sh`: a missing token, failed requests (with the HTTP status or error), unknown municipality codes, and the two lookups above.
 
 **Repairing events from the outage.** `wp vandrekalender regeocode [--since=2026-10-01] [--dry-run]` repairs scraped events created since the given date: an address but no coordinates gets geocoded, and coordinates but no municipality (DVL) gets the reverse lookup. Locally it fixed 164 of 165 DVL events; the miss was a trip in Germany. It ran on production on 9 Oct 2026 (25 events fixed, 1 without a match). The command is kept on purpose: it only touches events missing coordinates or a municipality, so it is safe to run again after any future geocoder outage.
 
@@ -192,6 +192,13 @@ When a source's site moves or changes, its scraper usually does not fail: it jus
 - `Scheduler::execute()` stores it as `problem` in the scraper's log entry. A scraper that throws gets its error message as `problem`.
 - After a **cron** run (production only), `Vandrekalender_Scraper_Alerts::notify()` compares the sources with a `problem` against the ones stored in the `vandrekalender_scraper_alerts` option. It emails `kontakt@allevandreture.dk` (filter `vandrekalender_scraper_alert_email`) when a source newly breaks or works again, and sends nothing while a source stays broken, so a broken source gives one email, not one every night. If `wp_mail()` fails, the option is not updated and the next run tries again. Manual runs never email.
 - Emails go through `wp_mail()` with the admin email as From. On production FluentSMTP sends them, as kontakt@allevandreture.dk (see `docs/deployment.md` → Email).
+
+#### Failed images
+
+`set_featured_image_from_url()` used to drop a failed `media_sideload_image()` silently, which hid #354 (23 of 35 Sportstiming events without image) for months. Now:
+
+- **Scraper Log:** every failure is a warning with the event, the image URL and the error. The download is retried on every run, so it warns on every run while the image keeps failing.
+- **Email:** `Scraper::take_image_failures()` hands the run's failures to `Scheduler::execute()`, which passes them to `Vandrekalender_Scraper_Alerts::notify()`. When **5 or more** images from one source fail in a cron run, it emails the same address as above (subject "Images failed to download"), with the source, the count and up to 5 example events with image URL and error. The sources at 5 or more are kept in the `vandrekalender_scraper_image_alerts` option (apart from `vandrekalender_scraper_alerts`: this is not a broken source), so there is no repeat while a source stays at 5 or more; a run below 5 clears it, and 5 failures email again. A source with a `problem` in the run keeps its state. If `wp_mail()` fails, the state is not updated and the next night tries again. Manual runs never email.
 
 If a source ever legitimately lists no events for a while (between seasons), expect one "stopped working" email and one "works again" email when it lists events again.
 

@@ -24,6 +24,13 @@ abstract class Vandrekalender_Scraper_Base {
 	protected array $warnings = [];
 
 	/**
+	 * Images that could not be downloaded in the current run.
+	 *
+	 * @var array<int, array{event: string, url: string, error: string}>
+	 */
+	protected array $image_failures = [];
+
+	/**
 	 * Why the source gave no events in the current run, or '' if it gave some.
 	 *
 	 * @var string
@@ -53,6 +60,7 @@ abstract class Vandrekalender_Scraper_Base {
 	public function run(): int {
 		$this->seen_source_urls = [];
 		$this->source_problem   = '';
+		$this->image_failures   = [];
 
 		$html   = $this->fetch();
 		$events = $this->parse( $html );
@@ -111,6 +119,20 @@ abstract class Vandrekalender_Scraper_Base {
 
 		$this->warnings = [];
 		return $lines;
+	}
+
+	/**
+	 * Return and clear the images that could not be downloaded since the last call.
+	 *
+	 * Read by Vandrekalender_Scraper_Scheduler::execute() after each scraper;
+	 * Vandrekalender_Scraper_Alerts emails when a source has 5 or more.
+	 *
+	 * @return array<int, array{event: string, url: string, error: string}>
+	 */
+	public function take_image_failures(): array {
+		$failures             = $this->image_failures;
+		$this->image_failures = [];
+		return $failures;
 	}
 
 	/**
@@ -721,6 +743,20 @@ abstract class Vandrekalender_Scraper_Base {
 		$attachment_id = media_sideload_image( $url, $post_id, null, 'id' );
 		remove_filter( 'image_sideload_extensions', [ self::class, 'allow_avif' ] );
 		if ( is_wp_error( $attachment_id ) ) {
+			// The download is retried on every run, so this warns every run
+			// while the image keeps failing (#358).
+			$event = (string) get_the_title( $post_id );
+			$error = $attachment_id->get_error_message();
+
+			$this->image_failures[] = [
+				'event' => $event,
+				'url'   => $url,
+				'error' => $error,
+			];
+			$this->record_warning(
+				/* translators: 1: event title, 2: image URL, 3: error message. */
+				sprintf( __( 'Could not download the image for "%1$s" from %2$s: %3$s', 'vandrekalender-events' ), $event, $url, $error )
+			);
 			return false;
 		}
 

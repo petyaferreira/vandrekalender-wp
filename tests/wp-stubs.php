@@ -332,3 +332,150 @@ function maybe_unserialize( $data ) {
 	}
 	return $data;
 }
+
+/**
+ * Singular or plural text, as WordPress for English.
+ *
+ * @param string $single Singular.
+ * @param string $plural Plural.
+ * @param int    $number Number.
+ * @param string $domain Text domain.
+ * @return string
+ */
+function _n( string $single, string $plural, int $number, string $domain = 'default' ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	return 1 === $number ? $single : $plural;
+}
+
+/**
+ * Hooks are not run in the tests: accepted and forgotten.
+ *
+ * @param string   $hook     Hook name.
+ * @param callable $callback Callback.
+ * @return true
+ */
+function add_filter( string $hook, $callback ): bool { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	return true;
+}
+
+/**
+ * Hooks are not run in the tests: accepted and forgotten.
+ *
+ * @param string   $hook     Hook name.
+ * @param callable $callback Callback.
+ * @return bool
+ */
+function remove_filter( string $hook, $callback ): bool { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	return true;
+}
+
+/**
+ * Filters are not run in the tests: the value comes back as it is.
+ *
+ * @param string $hook  Hook name.
+ * @param mixed  $value Value.
+ * @return mixed
+ */
+function apply_filters( string $hook, $value ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	return $value;
+}
+
+/**
+ * Stand-in for the media functions that WordPress loads from wp-admin; the
+ * scraper base class only checks that this one exists.
+ *
+ * @return int
+ */
+function media_handle_sideload(): int {
+	return 0;
+}
+
+/**
+ * Download an image into the media library. A test sets
+ * $GLOBALS['vandrekalender_test_sideload_result'] to the result it wants.
+ *
+ * @param string $url     Image URL.
+ * @param int    $post_id Post ID.
+ * @return int|WP_Error
+ */
+function media_sideload_image( string $url, int $post_id ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	return $GLOBALS['vandrekalender_test_sideload_result'] ?? new WP_Error( 'http_request_failed', 'no result set' );
+}
+
+/**
+ * Title of a test post.
+ *
+ * @param int $post_id Post ID.
+ * @return string
+ */
+function get_the_title( int $post_id ): string {
+	return $GLOBALS['vandrekalender_test_posts'][ $post_id ]->post_title ?? '';
+}
+
+/**
+ * Options live in a global array, so a test can seed and read them.
+ *
+ * @param string $option  Name.
+ * @param mixed  $default_value Value when not set.
+ * @return mixed
+ */
+function get_option( string $option, $default_value = false ) {
+	return $GLOBALS['vandrekalender_test_options'][ $option ] ?? $default_value;
+}
+
+/**
+ * Stores an option in the global array.
+ *
+ * @param string $option   Name.
+ * @param mixed  $value    Value.
+ * @param bool   $autoload Ignored.
+ * @return true
+ */
+function update_option( string $option, $value, bool $autoload = true ): bool { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	$GLOBALS['vandrekalender_test_options'][ $option ] = $value;
+	return true;
+}
+
+/**
+ * Site name and nothing else.
+ *
+ * @param string $show What to show.
+ * @return string
+ */
+function get_bloginfo( string $show = '' ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	return 'Alle Vandreture';
+}
+
+/**
+ * Text as it is (the tests use no entities).
+ *
+ * @param string $text  Text.
+ * @param int    $quote Quote style.
+ * @return string
+ */
+function wp_specialchars_decode( string $text, int $quote = ENT_NOQUOTES ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	return $text;
+}
+
+/**
+ * Admin URL.
+ *
+ * @param string $path Path.
+ * @return string
+ */
+function admin_url( string $path = '' ): string {
+	return 'https://example.test/wp-admin/' . $path;
+}
+
+/**
+ * Records the email. $GLOBALS['vandrekalender_test_mail_ok'] = false makes it fail.
+ *
+ * @param string $to      Recipient.
+ * @param string $subject Subject.
+ * @param string $message Body.
+ * @param array  $headers Headers.
+ * @return bool
+ */
+function wp_mail( string $to, string $subject, string $message, array $headers = [] ): bool { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter -- same signature as WordPress.
+	$GLOBALS['vandrekalender_test_mails'][] = compact( 'to', 'subject', 'message', 'headers' );
+	return $GLOBALS['vandrekalender_test_mail_ok'] ?? true;
+}
