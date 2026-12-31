@@ -28,9 +28,17 @@ class Vandrekalender_Facebook_Importer {
 	const MAX_BATCH = 30;
 
 	/**
+	 * The two-weekly reminder and its groups setting.
+	 *
+	 * @var Vandrekalender_Facebook_Reminder
+	 */
+	private Vandrekalender_Facebook_Reminder $reminder;
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
+		$this->reminder = new Vandrekalender_Facebook_Reminder();
 		add_action( 'admin_menu', [ $this, 'register_page' ] );
 		add_action( 'admin_post_' . self::ACTION, [ $this, 'handle_import' ] );
 	}
@@ -84,6 +92,7 @@ class Vandrekalender_Facebook_Importer {
 		echo '</form>';
 
 		$this->render_bookmarklet();
+		$this->reminder->render_settings();
 		$this->render_recent_imports();
 
 		echo '</div>';
@@ -156,6 +165,10 @@ class Vandrekalender_Facebook_Importer {
 			} else {
 				++$counts['created'];
 			}
+		}
+
+		if ( $counts['created'] + $counts['empty'] > 0 ) {
+			Vandrekalender_Facebook_Reminder::record_import();
 		}
 
 		$args = [];

@@ -32,6 +32,19 @@ function __( string $text, string $domain = 'default' ): string { // phpcs:ignor
 }
 
 /**
+ * Plural translation: returns the singular for 1, the plural otherwise, untranslated.
+ *
+ * @param string $single Singular text.
+ * @param string $plural Plural text.
+ * @param int    $number Number.
+ * @param string $domain Text domain.
+ * @return string
+ */
+function _n( string $single, string $plural, int $number, string $domain = 'default' ): string { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- same signature as WordPress.
+	return 1 === $number ? $single : $plural;
+}
+
+/**
  * Remove trailing slashes and backslashes (as WordPress).
  *
  * @param string $value Value.

@@ -43,6 +43,7 @@ require VANDREKALENDER_TEST_INCLUDES . '/trait-polylang-language.php';
 require VANDREKALENDER_TEST_INCLUDES . '/class-event-past-events.php';
 require VANDREKALENDER_TEST_INCLUDES . '/class-event-join.php';
 require VANDREKALENDER_TEST_INCLUDES . '/class-rank-math-analytics.php';
+require VANDREKALENDER_TEST_INCLUDES . '/class-facebook-reminder.php';
 require VANDREKALENDER_TEST_INCLUDES . '/scrapers/class-scraper-dvl.php';
 require VANDREKALENDER_TEST_INCLUDES . '/scrapers/class-scraper-mammut.php';
 require VANDREKALENDER_TEST_INCLUDES . '/scrapers/class-scraper-opdagverden.php';
