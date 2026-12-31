@@ -153,7 +153,7 @@ Danish, and "du" to the visitor. Short and practical: what it is, where, when, w
 
 ## Known differences
 
-What the site does today that does not follow this page: some text shows in the browser's own fonts, two buttons are not pills, and the `pebble` text on an organiser card falls to 4.4:1 while the card is `cream` on hover ([#424](https://github.com/petyaferreira/vandrekalender-wp/issues/424)). Do not copy them.
+None known. When the site does something this page does not describe, list it here with its issue number and do not copy it.
 
 ## Changing the design
 

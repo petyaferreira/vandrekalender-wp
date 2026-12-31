@@ -12,6 +12,14 @@ body {
   margin: 0;
 }
 
+// Form controls do not inherit the page's font by default.
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 // Login/out link in the header, styled as an outline pill button. The core
 // loginout block renders a plain link that switches between "Log in" and
 // "Log out" with the user's session state.

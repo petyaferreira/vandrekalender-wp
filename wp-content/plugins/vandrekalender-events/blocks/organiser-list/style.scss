@@ -43,6 +43,12 @@
     &:hover,
     &:focus-visible {
       background: var(--wp--preset--color--cream, #faf5ec);
+
+      // pebble is 4.36:1 on cream; AA needs 4.5:1
+      .vk-organiser-list__walks,
+      .vk-organiser-list__regions {
+        color: var(--wp--preset--color--charcoal, #1d1a14);
+      }
     }
   }
 
