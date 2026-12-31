@@ -83,4 +83,23 @@ class Test_Scraper_DVL extends Vandrekalender_Scraper_DVL {
 	public function sweep_for_test(): void {
 		$this->unpublish_stale_events();
 	}
+
+	/**
+	 * Run upsert_event().
+	 *
+	 * @param array $event Event data.
+	 * @return bool
+	 */
+	public function upsert_for_test( array $event ): bool {
+		return $this->upsert_event( $event );
+	}
+
+	/**
+	 * Warnings recorded so far, as message => count.
+	 *
+	 * @return array<string, int>
+	 */
+	public function warnings_for_test(): array {
+		return $this->warnings;
+	}
 }

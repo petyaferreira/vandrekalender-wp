@@ -216,6 +216,22 @@ abstract class Vandrekalender_Scraper_Base {
 			return false;
 		}
 
+		// A walk without a date or a title is not saved. Nothing is created, and
+		// an existing post is left untouched; run() has already marked the URL as
+		// seen, so the removal sweep does not draft that post either.
+		$missing = '';
+		if ( '' === trim( (string) ( $event[ \Vandrekalender\Event::META_DATE ] ?? '' ) ) ) {
+			/* translators: %s: source URL. */
+			$missing = __( 'Skipped a walk without a date: %s', 'vandrekalender-events' );
+		} elseif ( '' === trim( (string) ( $event['post_title'] ?? '' ) ) ) {
+			/* translators: %s: source URL. */
+			$missing = __( 'Skipped a walk without a title: %s', 'vandrekalender-events' );
+		}
+		if ( '' !== $missing ) {
+			$this->record_warning( sprintf( $missing, (string) $event[ $source_url_key ] ) );
+			return false;
+		}
+
 		// Deduplicate by source URL.
 		$existing = get_posts(
 			[
