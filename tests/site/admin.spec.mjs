@@ -1,15 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { open, pages, watchProblems } from './helpers.mjs';
+import { logIn, open, pages, watchProblems } from './helpers.mjs';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/wp-login.php');
-  // WordPress focuses this field 200 ms after loading. Filling in the form before
-  // that can put the password in the username field.
-  await expect(page.locator('#user_login')).toBeFocused();
-  await page.fill('#user_login', process.env.SITE_USER);
-  await page.fill('#user_pass', process.env.SITE_PASSWORD);
-  await page.click('#wp-submit');
-  await page.waitForURL(url => !url.pathname.endsWith('/wp-login.php'));
+  await logIn(page, process.env.SITE_USER, process.env.SITE_PASSWORD);
   // On a new site, plugins such as Rank Math first redirect to a welcome screen
   // of their own, once each. Reload until wp-admin itself opens.
   await expect(async () => {

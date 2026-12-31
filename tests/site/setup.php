@@ -82,6 +82,24 @@ foreach ( $site_test_content as $site_test_slug => $site_test_page ) {
 	);
 }
 
+// Someone who runs a walk, and two people who can join it.
+$site_test_users = [];
+
+foreach ( [ 'arrangoer', 'deltager1', 'deltager2' ] as $site_test_user ) {
+	$site_test_users[ $site_test_user ] = wp_insert_user(
+		[
+			'user_login' => $site_test_user,
+			'user_pass'  => 'site-test',
+			'user_email' => "$site_test_user@example.com",
+			'role'       => 'subscriber',
+		]
+	);
+
+	if ( is_wp_error( $site_test_users[ $site_test_user ] ) ) {
+		WP_CLI::error( $site_test_user . ': ' . $site_test_users[ $site_test_user ]->get_error_message() );
+	}
+}
+
 // Made-up walks (decision 0029: no real walks, people or places to meet). Every
 // month in $site_test_months has these ten, so the tests know what to expect
 // whatever day they run. None is in the current month: how many of its days have
@@ -110,6 +128,14 @@ $site_test_walks = [
 	[ 28, 'Nattur', 'København', 'Prøveholdet', [ 42 => '300' ] ],
 ];
 
+// Where the walks of a municipality are on the map: far enough apart to be three
+// separate places when the whole country shows.
+$site_test_places = [
+	'København' => [ 55.68, 12.57 ],
+	'Aarhus'    => [ 56.15, 10.2 ],
+	'Aalborg'   => [ 57.05, 9.92 ],
+];
+
 // Months from now. 14 months ago is before what the past walks page lists.
 $site_test_months = [ -14, -3, -2, -1, 1, 2, 3 ];
 
@@ -134,9 +160,13 @@ foreach ( $site_test_months as $site_test_month ) {
 			];
 		}
 
+		// Søtur has no coordinates, so it is not on the map.
+		[ $site_test_lat, $site_test_lng ] = 'Søtur' === $site_test_name ? [ 0, 0 ] : $site_test_places[ $site_test_municipality ];
+
 		$site_test_event = $site_test_insert(
 			[
 				'post_type'    => \Vandrekalender\Event::CUSTOMPOSTTYPE,
+				'post_author'  => $site_test_users['arrangoer'],
 				'post_title'   => $site_test_title,
 				'post_content' => '<!-- wp:paragraph --><p>En opdigtet tur.</p><!-- /wp:paragraph -->',
 				// Saving these also gives the walk its region and lengths.
@@ -144,6 +174,8 @@ foreach ( $site_test_months as $site_test_month ) {
 					\Vandrekalender\Event::META_DATE   => $site_test_date,
 					\Vandrekalender\Event::META_ROUTES => $site_test_routes,
 					\Vandrekalender\Event::META_MUNICIPALITY => $site_test_municipality,
+					\Vandrekalender\Event::META_LAT    => $site_test_lat,
+					\Vandrekalender\Event::META_LNG    => $site_test_lng,
 				],
 			]
 		);
@@ -158,6 +190,7 @@ foreach ( $site_test_months as $site_test_month ) {
 			'organiser'    => $site_test_organiser,
 			'km'           => array_keys( $site_test_prices ),
 			'prices'       => array_values( $site_test_prices ),
+			'onMap'        => 0 !== $site_test_lat,
 		];
 	}
 }

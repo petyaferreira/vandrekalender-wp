@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { open, walks, watchProblems } from './helpers.mjs';
+import { openWalks, walks, watchProblems } from './helpers.mjs';
 
 // What a visitor sees when they filter and browse walks, on the made-up walks
 // from setup.php. The expected walks are worked out here from that list.
@@ -24,18 +24,6 @@ test.beforeEach(({ page }) => {
 test.afterEach(() => {
   expect(problems()).toEqual([]);
 });
-
-const openWalks = async (page, path) => {
-  await open(page, path);
-  // A change made before the page's scripts have started is lost. The form stops
-  // its own submit once they have, and nothing else happens.
-  await page.waitForFunction(
-    () =>
-      !document
-        .querySelector('.vk-filters')
-        .dispatchEvent(new Event('submit', { cancelable: true }))
-  );
-};
 
 const chip = (page, index) => page.locator('.vk-months__chip').nth(index);
 

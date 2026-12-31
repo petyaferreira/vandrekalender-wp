@@ -156,10 +156,15 @@ store('vandrekalender/event-map', {
           });
           marker.bindPopup(popupHtml(event, ctx.i18n), { closeButton: false });
 
+          // Hovering shows the popup while the mouse is on the pin or the
+          // popup. A click or tap keeps it open until the visitor closes it.
+          let kept = false;
           let closeTimer;
           const cancelClose = () => clearTimeout(closeTimer);
           const scheduleClose = () => {
-            closeTimer = setTimeout(() => marker.closePopup(), 200);
+            if (!kept) {
+              closeTimer = setTimeout(() => marker.closePopup(), 200);
+            }
           };
 
           marker.on('mouseover', function () {
@@ -167,6 +172,17 @@ store('vandrekalender/event-map', {
             this.openPopup();
           });
           marker.on('mouseout', scheduleClose);
+          // Leaflet's own click handler, which runs first, closes a popup that
+          // is already open. A tap sends a mouseover before its click, so on a
+          // phone the popup would close at once.
+          marker.on('click', function () {
+            cancelClose();
+            this.openPopup();
+            kept = true;
+          });
+          marker.on('popupclose', () => {
+            kept = false;
+          });
 
           marker.on('popupopen', function () {
             const popupEl = this.getPopup().getElement();

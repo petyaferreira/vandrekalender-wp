@@ -40,3 +40,27 @@ export const open = async (page, path, status = 200) => {
   const response = await page.goto(path);
   expect(response.status(), `status of ${path}`).toBe(status);
 };
+
+/** Opens a page with walks and waits until its filters react. */
+export const openWalks = async (page, path) => {
+  await open(page, path);
+  // A change made before the page's scripts have started is lost. The form stops
+  // its own submit once they have, and nothing else happens.
+  await page.waitForFunction(
+    () =>
+      !document
+        .querySelector('.vk-filters')
+        .dispatchEvent(new Event('submit', { cancelable: true }))
+  );
+};
+
+/** Fills in the login form that is open. */
+export const logIn = async (page, user, password) => {
+  // WordPress focuses this field 200 ms after loading. Filling in the form before
+  // that can put the password in the username field.
+  await expect(page.locator('#user_login')).toBeFocused();
+  await page.fill('#user_login', user);
+  await page.fill('#user_pass', password);
+  await page.click('#wp-submit');
+  await page.waitForURL(url => !url.pathname.endsWith('/wp-login.php'));
+};
