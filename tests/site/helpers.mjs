@@ -1,7 +1,11 @@
 import { expect } from '@playwright/test';
 
-/** The pages setup.php made: `{ id, slug, path }`. */
-export const pages = JSON.parse(process.env.SITE_PAGES);
+/**
+ * What setup.php made. `pages`: `{ id, slug, path }`. `walks`, by date:
+ * `{ id, path, title, month, date, municipality, organiser, km, prices }`, where
+ * `month` counts from the current month: -1 is last month.
+ */
+export const { pages, walks } = JSON.parse(process.env.SITE_CONTENT);
 
 /**
  * Collects what went wrong in the browser while a test uses the page. Call it
@@ -11,8 +15,8 @@ export const watchProblems = page => {
   const problems = [];
   page.on('pageerror', error => problems.push(`JavaScript: ${error.message}`));
   page.on('response', response => {
-    // Only this site's own files, the plugins' included: another site being
-    // down (Gravatar, for example) is not an update that broke something.
+    // Only this site's own files, the plugins' included: other sites cannot be
+    // reached here (playwright.config.mjs).
     if (
       response.url().startsWith(process.env.SITE_URL) &&
       response.status() >= 400 &&

@@ -2,9 +2,10 @@
 /**
  * Test content for ./site-test.sh, run with `wp eval-file` on a new site.
  *
- * Makes one page with every block (blocks.html, passed as the first argument)
- * and one page per theme pattern, then prints them as JSON for the tests. A
- * pattern made for a post type (the organiser sections) gets a post of that type.
+ * Makes one page with every block (blocks.html, passed as the first argument),
+ * one page per theme pattern, made-up walks and the two pages that list them,
+ * then prints the pages and the walks as JSON for the tests. A pattern made for a
+ * post type (the organiser sections) gets a post of that type.
  *
  * @package Vandrekalender
  */
@@ -49,31 +50,141 @@ foreach ( WP_Block_Patterns_Registry::get_instance()->get_all_registered() as $s
 	}
 }
 
+/**
+ * Inserts a post, or stops with the error.
+ *
+ * @param array<string,mixed> $post Post fields, unslashed.
+ * @return array{id: int, path: string}
+ */
+$site_test_insert = static function ( array $post ): array {
+	$id = wp_insert_post( wp_slash( $post + [ 'post_status' => 'publish' ] ), true );
+
+	if ( is_wp_error( $id ) ) {
+		WP_CLI::error( $post['post_title'] . ': ' . $id->get_error_message() );
+	}
+
+	return [
+		'id'   => $id,
+		'path' => wp_make_link_relative( (string) get_permalink( $id ) ),
+	];
+};
+
 $site_test_pages = [];
 
 foreach ( $site_test_content as $site_test_slug => $site_test_page ) {
-	$site_test_id = wp_insert_post(
-		wp_slash(
-			[
-				'post_type'    => $site_test_page['type'] ?? 'page',
-				'post_status'  => 'publish',
-				'post_name'    => $site_test_slug,
-				'post_title'   => $site_test_page['title'],
-				'post_content' => $site_test_page['content'],
-			]
-		),
-		true
+	$site_test_pages[] = [ 'slug' => $site_test_slug ] + $site_test_insert(
+		[
+			'post_type'    => $site_test_page['type'] ?? 'page',
+			'post_name'    => $site_test_slug,
+			'post_title'   => $site_test_page['title'],
+			'post_content' => $site_test_page['content'],
+		]
 	);
-
-	if ( is_wp_error( $site_test_id ) ) {
-		WP_CLI::error( $site_test_slug . ': ' . $site_test_id->get_error_message() );
-	}
-
-	$site_test_pages[] = [
-		'id'   => $site_test_id,
-		'slug' => $site_test_slug,
-		'path' => wp_make_link_relative( (string) get_permalink( $site_test_id ) ),
-	];
 }
 
-echo wp_json_encode( $site_test_pages );
+// Made-up walks (decision 0029: no real walks, people or places to meet). Every
+// month in $site_test_months has these ten, so the tests know what to expect
+// whatever day they run. None is in the current month: how many of its days have
+// passed changes from day to day. Day 5 has two walks from different organisers.
+// One organiser has five walks a month, enough for "Vis flere" after a filter.
+$site_test_walks = [
+	// Day, name, municipality, organiser, price in kroner per km ('' is not listed).
+	[ 5, 'Skovtur', 'København', 'Testvandrerne', [ 8 => '0' ] ],
+	[ 5, 'Strandtur', 'Aarhus', 'Prøveholdet', [ 18 => '100' ] ],
+	[ 8, 'Bytur', 'København', 'Testvandrerne', [ 8 => '50' ] ],
+	[ 11, 'Bakketur', 'Aarhus', 'Testvandrerne', [ 30 => '200' ] ],
+	[ 14, 'Søtur', 'Aalborg', 'Prøveholdet', [ 12 => '' ] ],
+	[ 17, 'Hedetur', 'Aarhus', 'Testvandrerne', [ 18 => '0' ] ],
+	[
+		20,
+		'Fjordtur',
+		'Aalborg',
+		'Øvelsesklubben',
+		[
+			9  => '0',
+			27 => '150',
+		],
+	],
+	[ 23, 'Mosetur', 'København', 'Testvandrerne', [ 14 => '75' ] ],
+	[ 25, 'Engtur', 'Aarhus', 'Øvelsesklubben', [ 6 => '0' ] ],
+	[ 28, 'Nattur', 'København', 'Prøveholdet', [ 42 => '300' ] ],
+];
+
+// Months from now. 14 months ago is before what the past walks page lists.
+$site_test_months = [ -14, -3, -2, -1, 1, 2, 3 ];
+
+$site_test_first_day = new DateTimeImmutable( 'first day of this month', wp_timezone() );
+$site_test_events    = [];
+
+foreach ( $site_test_months as $site_test_month ) {
+	$site_test_year_month = $site_test_first_day->modify( "$site_test_month months" )->format( 'Y-m' );
+
+	foreach ( $site_test_walks as [ $site_test_day, $site_test_name, $site_test_municipality, $site_test_organiser, $site_test_prices ] ) {
+		$site_test_date   = sprintf( '%s-%02d', $site_test_year_month, $site_test_day );
+		$site_test_title  = "$site_test_name $site_test_year_month";
+		$site_test_routes = [];
+
+		foreach ( $site_test_prices as $site_test_km => $site_test_price ) {
+			$site_test_routes[] = [
+				'id'          => "route-$site_test_km",
+				'distance_km' => (string) $site_test_km,
+				'start_time'  => '10:00',
+				'cutoff_time' => '',
+				'price'       => $site_test_price,
+			];
+		}
+
+		$site_test_event = $site_test_insert(
+			[
+				'post_type'    => \Vandrekalender\Event::CUSTOMPOSTTYPE,
+				'post_title'   => $site_test_title,
+				'post_content' => '<!-- wp:paragraph --><p>En opdigtet tur.</p><!-- /wp:paragraph -->',
+				// Saving these also gives the walk its region and lengths.
+				'meta_input'   => [
+					\Vandrekalender\Event::META_DATE   => $site_test_date,
+					\Vandrekalender\Event::META_ROUTES => $site_test_routes,
+					\Vandrekalender\Event::META_MUNICIPALITY => $site_test_municipality,
+				],
+			]
+		);
+
+		wp_set_object_terms( $site_test_event['id'], $site_test_organiser, \Vandrekalender\Event::TAX_ORGANISER );
+
+		$site_test_events[] = $site_test_event + [
+			'title'        => $site_test_title,
+			'month'        => $site_test_month,
+			'date'         => $site_test_date,
+			'municipality' => $site_test_municipality,
+			'organiser'    => $site_test_organiser,
+			'km'           => array_keys( $site_test_prices ),
+			'prices'       => array_values( $site_test_prices ),
+		];
+	}
+}
+
+// The two pages that list walks, as on the live site. The upcoming ones have the
+// same blocks as the front page, in the pattern the organiser pages use; on a page
+// they are not limited to one organiser.
+$site_test_insert(
+	[
+		'post_type'    => 'page',
+		'post_name'    => 'kommende-ture',
+		'post_title'   => 'Kommende ture',
+		'post_content' => $site_test_content['pattern-organiser-walks']['content'],
+	]
+);
+$site_test_insert(
+	[
+		'post_type'    => 'page',
+		'post_name'    => Vandrekalender_Past_Walks::SLUG,
+		'post_title'   => 'Tidligere vandreture',
+		'post_content' => '<!-- wp:vandrekalender/event-filters {"walks":"past"} /--><!-- wp:vandrekalender/month-quick-filter {"direction":"past"} /--><!-- wp:vandrekalender/past-walks /-->',
+	]
+);
+
+echo wp_json_encode(
+	[
+		'pages' => $site_test_pages,
+		'walks' => $site_test_events,
+	]
+);

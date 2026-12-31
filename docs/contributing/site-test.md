@@ -18,8 +18,18 @@ It checks that:
 - every slider type starts, the arrows work, the marquee moves and the tabs switch
 - the block editor opens every block and pattern without "invalid content"
 - our own code writes no PHP warning, and nothing at all a fatal error
+- with made-up walks (`tests/site/walks.spec.mjs`), on a page with the upcoming walks and on the past walks page:
+  - each filter, several together and reset show the right walks and the right count, also after a reload, and quick changes of organiser end on the last one
+  - the month chips, the calendar's month arrows and choosing a day show the right walks, also after a filter change
+  - "Vis flere vandreture" adds walks, also after a filter change
 
-It does not see changes in spacing or colour, or anything that needs real content, settings or an outside service (forms, email, Google login). The filters, calendar, map and "Jeg kommer" are only loaded, without walks; using them comes in the second step of [#399](https://github.com/petyaferreira/vandrekalender-wp/issues/399).
+It does not see changes in spacing or colour, or anything that needs real content, settings or an outside service (forms, email, Google login). The browser cannot reach any other site, so another site being slow or down does not fail the test. That is why the map has no background there. The site is in Danish only; the English checks come with [#296](https://github.com/petyaferreira/vandrekalender-wp/issues/296). The map and "Jeg kommer" are only loaded; using them is [#454](https://github.com/petyaferreira/vandrekalender-wp/issues/454).
+
+## The made-up walks
+
+`tests/site/setup.php` makes the same ten walks in each of the three months before and the three months after the current one, and in one month that is too old to be listed. No walk is in the current month, so the result is the same on any day of the month. The tests get the list of walks and work out from it what each filter should show. When you need another kind of walk, change one of the ten or add to them there.
+
+Our own texts are in Danish. WordPress's own (month names, for example) are in English, because its Danish would have to come from wordpress.org on every run.
 
 ## When it runs
 
@@ -33,5 +43,5 @@ Open the run on GitHub and read the step **Site test**. The file `site-test-repo
 
 ## When you add something
 
-- **A block:** add it to `tests/site/blocks.html` (copy the markup from the code editor). The test fails until you do. A block with its own JavaScript also needs a check in `tests/site/front.spec.mjs`.
+- **A block:** add it to `tests/site/blocks.html` (copy the markup from the code editor). The test fails until you do. A block with its own JavaScript also needs a check in `tests/site/front.spec.mjs`, or in `tests/site/walks.spec.mjs` when it shows walks.
 - **A pattern:** nothing to do. `tests/site/setup.php` makes a page for each one, or an organiser page when the pattern is for that post type.
