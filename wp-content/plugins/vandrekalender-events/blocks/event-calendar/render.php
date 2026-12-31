@@ -24,6 +24,8 @@ Vandrekalender_Event_Rest_Api::seed_filters_state();
 // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Read-only view params.
 $vk_month_param = isset( $_GET['maaned'] ) ? sanitize_text_field( wp_unslash( $_GET['maaned'] ) ) : '';
 $vk_day_param   = isset( $_GET['dag'] ) ? sanitize_text_field( wp_unslash( $_GET['dag'] ) ) : '';
+// No `dag` at all is a fresh page load; an empty `dag=` means the visitor closed the open day (view.js).
+$vk_day_unset = ! isset( $_GET['dag'] );
 // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 // Pin what the page itself filters by (the term on a region or length
@@ -84,6 +86,11 @@ if ( $vk_count_from <= $vk_count_to ) {
 	);
 }
 
+// A fresh page load on the current month opens today when it has walks.
+if ( ! $vk_selected && $vk_day_unset && ! empty( $vk_counts[ $vk_today_key ] ) ) {
+	$vk_selected = $vk_today_key;
+}
+
 // The selected day's events, if any day is selected.
 $vk_day_event_ids = [];
 if ( $vk_selected ) {
@@ -116,6 +123,11 @@ if ( $vk_selected ) {
 
 	// One query each for posts and meta instead of several per event.
 	_prime_post_caches( $vk_day_event_ids, false, true );
+
+	// The free/paid filter can leave today empty although the count shows walks: then nothing opens.
+	if ( ! $vk_day_event_ids && $vk_day_unset ) {
+		$vk_selected = '';
+	}
 }
 
 $vk_month_label = wp_date( 'F Y', $vk_first_ts, new DateTimeZone( 'UTC' ) );

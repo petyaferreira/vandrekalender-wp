@@ -101,8 +101,11 @@ const { state } = store('vandrekalender/event-calendar', {
     *selectDay() {
       const { day } = getElement().ref.dataset;
       const url = new URL(window.location);
-      if (url.searchParams.get('dag') === day) {
-        url.searchParams.delete('dag');
+      // The button's `is-selected` class tells whether the day is open, not the
+      // URL: today is open without a `dag` param. Closing sets an empty `dag=`,
+      // which render.php reads as "closed by the visitor".
+      if (getElement().ref.classList.contains('is-selected')) {
+        url.searchParams.set('dag', '');
       } else {
         url.searchParams.set('dag', day);
       }
