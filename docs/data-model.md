@@ -51,6 +51,7 @@ Each route object:
 | `distance_km` | float | Distance in kilometres e.g. `30.0` |
 | `start_time` | string | Departure time. Format: `HH:MM` |
 | `cutoff_time` | int | Maximum allowed completion time in hours e.g. `8` |
+| `lap_m` | string | Optional. Length of one lap in metres on a timed walk, e.g. `5666`. Never in `distance_km` |
 | `price` | float | Price in DKK. `0` = free |
 | `gpx_id` | string | Attachment ID of the GPX file in the Media Library. Empty string when none. Set by the editor or a scraper |
 | `gpx_source_url` | string | The URL on the source site the GPX was downloaded from. Set by scrapers only, to avoid re-downloading on every run. Empty for organiser uploads. Stripped by `Event::strip_gpx_source_url()` from every public response — the core `view`-context REST output (`rest_prepare_event`) and the custom `/vandrekalender/v1/events` endpoints (`class-event-rest-api.php`). Still present in `edit` context so the block editor round-trips it on save without erasing it |
@@ -65,7 +66,7 @@ Example:
 ]
 ```
 
-A timed walk (Sportstiming "24 timer", laps of a fixed length) has a route with an empty `distance_km` and `cutoff_time` set to the hours. The info card shows one chip per route, also for a single route; its label is "N km" from `distance_km`, otherwise "N hours" ("24 timer") from `cutoff_time`, otherwise "Route". A single route with neither gets no chip.
+An optional `lap_m` (string, metres) holds the length of one lap of a timed walk; the info card shows it as its own row "Omgang" under "Makstid" and hides the row when it is empty. A timed walk (Sportstiming "24 timer", laps of a fixed length) has a route with an empty `distance_km` and `cutoff_time` set to the hours. The info card shows one chip per route, also for a single route; its label is "N km" from `distance_km`, otherwise "N hours" ("24 timer") from `cutoff_time`, otherwise "Route". A single route with neither gets no chip.
 
 Route display name is derived at render time — never stored: `{post_title} {distance_km} km` e.g. "Mammutmarch 50 km".
 

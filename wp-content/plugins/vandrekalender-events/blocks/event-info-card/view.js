@@ -29,6 +29,8 @@ function initInfoCard(root) {
   const priceUnit = root.querySelector('[data-vk-info-field="price-unit"]');
   const startTime = root.querySelector('[data-vk-info-field="start-time"]');
   const cutoff = root.querySelector('[data-vk-info-field="cutoff"]');
+  const lap = root.querySelector('[data-vk-info-field="lap"]');
+  const lapRow = root.querySelector('[data-vk-lap-row]');
   const gpxRow = root.querySelector('[data-vk-gpx-row]');
   const gpxLink = root.querySelector('[data-vk-info-field="gpx"]');
 
@@ -50,6 +52,13 @@ function initInfoCard(root) {
       }
       if (cutoff) {
         cutoff.textContent = tab.dataset.vkCutoff;
+      }
+
+      if (lap) {
+        lap.textContent = tab.dataset.vkLap || '';
+      }
+      if (lapRow) {
+        lapRow.hidden = !tab.dataset.vkLap;
       }
 
       const gpxUrl = tab.dataset.vkGpxUrl || '';

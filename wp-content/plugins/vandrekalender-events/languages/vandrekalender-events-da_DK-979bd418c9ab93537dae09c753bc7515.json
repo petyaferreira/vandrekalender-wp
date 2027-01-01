@@ -1,6 +1,6 @@
 {
     "translation-revision-date": "2026-10-08 15:00+0200",
-    "generator": "WP-CLI\/2.12.0",
+    "generator": "WP-CLI\/3.0.1",
     "source": "build\/resources\/event-meta-fields\/index.js",
     "domain": "messages",
     "locale_data": {
@@ -12,7 +12,6 @@
             },
             "Organiser": ["Arrang\u00f8r"],
             "Route": ["Rute"],
-            "Keep": ["Behold"],
             "\u2014": ["\u2014"],
             "Address search is unavailable. Try again later, or paste coordinates below.": [
                 "Adresses\u00f8gning er ikke tilg\u00e6ngelig. Pr\u00f8v igen senere, eller inds\u00e6t koordinater nedenfor."
@@ -57,6 +56,10 @@
             "Maximum hours allowed to finish the route.": [
                 "Maksimalt antal timer til at gennemf\u00f8re ruten."
             ],
+            "Lap length (m)": ["Omgangsl\u00e6ngde (m)"],
+            "Timed walks only: the length of one lap in metres.": [
+                "Kun tidsbestemte ture: l\u00e6ngden af \u00e9n omgang i meter."
+            ],
             "Price (DKK)": ["Pris (DKK)"],
             "Done": ["F\u00e6rdig"],
             "Start:": ["Start:"],
@@ -75,6 +78,7 @@
             "Stored securely. Never shown publicly. Used for the event claim flow.": [
                 "Gemmes sikkert. Vises aldrig offentligt. Bruges til at overtage begivenheder."
             ],
+            "Keep": ["Behold"],
             "Do not archive this walk automatically": ["Arkiv\u00e9r ikke denne tur automatisk"],
             "New here?": ["Ny her?"],
             "Watch the how-to video": ["Se hvordan-videoen"]

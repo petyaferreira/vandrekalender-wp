@@ -356,8 +356,8 @@ class SportstimingScraperTest extends TestCase {
 
 	/**
 	 * A timed lap walk (#352): the road row is a lap in metres, the heading
-	 * says "24 timer". One route with no distance and cutoff_time 24; the
-	 * lap length is not stored.
+	 * says "24 timer". One route with no distance and cutoff_time 24 and the
+	 * lap length in metres (5666) in lap_m, never in distance_km.
 	 */
 	public function test_timed_walk_has_duration_not_distance(): void {
 		$event = $this->parse_pages( [ 20280 => 'event-20280.html' ] )[20280];
@@ -369,6 +369,7 @@ class SportstimingScraperTest extends TestCase {
 					'distance_km' => '',
 					'start_time'  => '10:00',
 					'cutoff_time' => '24',
+					'lap_m'       => '5666',
 					'price'       => '595',
 				],
 			],
@@ -389,6 +390,7 @@ class SportstimingScraperTest extends TestCase {
 					'distance_km' => '',
 					'start_time'  => '07:00',
 					'cutoff_time' => '12',
+					'lap_m'       => '7823',
 					'price'       => '475',
 				],
 			],
