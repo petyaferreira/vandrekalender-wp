@@ -65,6 +65,7 @@ const emptyRoute = () => ({
   distance_km: '',
   start_time: '',
   cutoff_time: '',
+  lap_m: '',
   price: '',
   gpx_id: '',
   gpx_source_url: '',
@@ -78,6 +79,7 @@ const normalizeRoutes = raw => {
     distance_km: typeof r?.distance_km === 'string' ? r.distance_km : '',
     start_time: typeof r?.start_time === 'string' ? r.start_time : '',
     cutoff_time: typeof r?.cutoff_time === 'string' ? r.cutoff_time : '',
+    lap_m: typeof r?.lap_m === 'string' ? r.lap_m : '',
     price: typeof r?.price === 'string' ? r.price : '',
     gpx_id: typeof r?.gpx_id === 'string' ? r.gpx_id : '',
     // Set by scrapers only; the editor never shows or edits it, but must
@@ -833,6 +835,20 @@ const EventDetailsPanel = ({ meta, setMeta }) => {
                 placeholder="8"
                 help={__(
                   'Maximum hours allowed to finish the route.',
+                  'vandrekalender-events'
+                )}
+                __next40pxDefaultSize
+                __nextHasNoMarginBottom
+              />
+
+              <TextControl
+                label={__('Lap length (m)', 'vandrekalender-events')}
+                type="number"
+                min="0"
+                value={route.lap_m}
+                onChange={value => updateRoute(index, { lap_m: value })}
+                help={__(
+                  'Timed walks only: the length of one lap in metres.',
                   'vandrekalender-events'
                 )}
                 __next40pxDefaultSize

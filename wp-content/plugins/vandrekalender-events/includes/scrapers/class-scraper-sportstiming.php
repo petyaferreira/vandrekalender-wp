@@ -552,6 +552,7 @@ class Vandrekalender_Scraper_Sportstiming extends Vandrekalender_Scraper_Base {
 						'distance_km' => '',
 						'start_time'  => $this->panel_start_time( $segment ),
 						'cutoff_time' => $hours,
+						'lap_m'       => $this->panel_lap_metres( $segment ),
 						'price'       => $this->panel_price( $segment ),
 					];
 				}
@@ -607,6 +608,21 @@ class Vandrekalender_Scraper_Sportstiming extends Vandrekalender_Scraper_Base {
 		}
 
 		return (string) (int) $match[1];
+	}
+
+	/**
+	 * Lap length in metres of a timed walk, from the road row ("5666 meter").
+	 *
+	 * @param string $segment Panel body markup.
+	 * @return string Metres as a whole number, or empty string.
+	 */
+	private function panel_lap_metres( string $segment ): string {
+		if ( ! preg_match( '#fa fa-road.*?<td[^>]*>\s*([\d.,]+)\s*meter#is', $segment, $match ) ) {
+			return '';
+		}
+		$metres = (int) round( (float) str_replace( ',', '.', str_replace( '.', '', $match[1] ) ) );
+
+		return $metres > 0 ? (string) $metres : '';
 	}
 
 	/**

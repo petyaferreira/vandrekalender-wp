@@ -199,6 +199,7 @@ class Event {
 								'distance_km'    => [ 'type' => 'string' ],
 								'start_time'     => [ 'type' => 'string' ],
 								'cutoff_time'    => [ 'type' => 'string' ],
+								'lap_m'          => [ 'type' => 'string' ],
 								'price'          => [ 'type' => 'string' ],
 								'gpx_id'         => [ 'type' => 'string' ],
 								'gpx_source_url' => [ 'type' => 'string' ],

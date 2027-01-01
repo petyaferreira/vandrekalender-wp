@@ -97,6 +97,18 @@ $vk_format_start_time = function ( array $vk_route ) {
 };
 
 /**
+ * Format a timed walk's lap length ("5666 m"); empty when none is stored.
+ */
+$vk_format_lap = function ( array $vk_route ) {
+	if ( empty( $vk_route['lap_m'] ) ) {
+		return '';
+	}
+
+	/* translators: %s: lap length in metres */
+	return sprintf( __( '%s m', 'vandrekalender-events' ), $vk_route['lap_m'] );
+};
+
+/**
  * Format a route's cutoff time as "N timer".
  *
  * @param array $vk_route Route data.
@@ -216,6 +228,7 @@ if ( $vk_joinable && ! $vk_is_organiser ) {
 					data-vk-price-unit="<?php echo Vandrekalender_Event_Rest_Api::has_price_amount( [ $vk_route ] ) ? 'true' : 'false'; ?>"
 					data-vk-start-time="<?php echo esc_attr( $vk_format_start_time( $vk_route ) ); ?>"
 					data-vk-cutoff="<?php echo esc_attr( $vk_format_cutoff( $vk_route ) ); ?>"
+					data-vk-lap="<?php echo esc_attr( $vk_format_lap( $vk_route ) ); ?>"
 					data-vk-route-id="<?php echo esc_attr( $vk_route['id'] ?? '' ); ?>"
 					data-vk-gpx-url="<?php echo esc_attr( $vk_route['gpx_url'] ?? '' ); ?>"
 				>
@@ -242,6 +255,11 @@ if ( $vk_joinable && ! $vk_is_organiser ) {
 			<div class="vk-info-card__row">
 				<dt><?php esc_html_e( 'Cutoff time', 'vandrekalender-events' ); ?></dt>
 				<dd data-vk-info-field="cutoff"><?php echo esc_html( $vk_format_cutoff( $vk_first_route ) ); ?></dd>
+			</div>
+
+			<div class="vk-info-card__row" data-vk-lap-row <?php echo '' === $vk_format_lap( $vk_first_route ) ? 'hidden' : ''; ?>>
+				<dt><?php esc_html_e( 'Lap', 'vandrekalender-events' ); ?></dt>
+				<dd data-vk-info-field="lap"><?php echo esc_html( $vk_format_lap( $vk_first_route ) ); ?></dd>
 			</div>
 
 			<div class="vk-info-card__row" data-vk-gpx-row <?php echo empty( $vk_first_route['gpx_url'] ) ? 'hidden' : ''; ?>>
